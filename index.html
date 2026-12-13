@@ -2,6 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://www.gstatic.com/firebasejs/9.23.0/ https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/ https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; form-action 'self'; base-uri 'none'">
+<meta name="referrer" content="strict-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -201,7 +203,7 @@ ol.st{padding-left:20px;font-size:14px;line-height:1.6}ol.st li{margin-bottom:8p
 <script>
 // ═══ State ═══════════════════════════════════════════════════
 let W=[],R=[],G=[],C=[],ST=[];   // Gewicht, Kardio, Gym, Kalorien-Phasen, Schritte
-const APP_VERSION='13';
+const APP_VERSION='14';
 let curTab='ub',trTab='run';
 let fY='all',fC='all',fD=0,gfY='all',gfC='all',wfP='90';
 const CH={};
@@ -236,8 +238,13 @@ const fW_=()=>wfP==='all'?W:W.filter(x=>x.date>=addD(ISO(),-Number(wfP)));
 function calcAE(r){return !r.hr||!r.pace||r.hr<60?null:(60/r.pace)/r.hr*100;}
 function applyTheme(){const t=localStorage.getItem('nf4:theme'),e=document.documentElement;if(t==='light'||t==='dark')e.dataset.theme=t;else delete e.dataset.theme;document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=cssv('--bg'));}
 // Große Bibliotheken erst laden, wenn sie gebraucht werden
+// Prüfsummen: Wurde ein Baustein auf dem fremden Server verändert, lädt der Browser ihn nicht
+const _SRI={'firebase-app-compat.js':'ajMUFBUFMCyjh8uxJg6bkGcKe9RTolyjwbxB3yES0QQMenP3Oztj/W9vA2SJPcIh','firebase-auth-compat.js':'xD1t9dGSVKobUztxDkv6xUI0H4AnFz0NxwlgDJJ7FDlblG9xxr1Z9iauCZuJYj6p','firebase-firestore-compat.js':'XMIl1b2Ez9tKAM0R5q67/iLdfnlLBl9kfo40X5WMtCPb+3OLplrjnOxZTYCg1SKY','chart.umd.js':'dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG','exceljs.min.js':'P7KKlGD3Ng66Ds7oTliLzTnol6DbK+k7PafNYXIBDQ4b5eFWtmqctplDVOxslglR'};
+function extScript(src){const s=document.createElement('script'),h=_SRI[src.split('/').pop()];if(!h)throw new Error('Unbekannter Baustein');s.integrity='sha384-'+h;s.crossOrigin='anonymous';s.src=src;return s;}
+// ExcelJS würde diese Variable sonst per Code-aus-Text anlegen, das verbietet die Sicherheitsregel im Kopf
+window.regeneratorRuntime=undefined;
 const _libs={};
-function loadLib(src){return _libs[src]=_libs[src]||new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{delete _libs[src];rej(new Error('Laden fehlgeschlagen'));};document.head.appendChild(s);});}
+function loadLib(src){return _libs[src]=_libs[src]||new Promise((res,rej)=>{const s=extScript(src);s.onload=res;s.onerror=()=>{delete _libs[src];rej(new Error('Laden fehlgeschlagen'));};document.head.appendChild(s);});}
 const LIB_CHART='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js',LIB_XL='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js';
 function needChart(){if(window.Chart)return true;loadLib(LIB_CHART).then(()=>{if(['wt','run','gym','st','an'].includes(curTab))rAll();}).catch(()=>{});return false;}
 
@@ -1772,7 +1779,7 @@ async function pullEverything(){
 }
 function loadFirebaseSDK(cb){
   if(window.firebase&&window.firebase.firestore&&window.firebase.auth){cb();return;}
-  const load=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});
+  const load=src=>new Promise((res,rej)=>{const s=extScript(src);s.onload=res;s.onerror=rej;document.head.appendChild(s);});
   const V='9.23.0';
   load(`https://www.gstatic.com/firebasejs/${V}/firebase-app-compat.js`).then(()=>Promise.all([
     load(`https://www.gstatic.com/firebasejs/${V}/firebase-auth-compat.js`),
