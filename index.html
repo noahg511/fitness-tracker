@@ -8,12 +8,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Fitness">
+<meta name="apple-mobile-web-app-title" content="Pulsar">
 <meta name="theme-color" content="#F5F5F7">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Fitness Tracker</title>
+<title>Pulsar</title>
 <script>try{var _t=localStorage.getItem('nf4:theme');if(_t==='light'||_t==='dark')document.documentElement.dataset.theme=_t;}catch(e){}</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -37,7 +37,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
 .pane{display:none}.pane.on{display:block}
 .ph{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:10px 0 18px}
 .ph h1{font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1.1}
-.ph h1 span{color:#86868B}
+.ph h1 span{color:#86868B}.logo{flex:none;display:block}.say{display:flex;align-items:center;gap:9px;margin:8px 0 0;font-size:15px;font-weight:600;line-height:1.35;letter-spacing:-.01em}.say+.ph{margin-top:12px}.logo-l{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:26px;font-weight:800;letter-spacing:-.03em;margin:2px 0 4px}.logo-l+.sub{text-align:center}
 .ph p{margin-top:3px;font-size:13px;color:var(--muted)}
 .av{width:40px;height:40px;border-radius:50%;border:none;background:var(--card);box-shadow:var(--shadow);color:var(--text);font-size:16px;font-weight:700;flex:none}
 .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
@@ -197,7 +197,7 @@ ol.st{padding-left:20px;font-size:14px;line-height:1.6}ol.st li{margin-bottom:8p
 <nav class="mob-tabbar" aria-label="Hauptmenü" id="tabbar"></nav>
 <div id="login-screen" style="display:none;position:fixed;inset:0;z-index:900;background:var(--bg);align-items:center;justify-content:center;padding:24px">
   <form onsubmit="doLogin(event)" class="card" style="width:100%;max-width:360px;padding:26px 22px">
-    <div class="mt" style="margin-bottom:2px">Fitness Tracker</div>
+    <div class="logo-l" id="logo-login"></div>
     <p class="sub" style="margin-bottom:18px">Melde dich an, um deine Daten zu sehen.</p>
     <label class="fl" for="login-mail">Name oder E-Mail</label>
     <input id="login-mail" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
@@ -221,7 +221,7 @@ ol.st{padding-left:20px;font-size:14px;line-height:1.6}ol.st li{margin-bottom:8p
 <script>
 // ═══ State ═══════════════════════════════════════════════════
 let W=[],R=[],G=[],C=[],ST=[],EV=[];   // Gewicht, Kardio, Gym, Kalorien-Phasen, Schritte, Auszeiten und Körpermaße
-const APP_VERSION='16';
+const APP_VERSION='17';
 let curTab='ub',trTab='run';
 let fY='all',fC='all',fD=0,gfY='all',gfC='all',wfP='90';
 const CH={};
@@ -1044,7 +1044,7 @@ function weekCard(){
 }
 function rUb(){window._qDirty=false;
   const acts=[...R.map(x=>['run',x]),...G.map(x=>['gym',x])].sort((a,b)=>b[1].date.localeCompare(a[1].date)).slice(0,3);
-  document.getElementById('p-ub').innerHTML=head('Heute',shortDate(),new Date().toLocaleDateString('de-DE',{weekday:'long'})+`<span id="sync-mini">${syncMini()}</span>`)+`<div class="cols today"><div>${quickCard()}${weekCard()}${yearCard()}</div><div>${tiles()}${cheerCard()}${challCard()}${acts.length?`<div class="sn o5">Zuletzt trainiert</div><div class="sec-card o6">${acts.map(a=>actRow(...a)).join('')}</div>`:''}</div></div>`;
+  document.getElementById('p-ub').innerHTML=sayLine()+head('Heute',shortDate(),new Date().toLocaleDateString('de-DE',{weekday:'long'})+`<span id="sync-mini">${syncMini()}</span>`)+`<div class="cols today"><div>${quickCard()}${weekCard()}${yearCard()}</div><div>${tiles()}${cheerCard()}${challCard()}${acts.length?`<div class="sn o5">Zuletzt trainiert</div><div class="sec-card o6">${acts.map(a=>actRow(...a)).join('')}</div>`:''}</div></div>`;
 }
 
 // ═══ GEWICHT ═════════════════════════════════════════════════
@@ -1645,13 +1645,13 @@ function setTheme(v){localStorage.setItem('nf4:theme',v);applyTheme();rAll();}
 function rPf(){
   const th=localStorage.getItem('nf4:theme')||'auto',S=getSettings(),E=effS(S),r=(i,t,s,fn)=>`<button class="row row-tap" onclick="${fn}"><span class="ic">${icon(i)}</span><span class="gr">${t}${s?`<span class="sub" style="display:block">${s}</span>`:''}</span>${icon('chv','chv')}</button>`;
   document.getElementById('p-pf').innerHTML=head('Profil',MY_USER||'')+`<div class="cols"><div>
-  <section class="card" style="display:flex;align-items:center;gap:16px">${ava(ACTIVE_USER,76)}<div style="min-width:0"><div class="h2" style="margin:0">${ACTIVE_USER}</div>${canEdit()?`<label class="tbtn" style="display:inline-flex;align-items:center;cursor:pointer">${META.ph[MY_USER]?'Bild ändern':'Profilbild hinzufügen'}<input type="file" accept="image/*" style="display:none" onchange="pickPhoto(this)"></label>${META.ph[MY_USER]?'<button class="tbtn" style="color:var(--red);margin-left:18px" onclick="delPhoto()">Entfernen</button>':''}`:`<p class="sub" style="margin-top:3px">${isLim()?'Teilt Trainings mit dir':'Teilt alles mit dir'}</p>`}</div></section>
+  <section class="card" style="display:flex;align-items:center;gap:16px">${ava(ACTIVE_USER,76)}<div style="min-width:0"><div class="h2" style="margin:0">${ACTIVE_USER}</div>${canEdit()?`<label class="tbtn" style="display:inline-flex;align-items:center;cursor:pointer">${META.ph[MY_USER]?'Bild ändern':'Profilbild hinzufügen'}<input type="file" accept="image/*" style="display:none" onchange="pickPhoto(this)"></label>${META.ph[MY_USER]?'<button class="tbtn" style="color:var(--red);margin-left:18px" onclick="delPhoto()">Entfernen</button>':''}`:`<p class="sub" style="margin-top:3px">${isLim()?EF+' Teilt Trainings mit dir':EB+' Teilt alles mit dir'}</p>`}</div></section>
   <div><p class="sub" style="margin:0 2px 6px">Wessen Daten ansehen?</p><div class="seg" style="margin:0${USERS.length>3?';flex-wrap:wrap;border-radius:22px':''}">${USERS.map(u=>`<button style="${USERS.length>3?'flex:1 0 30%':''}" class="${u===ACTIVE_USER?'on':''}" onclick="switchUser('${u}')">${u}${u===MY_USER?' (ich)':''}</button>`).join('')}</div></div>
   <div class="sec-card">${canEdit()&&others(MY_USER).length?r('ppl','Freunde',bbTxt(),'openFriends()'):''}${isLim()?'':r('goal','Ziele und Phasen',E.goalDir==='maintain'?`Gewicht halten bei ${kg0(E.goalWeight)} kg`:`Ziel ${kg0(E.goalWeight)} kg · ${S.runGoal}× Kardio · ${S.gymGoal}× Gym${S.stepGoal?` · ${int(S.stepGoal)} Schritte`:''}`,'openSettingsModal(false)')+r('foot','Schritte aus Apple Health',ST.length?`${ST.length} Tage, zuletzt ${fd(ST[ST.length-1].date)}`:'Noch nicht eingerichtet','openStepsModal()')}${r('cal','Auszeiten',brks({E:EV}).length?pl(brks({E:EV}).length,'Auszeit','Auszeiten')+' markiert':'Krank, Urlaub oder unterwegs','openBreaks()')}${yearHas(ISO().slice(0,4))?r('star','Jahresrückblick',ISO().slice(0,4),`openStory('${ISO().slice(0,4)}')`):''}${r('info','Begriffe erklärt','Was die Werte und Diagramme bedeuten','openGlossary()')}</div>
   <div><p class="sub" style="margin:0 2px 6px">Aussehen</p><div class="seg" style="margin:0">${[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v,l])=>`<button class="${th===v?'on':''}" onclick="setTheme('${v}')">${l}</button>`).join('')}</div></div>
   </div><div>
   <div class="sec-card">${r('table','Excel-Export','Woche, Monat oder Jahr','openExcelModal()')}${r('down','Backup speichern','Alle Daten als Datei','exportData()')}${canEdit()?`<label class="row row-tap"><span class="ic">${icon('up')}</span><span class="gr">Datei importieren<span class="sub" style="display:block">Backup oder Schritte</span></span>${icon('chv','chv')}<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label>${r('back','Früheren Stand wiederherstellen','Automatische Kopien auf diesem Gerät','openBackupRestoreModal()')}`:''}</div>
-  <div class="card"><div class="hd"><span id="sync-line" style="font-size:14px">${syncTxt()}</span><span>Version ${APP_VERSION}</span></div><button id="sync-retry" class="tbtn" style="display:${_syncStatus==='error'?'block':'none'}" onclick="_manualSync()">Erneut versuchen</button></div>
+  <div class="card"><div class="hd" style="align-items:center"><span id="sync-line" style="font-size:14px">${syncTxt()}</span><span style="display:inline-flex;align-items:center;gap:7px">${logoSvg(20)}${APP_NAME}</span></div><button id="sync-retry" class="tbtn" style="display:${_syncStatus==='error'?'block':'none'}" onclick="_manualSync()">Erneut versuchen</button></div>
   ${MY_USER?`<button class="lbtn" style="color:var(--red)" onclick="doLogout()">${icon('out')}Abmelden</button>`:''}</div></div>`;
 }
 
@@ -1662,6 +1662,20 @@ function openAdd(){
   openSheet().innerHTML=`<div class="mt">Was willst du eintragen?</div><div class="sec-card">${r('scale','kg','Gewicht',W.length?`zuletzt ${num(W[W.length-1].weight)} kg`:'Deine erste Messung',"openLog('weight')")}${r('run','run','Laufen oder Rad','Distanz, Zeit und Puls',"openLog('run')")}${r('gym','gym','Gym','Welche Einheit du gemacht hast',"openLog('gym')")}${r('tape','kg','Körpermaße','Bauch, Brust, Arme und mehr','openMass()')}${r('cal','gr','Auszeit','Krank, Urlaub oder unterwegs','openBreak()')}${r('mic','gr','Einfach sagen','Die App füllt das Formular aus','openVoice()')}</div><button class="cxl" onclick="closeModal()">Abbrechen</button>`;
 }
 
+// ═══ PULSAR: Name, Logo und Spruch des Tages ════════════════
+const APP_NAME='Pulsar '+APP_VERSION,EB='🫶',EF='👋';
+// Strahlen rund um einen Stern, ihre Länge pulsiert. Groß mit Kachel wie das App-Icon, klein nur das Zeichen mit weniger Strahlen
+const logoSvg=px=>{
+  const big=px>40,n=big?40:20,hx=(a,b,t)=>'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join()+')',T=[18,181,211],V=[139,61,240],P=[255,61,139];
+  const ray=i=>{const a=2*Math.PI*i/n-Math.PI/2,w=Math.abs(Math.cos(a*2))**(big?2.2:1.6),r0=big?15:20,r1=big?20+20*w:25+23*w,t=1-Math.abs(2*((i/n+.125)%1)-1),p=r=>(50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1);return`<path d="M${p(r0)}L${p(r1)}" stroke="${t<.5?hx(T,V,t*2):hx(V,P,t*2-1)}"/>`;};
+  return`<svg class="logo" width="${px}" height="${px}" viewBox="0 0 100 100" aria-hidden="true">${big?'<defs><linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E9E6FF"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="url(#lgG)"/>':''}<g stroke-width="${big?2.6:5.5}" stroke-linecap="round">${Array.from({length:n},(_,i)=>ray(i)).join('')}</g><circle cx="50" cy="50" r="${big?7.5:10}" fill="#8B3DF0"/></svg>`;
+};
+const SAY=['Fang klein an, aber fang an.','Heute zählt. Auch wenn es nur 20 Minuten sind.','Dein einziger Gegner liegt noch auf dem Sofa.','Locker ist auch ein Tempo.','Du musst nicht perfekt sein, nur da.','Schuhe an, der Rest kommt von allein.','Kein Lauf ist zu kurz, um zu zählen.','Dein Zukunfts-Ich sagt schon mal danke.','Ausreden haben heute frei.','Stark ist, wer wiederkommt.','Ein Schritt ist mehr als kein Schritt.','Motivation ist nett. Gewohnheit gewinnt.','Was du heute machst, spürst du morgen. Versprochen.','Mach es für das Gefühl danach.','Langsam ist schneller als gar nicht.','Du hast schon Schwereres geschafft.','Heute wird ein guter Tag für einen guten Tag.','Niemand bereut das Training danach.','Dranbleiben ist deine Superkraft.','Erst schwitzen, dann snacken.','Dein Körper kann mehr, als dein Kopf gerade glaubt.','Ein kleiner Plan schlägt eine große Ausrede.','Auch ein Pulsar braucht erst mal einen Puls.','Mach heute etwas, worauf du abends stolz bist.','Es muss nicht leicht sein. Nur deins.','Fortschritt ist leise. Hör genau hin.','Du gegen gestern. Los geht’s.','Fünf Minuten. Danach darfst du aufhören. Wirst du aber nicht.','Die Couch wartet auf dich. Lass sie warten.','Wer Pausen kann, kann auch weit.','Dein Tempo ist das richtige Tempo.','Heute sammeln wir gute Laune. In Kilometern.','Jede Einheit ist eine Stimme für den Menschen, der du sein willst.','Große Ziele, kleine Schritte, bequeme Schuhe.','Einmal durchatmen. Und dann machen.','Was zählt, ist das nächste Mal.','Du bist näher dran, als du denkst.','Muskelkater ist nur Applaus von innen.','Regen ist auch nur Wasser.','Nicht warten, bis du Lust hast. Die kommt unterwegs.','Heute ist ein guter Tag, um dich zu überraschen.','Konstanz ist das neue Talent.','Mach’s einfach. Einfach machen.','Du schuldest niemandem eine Bestzeit. Nur dir einen Versuch.','Wenig ist viel, wenn du es oft machst.','Die beste Einheit ist die, die stattfindet.','Kopf hoch, Schultern zurück, Musik an.','Du baust gerade etwas auf. Sieht man bald.','Gib heute, was du hast. Das reicht.','Der schwerste Teil ist die Haustür.','Puls hoch, Sorgen runter.','Jeder Profi war mal außer Atem.','Heute ein bisschen. Morgen ein bisschen mehr.','Du kannst das. Du hast es schon bewiesen.','Wasser trinken, Krone richten, weiter.','Rückschläge sind Anlauf.','Sei stolz auf den Anfang, nicht nur aufs Ziel.','Energie kommt vom Bewegen, nicht vom Warten.','Trainier so, dass du morgen wieder Lust hast.','Das wird gut. Du bist ja dabei.'];
+const SAYR=['Ruhe gehört zum Training.','Heute ist Pause dein Programm.','Akku laden zählt auch.','Ruhepuls ist auch ein Puls.','Nichts verpasst. Du holst nur Anlauf.','Gut zu dir sein ist auch eine Leistung.','Der Plan wartet. Du darfst das.'];
+// Jeden Tag ein anderer, für jede Person ein eigener. Wiederholt sich erst, wenn alle dran waren. In einer Auszeit gibt es ruhige Sprüche
+function sayOf(u,d,rest){const a=rest?SAYR:SAY,n=dayDiff('2026-01-01',d)*(rest?3:7)+Math.max(0,USERS.indexOf(u))*(rest?2:17);return a[((n%a.length)+a.length)%a.length];}
+const sayLine=()=>canEdit()&&MY_USER?`<div class="say">${logoSvg(28)}<span>${sayOf(MY_USER,ISO(),!!brkAt({E:EV},ISO(),1))}</span></div>`:'';
+
 // ═══ FREUNDE: Best Buddy sieht alles, alle anderen nur Trainings ═
 // Die Datenbank-Regeln setzen das durch: bb im eigenen Dokument nennt, wer es lesen darf. Alle anderen lesen nur die Kopie <Name>_t
 const uidOf=u=>Object.keys(AUTH_UIDS).find(k=>AUTH_UIDS[k]===u),FIRST2=['Noah','Lelia'];
@@ -1671,7 +1685,7 @@ const bbList=()=>{try{const a=JSON.parse(localStorage.getItem('nf4:bb:'+MY_USER)
 const isBB=u=>bbList().includes(uidOf(u));
 const isLim=()=>!canEdit()&&localStorage.getItem('nf4:lvl:'+ACTIVE_USER)==='t';
 const limBox=()=>empty('Nur Trainings',`${ACTIVE_USER} teilt Trainings mit dir. Gewicht, Schritte und Körpermaße bleiben privat.`);
-const bbTxt=()=>{const b=others(MY_USER).filter(isBB);return b.length?(b.length>1?'Best Buddys: ':'Best Buddy: ')+b.join(', '):'Alle sehen nur deine Trainings';};
+const bbTxt=()=>{const b=others(MY_USER).filter(isBB);return b.length?EB+(b.length>1?' Best Buddys: ':' Best Buddy: ')+b.join(', '):EF+' Alle sehen nur deine Trainings';};
 const shareCopy=m=>({R:JSON.stringify(m.R.map(x=>({id:x.id,date:x.date,dist:x.dist,dMin:x.dMin,pace:x.pace,hr:x.hr??null,cat:x.cat,note:''}))),G:JSON.stringify(m.G.map(x=>({id:x.id,date:x.date,cat:x.cat,note:''}))),
   E:JSON.stringify(brks(m).map(b=>({id:b.id,t:'brk',k:'rest',n:'',from:b.from,to:b.to,free:b.free}))),
   settings:(()=>{let s={};try{s=JSON.parse(m.settings)||{};}catch(e){}const o={};['runGoal','gymGoal','runKmGoal','cycKmGoal'].forEach(k=>{if(typeof s[k]==='number')o[k]=s[k];});return JSON.stringify(o);})()});
@@ -1681,8 +1695,8 @@ function shareSync(user,m){
   _db.collection('fitnessTracker').doc(user+'_t').set({...c,v:1}).then(()=>{if(MY_USER===user)localStorage.setItem(k,s);}).catch(()=>{});
 }
 function openFriends(){
-  openSheet().innerHTML=`<div class="mt">Wer sieht was von dir?</div><div class="sec-card">${others(MY_USER).map(u=>{const b=isBB(u);return`<div style="padding:14px 16px;border-top:1px solid var(--sep)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">${ava(u,36)}<b>${u}</b></div><div class="seg" style="margin:0" role="group" aria-label="Was ${u} sieht"><button class="${b?'on':''}" aria-pressed="${b}" onclick="setBuddy('${u}',true)">Best Buddy</button><button class="${b?'':'on'}" aria-pressed="${!b}" onclick="setBuddy('${u}',false)">Freund</button></div></div>`;}).join('')}</div>
-  <p class="sub" style="margin:14px 2px 0"><b>Best Buddy</b> sieht alles, auch Gewicht, Schritte, Körpermaße und Notizen.</p><p class="sub" style="margin:8px 2px 0"><b>Freund</b> sieht Läufe, Gym, Wochenziele und wann du Auszeit hast, aber nicht warum.</p><p class="sub" style="margin:8px 2px 0">Das gilt nur für deine Daten. Was du von anderen siehst, stellen sie selbst ein.</p><button class="cxl" onclick="closeModal()">Fertig</button>`;
+  openSheet().innerHTML=`<div class="mt">Wer sieht was von dir?</div><div class="sec-card">${others(MY_USER).map(u=>{const b=isBB(u);return`<div style="padding:14px 16px;border-top:1px solid var(--sep)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">${ava(u,36)}<b>${u}</b></div><div class="seg" style="margin:0" role="group" aria-label="Was ${u} sieht"><button class="${b?'on':''}" aria-pressed="${b}" onclick="setBuddy('${u}',true)">${EB} Best Buddy</button><button class="${b?'':'on'}" aria-pressed="${!b}" onclick="setBuddy('${u}',false)">${EF} Freund</button></div></div>`;}).join('')}</div>
+  <p class="sub" style="margin:14px 2px 0"><b>${EB} Best Buddy</b> sieht alles, auch Gewicht, Schritte, Körpermaße und Notizen.</p><p class="sub" style="margin:8px 2px 0"><b>${EF} Freund</b> sieht Läufe, Gym, Wochenziele und wann du Auszeit hast, aber nicht warum.</p><p class="sub" style="margin:8px 2px 0">Das gilt nur für deine Daten. Was du von anderen siehst, stellen sie selbst ein.</p><button class="cxl" onclick="closeModal()">Fertig</button>`;
 }
 let _bbBusy=false;
 async function setBuddy(u,on){
@@ -1690,7 +1704,7 @@ async function setBuddy(u,on){
   if(!_fbReady||!_db)return showToast('Das geht nur mit Internet');
   if(on&&!confirm(`${u} sieht dann alles von dir, auch Gewicht und Körpermaße. Einverstanden?`))return;
   _bbBusy=true;const b=bbList().filter(x=>x!==uidOf(u));if(on)b.push(uidOf(u));
-  try{await Promise.race([_db.collection('fitnessTracker').doc(MY_USER).set({bb:b},{merge:true}),new Promise((_,r)=>setTimeout(()=>r(Error('timeout')),12000))]);bbStore(b);openFriends();rAll();showToast(on?u+' ist jetzt Best Buddy':u+' sieht nur noch Trainings');}
+  try{await Promise.race([_db.collection('fitnessTracker').doc(MY_USER).set({bb:b},{merge:true}),new Promise((_,r)=>setTimeout(()=>r(Error('timeout')),12000))]);bbStore(b);openFriends();rAll();showToast(on?EB+' '+u+' ist jetzt Best Buddy':u+' sieht nur noch Trainings');}
   catch(e){showToast('Nicht gespeichert. Bitte nochmal versuchen');}
   _bbBusy=false;
 }
@@ -2207,6 +2221,7 @@ function restoreBackup(i){
 // ═══ Start ═══════════════════════════════════════════════════
 document.getElementById('tabbar').innerHTML=[['ub','home','Heute'],['wt','scale','Gewicht'],['tr','run','Training'],['an','chart','Analyse'],['du','cup','Duell']].map(([t,i,l])=>`<button class="mob-tab-btn" id="mbt-${t}" onclick="nav('${t}')">${icon(i)}${l}</button>`).join('');
 [document.querySelector('main'),document.getElementById('msheet-inner')].forEach(r=>new MutationObserver(()=>addInfo(r)).observe(r,{childList:true,subtree:true}));
+document.getElementById('logo-login').innerHTML=logoSvg(64)+`<b>${APP_NAME}</b>`;
 applyTheme();loadData();nav('ub');
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{applyTheme();rSync();});
 if(!MY_USER)_showLogin(true);
