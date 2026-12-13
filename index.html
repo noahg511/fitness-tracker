@@ -179,6 +179,10 @@ ol.st{padding-left:20px;font-size:14px;line-height:1.6}ol.st li{margin-bottom:8p
 @media(max-width:819px){.today>div{display:contents}.today .o2{order:2}.today .o3{order:3}.today .o4{order:4}.today .o5{order:5}.today .o6{order:6}}
 @media(min-width:820px){.ph h1{font-size:48px}.ph{margin:14px 0 24px}.card{padding:22px}.m,.tile{padding:20px}.g4>.m,.tile{min-height:140px}.mv{font-size:34px}.tiles,.g4{gap:16px!important}body{padding:0 0 24px 96px}.app{padding:24px 28px 0}.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.cols>div{gap:16px}.mob-tabbar{top:0;right:auto;width:96px;flex-direction:column;justify-content:center;gap:10px;border-top:none;border-right:.5px solid var(--sep)}.mob-tab-btn{flex:none;min-height:64px;font-size:12px}#moverlay{align-items:center}#msheet{border-radius:22px}.mhandle{visibility:hidden}#undo-toast{bottom:24px}.fab{right:28px;bottom:28px}.narrow{max-width:560px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.fab{transition:transform .22s,opacity .22s}.nofab .fab:not(:focus-visible){transform:translateY(24px) scale(.8);opacity:0;pointer-events:none}
+.team .tm2{border-top:1px solid var(--sep);margin-top:16px;padding-top:16px}
+.cbk{display:flex;justify-content:space-between;gap:8px;margin:16px 0 2px}.cbk div{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;color:var(--muted)}.cbk i{width:44px;height:44px;border-radius:50%;background:var(--track);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:17px;font-weight:700;color:var(--text)}.cbk .d i{background:var(--c-st);color:#fff}.cbk .d i svg{width:20px;height:20px}.cbk .n{color:var(--text);font-weight:600}.cbk .n i{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--text)}
 </style>
 </head>
 <body>
@@ -221,7 +225,7 @@ ol.st{padding-left:20px;font-size:14px;line-height:1.6}ol.st li{margin-bottom:8p
 <script>
 // ═══ State ═══════════════════════════════════════════════════
 let W=[],R=[],G=[],C=[],ST=[],EV=[];   // Gewicht, Kardio, Gym, Kalorien-Phasen, Schritte, Auszeiten und Körpermaße
-const APP_VERSION='19.1';
+const APP_VERSION='20';
 let curTab='ub',trTab='run';
 let fY='all',fC='all',fD=0,gfY='all',gfC='all',wfP='90';
 const CH={};
@@ -237,11 +241,11 @@ const gc=()=>cssv('--sep');
 const tc=()=>cssv('--muted');
 const dc=id=>{if(CH[id]){CH[id].destroy();delete CH[id];}};
 const relDate=d=>{const n=dayDiff(d,ISO());return n===0?'Heute':n===1?'Gestern':n>1&&n<7?`vor ${n} Tagen`:fd(d);};
-const catCol=c=>({'Zone 1':'#8E8E93','Zone 2':'#F2962E',Intervall:'#EC4560','Rad Zone 2':'#0FA3B1','Rad Normal':'#3BA7D9'}[c]||'#D9772B');
-const isCyc=c=>c==='Rad Zone 2'||c==='Rad Normal';
+const catCol=c=>({'Zone 1':'#8E8E93','Zone 2':'#F2962E',Intervall:'#EC4560','Rad Zone 2':'#0FA3B1','Rad Normal':'#3BA7D9','E-Bike':'#22A45D'}[c]||'#D9772B');
+const isRad=c=>c==='Rad Zone 2'||c==='Rad Normal',isEb=c=>c==='E-Bike',isCyc=c=>isRad(c)||isEb(c);   // isCyc = alles auf zwei Rädern, zählt nie als Lauf
 const dispPace=(pace,cat)=>isCyc(cat)?num(60/pace)+' km/h':ps(pace)+' /km';
 const gymCol=c=>({Torso:'#9B51E0','Brust/Rücken':'#9B51E0',Limbs:'#E6407B','Arme/Schultern':'#E6407B',Leg:'#2F80ED',Push:'#F08A00',Pull:'#0FA3B1',OK:'#6366F1',UK:'#22A45D'}[c]||'#8E8E93');
-const RUNCATS=['Zone 1','Zone 2','Normaler Lauf','Intervall','Rad Zone 2','Rad Normal'];
+const RUNCATS=['Zone 1','Zone 2','Normaler Lauf','Intervall','Rad Zone 2','Rad Normal','E-Bike'];
 const GYMCATS=['Torso','Limbs','OK','UK','Push','Pull','Leg','Brust/Rücken','Arme/Schultern'];
 const _MN=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 function fMonth(m){const[y,mo]=m.split('-');return _MN[parseInt(mo)-1]+' '+y;}
@@ -708,7 +712,7 @@ async function _buildStyledWB(label,wData,rData,gData){
     section(wsR,'KATEGORIE-AUSWERTUNG',8,C_RUN);
     headRow(wsR,['Kategorie','Einheiten','Anteil %','\u00d8 Distanz','\u00d8 Pace','','','']);
     let ci=0;
-    ['Zone 2','Zone 1','Normaler Lauf','Intervall','Rad Zone 2','Rad Normal'].forEach(cat=>{
+    ['Zone 2','Zone 1','Normaler Lauf','Intervall','Rad Zone 2','Rad Normal','E-Bike'].forEach(cat=>{
       const arr=rData.filter(x=>x.cat===cat);if(!arr.length)return;
       dataRow(wsR,[cat,arr.length,pct(arr.length,rData.length),(arr.reduce((s,x)=>s+x.dist,0)/arr.length).toFixed(1)+' km',ps(arr.reduce((s,x)=>s+x.pace,0)/arr.length),'','',''],ci++);
     });
@@ -818,7 +822,7 @@ const addD=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+
 const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00:00Z')-new Date(a+'T12:00:00Z'))/86400000);
 const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const catName=c=>c==='Normaler Lauf'?'Normal':c==='Rad Normal'?'Rad':c;
-const head=(t,s,p='')=>`<header class="ph"><div><h1>${t}. <span>${s}${/\.$/.test(s)||!s?'':'.'}</span></h1>${p?`<p>${p}</p>`:''}</div>${curTab==='pf'?'':`<div class="hr-b">${canEdit()&&['ub','run','gym'].includes(curTab)?`<button class="av mc" aria-label="Eintrag einsprechen" onclick="openVoice()">${icon('mic')}</button>`:''}<button class="av" aria-label="Profil öffnen" onclick="nav('pf')">${ava(ACTIVE_USER,44)}</button></div>`}</header>`+(canEdit()&&curTab!=='pf'?`<button class="fab" aria-label="Etwas eintragen" onclick="openAdd()">${icon('plus')}</button>`:'')+(canEdit()||!MY_USER||curTab==='du'?'':`<div class="ban"><span>Du siehst ${poss(ACTIVE_USER)} Daten, nur Ansicht</span><button onclick="switchUser('${MY_USER}')">Zurück zu mir</button></div>`);
+const head=(t,s,p='')=>`<header class="ph"><div><h1>${t}. <span>${s}${/\.$/.test(s)||!s?'':'.'}</span></h1>${p?`<p>${p}</p>`:''}</div>${curTab==='pf'?'':`<div class="hr-b"><button class="av" aria-label="Profil öffnen" onclick="nav('pf')">${ava(ACTIVE_USER,44)}</button></div>`}</header>`+(canEdit()&&curTab!=='pf'?`<button class="fab" aria-label="Etwas eintragen" onclick="openAdd()">${icon('plus')}</button>`:'')+(canEdit()||!MY_USER||curTab==='du'?'':`<div class="ban"><span>Du siehst ${poss(ACTIVE_USER)} Daten, nur Ansicht</span><button onclick="switchUser('${MY_USER}')">Zurück zu mir</button></div>`);
 const shortDate=()=>new Date().getDate()+'. '+['Januar','Februar','März','April','Mai','Juni','Juli','August','Sept.','Okt.','Nov.','Dez.'][new Date().getMonth()];
 const tile=(k,l,v,s,go,bar)=>`<div class="tile k-${k}"><button class="tile-b" aria-label="${l} öffnen" onclick="nav('${go}')"></button><span class="ml">${l}</span><span class="mv">${v}</span><span class="ms">${s}</span>${bar==null?'':`<span class="pb" style="display:block"><span class="pf" style="display:block;width:${Math.max(0,Math.min(100,bar))}%"></span></span>`}</div>`;
 const empty=(t,s)=>`<div class="card" style="text-align:center;padding:36px 20px"><div style="font-size:18px;font-weight:600">${t}</div><div class="sub" style="margin-top:4px">${s}</div></div>`;
@@ -955,7 +959,7 @@ function kcalModel(){
     for(let i=0;i<28;i++){const c=calForDate(addD(from,i));if(c)k.push(c);}
     if(p.length>=8&&p[p.length-1][0]-p[0][0]>=18&&s.length>=22&&k.length>=22){
       const mx=mean(p.map(x=>x[0])),my=mean(p.map(x=>x[1])),b=p.reduce((q,x)=>q+(x[0]-mx)*(x[1]-my),0)/p.reduce((q,x)=>q+(x[0]-mx)**2,0);
-      const rr=R.filter(inn),km=f=>rr.filter(f).reduce((q,x)=>q+x.dist,0)/28,a=actKcal(my,mean(s),km(x=>!isCyc(x.cat)),km(x=>isCyc(x.cat)),G.filter(inn).length/28);
+      const rr=R.filter(inn),km=f=>rr.filter(f).reduce((q,x)=>q+x.dist,0)/28,a=actKcal(my,mean(s),km(x=>!isCyc(x.cat)),km(x=>isRad(x.cat))+km(x=>isEb(x.cat))/2,G.filter(inn).length/28);
       B.push(mean(k)-b*7700-a.walk-a.run-a.gym-12*(my-kg));first=from;bl.push({from,to:end,plan:mean(k),use:mean(k)-b*7700});   // leichter heißt etwa 12 kcal je kg weniger
     }
     end=addD(from,-1);
@@ -1017,6 +1021,7 @@ function qSave(){
   const v=Math.round(qVal()*10)/10;if(!(v>=30&&v<=300))return showToast('Bitte ein gültiges Gewicht eingeben');
   const l=W.filter(x=>x.date<ISO()).pop();
   if(l&&dayDiff(l.date,ISO())<8&&Math.abs(l.weight-v)>4&&!confirm(`${num(v)} kg sind ${num(Math.abs(l.weight-v))} kg Unterschied zum letzten Mal. Stimmt das?`))return;
+  if(l&&v===l.weight&&dayDiff(l.date,ISO())>3&&!window._qDirty&&!W.some(x=>x.date===ISO())&&!confirm(`${num(v)} kg stammen noch vom ${fd(l.date)}. Wiegst du heute genauso viel?`))return;
   window._qEdit=window._qDirty=false;putWeight(ISO(),v);showToast(`${num(v)} kg gespeichert`);rAll();
 }
 function goalTile(){
@@ -1029,22 +1034,26 @@ function goalTile(){
 }
 function tiles(){
   const wk=TW(),S=getSettings(),mon=wkStart(wk),t=ISO(),sum=f=>R.filter(x=>f(x)&&gw(x.date)===wk).reduce((s,x)=>s+x.dist,0);
-  const km=sum(x=>!isCyc(x.cat)),cy=sum(x=>isCyc(x.cat)),gy=G.filter(x=>gw(x.date)===wk).length,st=mean(ST.filter(x=>x.date>=mon&&x.date<=t).map(x=>x.steps));
-  return`<div class="tiles o2">${goalTile()}${ST.length?tile('st','Schritte',st?int(st):'–',S.stepGoal?`am Tag, Ziel ${int(S.stepGoal)}`:'am Tag','st',S.stepGoal?(st||0)/S.stepGoal*100:null):''}${tile('run','Laufen',`${num(km)} <small>km</small>`,`Ziel ${num(S.runKmGoal,0)} km pro Woche`,'run',km/(S.runKmGoal||25)*100)}${tile('gym','Gym',`${gy}×`,S.gymGoal?`Ziel ${S.gymGoal} pro Woche`:'diese Woche','gym',S.gymGoal?gy/S.gymGoal*100:null)}${S.cycKmGoal>0?tile('run','Rad',`${num(cy)} <small>km</small>`,`Ziel ${num(S.cycKmGoal,0)} km pro Woche`,'run',cy/S.cycKmGoal*100):''}</div>`;
+  const km=sum(x=>!isCyc(x.cat)),cy=sum(x=>isRad(x.cat)),gy=G.filter(x=>gw(x.date)===wk).length,st=mean(ST.filter(x=>x.date>=mon&&x.date<=t).map(x=>x.steps));
+  // Ist das Wochenziel gerade kleiner (nach Pause oder Auszeit), zeigen die Kacheln kein volles Ziel
+  const less=weekTarget({R,G,S,E:EV},wk)<S.runGoal+S.gymGoal,lastOf=a=>{const x=a.filter(x=>x.date<=t).map(x=>x.date).sort().pop();return x?'zuletzt '+relDate(x).toLowerCase():'diese Woche';},lr=R.filter(x=>!isCyc(x.cat));
+  return`<div class="tiles o3">${goalTile()}${ST.length?tile('st','Schritte',st?int(st):'–',S.stepGoal?`am Tag, Ziel ${int(S.stepGoal)}`:'am Tag','st',S.stepGoal?(st||0)/S.stepGoal*100:null):''}${tile('run','Laufen',`${num(km)} <small>km</small>`,less?km?'diese Woche':lastOf(lr):`Ziel ${num(S.runKmGoal,0)} km pro Woche`,'run',less?null:km/(S.runKmGoal||25)*100)}${tile('gym','Gym',`${gy}×`,less?gy?'diese Woche':lastOf(G):S.gymGoal?`Ziel ${S.gymGoal} pro Woche`:'diese Woche','gym',S.gymGoal&&!less?gy/S.gymGoal*100:null)}${S.cycKmGoal>0?tile('run','Rad',`${num(cy)} <small>km</small>`,less?'diese Woche':`Ziel ${num(S.cycKmGoal,0)} km pro Woche`,'run',less?null:cy/S.cycKmGoal*100):''}</div>`;
 }
 function weekCard(){
   const wk=TW(),S=getSettings(),d={R,G,S,E:EV},off=offDays(d,wk),ses=wkSess(d,wk),tgt=weekTarget(d,wk),mon=wkStart(wk),t=ISO();
   const lastT=[...R,...G].map(x=>x.date).sort().pop(),pause=lastT?dayDiff(lastT,t):null,left=tgt-ses.length,full=S.runGoal+S.gymGoal;
+  const cb=canEdit()&&tgt?comeback():null;
   const br=off?brkAt(d,t)||[0,1,2,3,4,5,6].map(i=>brkAt(d,addD(mon,i))).find(Boolean):null;
   const txt=!tgt?`${bkName(br)}${br.to===NO_END?'':' bis '+fd(br.to)}. Diese Woche zählt nicht gegen dein Wochenziel.`:left<=0?`Wochenziel geschafft${ses.length>tgt?', sogar mehr':''}. Stark!`:pause>14&&!ses.length?`Nach ${pause} Tagen Pause reicht diese Woche eine Einheit. Klein anfangen zählt.`:`Noch ${left} ${left===1?'Einheit':'Einheiten'} bis zu deinem Wochenziel.`;
-  return`<section class="card o3"><div class="ct">Diese Woche</div><div class="h2">${!tgt?ses.length?pl(ses.length,'Einheit','Einheiten')+' trotz Auszeit':'Auszeit':`${ses.length} von ${tgt} ${tgt===1?'Einheit':'Einheiten'}`}</div><p class="sub" style="margin-top:3px">${txt}</p>
+  if(cb)return comebackCard(cb,ses.length,tgt);
+  return`<section class="card o2"><div class="ct">Diese Woche</div><div class="h2">${!tgt?ses.length?pl(ses.length,'Einheit','Einheiten')+' trotz Auszeit':'Auszeit':`${ses.length} von ${tgt} ${tgt===1?'Einheit':'Einheiten'}`}</div><p class="sub" style="margin-top:3px">${txt}</p>
   <div class="wk">${['Mo','Di','Mi','Do','Fr','Sa','So'].map((l,i)=>{const x=addD(mon,i),h=ses.some(s=>s.date===x);return`<div><i class="${h?'d':brkAt(d,x,1)?'o':''} ${x===t?'t':''}">${h?icon('check'):''}</i>${l}</div>`;}).join('')}</div>
   ${off&&tgt?`<p class="sub" style="margin-top:8px">${bkName(br)}: ${pl(off,'Tag zählt','Tage zählen')} diese Woche nicht, dein Ziel ist deshalb kleiner.</p>`:tgt&&tgt<full?`<p class="sub" style="margin-top:8px">Dein Ziel wächst mit: Schnitt der letzten 4 Wochen plus eine Einheit, bis du wieder bei ${full} bist.</p>`:''}
-  ${canEdit()?`<div class="two-col" style="margin-top:12px"><button class="lbtn" onclick="openLog('gym')">${icon('gym')}Gym</button><button class="lbtn" onclick="openLog('run')">${icon('run')}Kardio</button></div><button class="cxl" style="margin-bottom:-10px" onclick="openBreaks()">Auszeit eintragen</button>`:''}</section>`;
+  ${canEdit()&&off?`<button class="cxl" style="margin-bottom:-10px" onclick="openBreaks()">Auszeit ändern</button>`:''}</section>`;
 }
 function rUb(){window._qDirty=false;
   const acts=[...R.map(x=>['run',x]),...G.map(x=>['gym',x])].sort((a,b)=>b[1].date.localeCompare(a[1].date)).slice(0,3);
-  document.getElementById('p-ub').innerHTML=sayLine()+head('Heute',shortDate(),new Date().toLocaleDateString('de-DE',{weekday:'long'})+`<span id="sync-mini">${syncMini()}</span>`)+`<div class="cols today"><div>${quickCard()}${weekCard()}${yearCard()}</div><div>${tiles()}${cheerCard()}${challCard()}${acts.length?`<div class="sn o5">Zuletzt trainiert</div><div class="sec-card o6">${acts.map(a=>actRow(...a)).join('')}</div>`:''}</div></div>`;
+  document.getElementById('p-ub').innerHTML=sayLine()+head('Heute',shortDate(),new Date().toLocaleDateString('de-DE',{weekday:'long'})+`<span id="sync-mini">${syncMini()}</span>`)+`<div class="cols today"><div>${quickCard()}${weekCard()}${yearCard()}</div><div>${tiles()}${teamCard()}${acts.length?`<div class="sn o5">Zuletzt trainiert</div><div class="sec-card o6">${acts.map(a=>actRow(...a)).join('')}</div>`:''}</div></div>`;
 }
 
 // ═══ GEWICHT ═════════════════════════════════════════════════
@@ -1093,48 +1102,53 @@ const chOpt=o=>({responsive:true,maintainAspectRatio:false,animation:false,inter
 function setWP(v){wfP=v;rWt();}
 
 // ═══ TRAINING ════════════════════════════════════════════════
-const trHead=()=>head('Training',ISO().slice(0,4),`${R.length+G.length} Einheiten insgesamt`)+`<div class="seg" role="tablist"><button role="tab" aria-selected="${curTab==='run'}" class="${curTab==='run'?'on':''}" onclick="nav('run')">Kardio</button><button role="tab" aria-selected="${curTab==='gym'}" class="${curTab==='gym'?'on':''}" onclick="nav('gym')">Gym</button><button role="tab" aria-selected="${curTab==='st'}" class="${curTab==='st'?'on':''}" onclick="nav('st')">Schritte</button></div>`;
+const trHead=()=>{const y=ISO().slice(0,4),f=curTab==='run'?fY:curTab==='gym'?gfY:'all',n=[...R,...G].filter(x=>x.date.startsWith(y)).length,a=R.length+G.length;return head('Training',f==='all'?'Gesamt':f,n<a?`${pl(n,'Einheit','Einheiten')} in ${y}, ${a} insgesamt`:`${pl(a,'Einheit','Einheiten')}`)+`<div class="seg" role="tablist"><button role="tab" aria-selected="${curTab==='run'}" class="${curTab==='run'?'on':''}" onclick="nav('run')">Kardio</button><button role="tab" aria-selected="${curTab==='gym'}" class="${curTab==='gym'?'on':''}" onclick="nav('gym')">Gym</button><button role="tab" aria-selected="${curTab==='st'}" class="${curTab==='st'?'on':''}" onclick="nav('st')">Schritte</button></div>`;};
 const years=a=>[...new Set(a.map(x=>x.date.slice(0,4)))].sort();
 const sel=(id,val,opts,fn)=>`<select id="${id}" aria-label="Filter" onchange="${fn}(this.value)">${opts.map(([v,l])=>`<option value="${v}"${String(v)===String(val)?' selected':''}>${l}</option>`).join('')}</select>`;
 const addBtn=(t,l)=>canEdit()?`<button class="lbtn" onclick="openLog('${t}')">${icon('plus')}${l}</button>`:'';
+// Nach mehr als vier Wochen Pause enden Diagramme bei der letzten Trainingswoche statt leer zu sein
+const lastWk=a=>{const d=a.map(x=>x.date).sort().pop();return d&&dayDiff(d,ISO())>28?gw(d):TW();};
+const wksTo=(a,n)=>{const e=lastWk(a);return Array.from({length:n},(_,i)=>wkShift(e,i-n+1));};
+const kwT=(a,s)=>{const w=lastWk(a);return w===TW()?s:'bis KW '+Number(w.split('-W')[1]);};
 function heatCard(){
-  const n=18,m0=addD(wkStart(TW()),-7*(n-1)),r=new Set(R.map(x=>x.date)),g=new Set(G.map(x=>x.date)),t=ISO(),E={E:EV};let h='',ob=0;
+  const n=18,ew=lastWk([...R,...G]),m0=addD(wkStart(ew),-7*(n-1)),r=new Set(R.map(x=>x.date)),g=new Set(G.map(x=>x.date)),t=ISO(),E={E:EV};let h='',ob=0;
   for(let i=0;i<n*7;i++){const d=addD(m0,i),a=r.has(d),b=g.has(d),o=brkAt(E,d,1);if(o&&d<=t)ob=1;h+=`<i class="${o&&!a&&!b?'o':''}" title="${fd(d)}${a?' Kardio':''}${b?' Gym':''}${o?' '+bkName(o):''}" style="${d>t?'opacity:.35;':''}${a&&b?'background:linear-gradient(135deg,var(--c-run) 50%,var(--c-gym) 50%)':a?'background:var(--c-run)':b?'background:var(--c-gym)':''}"></i>`;}
-  return`<section class="card"><div class="ct">Letzte 18 Wochen</div><div class="heat">${h}</div><div class="leg"><span><i style="background:var(--c-run)"></i>Kardio</span><span><i style="background:var(--c-gym)"></i>Gym</span><span><i style="background:var(--track)"></i>Pause</span>${ob?'<span><i class="o"></i>Auszeit</span>':''}</div></section>`;
+  return`<section class="card"><div class="hd"><span class="ct" data-i="Letzte 18 Wochen">${ew===TW()?'Letzte 18 Wochen':'18 Wochen'}</span><span>${kwT([...R,...G],'')}</span></div><div class="heat">${h}</div><div class="leg"><span><i style="background:var(--c-run)"></i>Kardio</span><span><i style="background:var(--c-gym)"></i>Gym</span><span><i style="background:var(--track)"></i>Pause</span>${ob?'<span><i class="o"></i>Auszeit</span>':''}</div></section>`;
 }
 function milestone(cur,unit,word){
   const next=[25,50,75,100,150,200,250,300,400,500,750,1000,1500,2000,3000,5000].find(x=>x>cur)||Math.ceil((cur+1)/1000)*1000;
   return`<section class="card"><div class="hd"><span class="ct">Nächster Meilenstein</span><span>${int(next)} ${word}</span></div><div class="pb"><div class="pf" style="width:${cur/next*100}%"></div></div><p class="sub">Noch ${int(Math.ceil(next-cur))} ${unit}</p></section>`;
 }
-function barChart(id,labels,vals,color,f){
+function barChart(id,labels,vals,color,f,full){
   dc(id);const cv=document.getElementById(id);if(!cv||!needChart())return;
   if(!vals.some(v=>v>0)){cv.parentElement.innerHTML='<p class="sub">In den letzten 16 Wochen kein Eintrag.</p>';document.querySelector('.pane.on .cw').style.height='auto';return;}
-  CH[id]=new Chart(cv,{type:'bar',data:{labels,datasets:[{data:vals,backgroundColor:vals.map((_,i)=>i===vals.length-1?color:color+'66'),borderRadius:4}]},options:chOpt({plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>f(c.parsed.y)}}},scales:{x:{ticks:{maxTicksLimit:6,color:tc(),font:{size:11},maxRotation:0},grid:{display:false}},y:{beginAtZero:true,suggestedMax:4,ticks:{precision:0,color:tc(),font:{size:11},maxTicksLimit:5},grid:{color:gc()}}}})});
+  CH[id]=new Chart(cv,{type:'bar',data:{labels,datasets:[{data:vals,backgroundColor:vals.map((_,i)=>full||i===vals.length-1?color:color+'66'),borderRadius:4}]},options:chOpt({plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>f(c.parsed.y)}}},scales:{x:{ticks:{maxTicksLimit:6,color:tc(),font:{size:11},maxRotation:0},grid:{display:false}},y:{beginAtZero:true,suggestedMax:4,ticks:{precision:0,color:tc(),font:{size:11},maxTicksLimit:5},grid:{color:gc()}}}})});
 }
 function rRun(){
   const el=document.getElementById('p-run');
   if(!R.length){el.innerHTML=trHead()+empty('Noch kein Kardio','Trag deinen ersten Lauf oder deine erste Fahrt ein.')+addBtn('run','Kardio eintragen');return;}
-  const f=fR(),run=f.filter(x=>!isCyc(x.cat)),cyc=f.filter(x=>isCyc(x.cat)),real=run.filter(x=>x.cat!=='Zone 1');
-  const km=run.reduce((s,x)=>s+x.dist,0),ckm=cyc.reduce((s,x)=>s+x.dist,0),pace=a=>{const k=a.reduce((s,x)=>s+x.dist,0);return k?a.reduce((s,x)=>s+x.dMin,0)/k:null;};
+  const f=fR(),run=f.filter(x=>!isCyc(x.cat)),cyc=f.filter(x=>isRad(x.cat)),ebk=f.filter(x=>isEb(x.cat)),real=run.filter(x=>x.cat!=='Zone 1');
+  const km=run.reduce((s,x)=>s+x.dist,0),pace=a=>{const k=a.reduce((s,x)=>s+x.dist,0);return k?a.reduce((s,x)=>s+x.dMin,0)/k:null;};
   const z2=real.filter(x=>x.cat==='Zone 2'),l=z2.slice(-5),p=z2.slice(-10,-5),tr=l.length===5&&p.length===5?pace(l)-pace(p):null;
   const ae=real.filter(x=>x.hr&&x.dist>=3).map(x=>({d:x.date,v:calcAE(x)})).filter(x=>x.v),a5=mean(ae.slice(-5).map(x=>x.v)),b5=ae.length>=10?mean(ae.slice(-10,-5).map(x=>x.v)):null,aeP=b5?(a5-b5)/b5*100:null;
-  const wks=nwks(16),kwD=wks.map(w=>Math.round(run.filter(x=>gw(x.date)===w).reduce((s,x)=>s+x.dist,0)*10)/10);
-  const ms=[...new Set(f.map(x=>x.date.slice(0,7)))].sort().map(m=>{const r=run.filter(x=>x.date.startsWith(m)),c=cyc.filter(x=>x.date.startsWith(m));return{m,n:r.length,km:r.reduce((s,x)=>s+x.dist,0),ck:c.reduce((s,x)=>s+x.dist,0),p:pace(r.filter(x=>x.cat!=='Zone 1'))};});
-  const long=[...run].sort((a,b)=>b.dist-a.dist).slice(0,3),fast=real.filter(x=>x.dist>=5).sort((a,b)=>a.pace-b.pace).slice(0,3),cl=[...cyc].sort((a,b)=>b.dist-a.dist)[0];
+  const wks=wksTo(run,16),kwD=wks.map(w=>Math.round(run.filter(x=>gw(x.date)===w).reduce((s,x)=>s+x.dist,0)*10)/10);
+  const ms=[...new Set(f.map(x=>x.date.slice(0,7)))].sort().map(m=>{const r=run.filter(x=>x.date.startsWith(m)),c=[...cyc,...ebk].filter(x=>x.date.startsWith(m));return{m,n:r.length,km:r.reduce((s,x)=>s+x.dist,0),ck:c.reduce((s,x)=>s+x.dist,0),p:pace(r.filter(x=>x.cat!=='Zone 1'))};});
+  const long=[...run].sort((a,b)=>b.dist-a.dist).slice(0,3),fast=real.filter(x=>x.dist>=5).sort((a,b)=>a.pace-b.pace).slice(0,3);
+  const ride=(t,a)=>!a.length?'':`<div class="sn">${t}</div><div class="g4"><div class="m"><div class="ml">Distanz</div><div class="mv">${int(a.reduce((s,x)=>s+x.dist,0))} <small>km</small></div><div class="ms">${pl(a.length,'Fahrt','Fahrten')}</div></div><div class="m"><div class="ml">Tempo</div><div class="mv">${num(60/pace(a))} <small>km/h</small></div><div class="ms">längste Fahrt ${num(Math.max(...a.map(x=>x.dist)))} km</div></div></div>`;
   const fl=fY!=='all'||fC!=='all'||fD>0,best=(x,v)=>`<div class="ins-row row-tap" onclick="openEntry('run','${esc(x.id)}')"><span>${fd(x.date)}</span><span><b>${v}</b></span></div>`;
-  el.innerHTML=trHead()+`<div class="cols"><div>${addBtn('run','Kardio eintragen')}
-  <details class="card"${fl?' open':''}><summary>${fl?`Filter aktiv: ${f.length} von ${R.length}`:'Filter'} ${icon('chv','chv')}</summary><div class="in" style="display:grid;gap:8px">${sel('fy',fY,[['all','Alle Jahre'],...years(R).map(y=>[y,y])],'setFY')}${sel('fc',fC,[['all','Alle Arten'],...['Zone 1','Zone 2','Normaler Lauf','Intervall','Rad Zone 2','Rad Normal'].map(c=>[c,catName(c)])],'setFC')}${sel('fd',fD,[[0,'Jede Distanz'],[3,'Ab 3 km'],[5,'Ab 5 km'],[10,'Ab 10 km']],'setFD')}</div></details>
+  el.innerHTML=trHead()+`<div class="cols"><div>
+  <details class="card"${fl?' open':''}><summary>${fl?`Filter aktiv: ${f.length} von ${R.length}`:'Filter'} ${icon('chv','chv')}</summary><div class="in" style="display:grid;gap:8px">${sel('fy',fY,[['all','Alle Jahre'],...years(R).map(y=>[y,y])],'setFY')}${sel('fc',fC,[['all','Alle Arten'],...RUNCATS.map(c=>[c,catName(c)])],'setFC')}${sel('fd',fD,[[0,'Jede Distanz'],[3,'Ab 3 km'],[5,'Ab 5 km'],[10,'Ab 10 km']],'setFD')}</div></details>
   ${!f.length?empty('Nichts gefunden','Ändere den Filter.'):''}
   ${run.length?`<div class="sn">Laufen</div><div class="g4"><div class="m"><div class="ml">Distanz</div><div class="mv">${int(km)} <small>km</small></div><div class="ms">${run.length} Läufe</div></div><div class="m"><div class="ml">Pace</div><div class="mv">${real.length?ps(pace(real.slice(-10))):'–'} <small>/km</small></div><div class="ms">letzte 10 Läufe</div></div><div class="m"><div class="ml">Zone 2</div><div class="mv">${real.length?Math.round(z2.length/real.length*100):0} <small>%</small></div><div class="ms">${z2.length} Läufe</div></div><div class="m"><div class="ml">Längster Lauf</div><div class="mv">${num(long[0].dist)} <small>km</small></div><div class="ms">${fd(long[0].date)}</div></div></div>`:''}
-  ${cyc.length?`<div class="sn">Rad</div><div class="g4"><div class="m"><div class="ml">Distanz</div><div class="mv">${int(ckm)} <small>km</small></div><div class="ms">${cyc.length} Fahrten</div></div><div class="m"><div class="ml">Tempo</div><div class="mv">${num(60/pace(cyc))} <small>km/h</small></div><div class="ms">längste Fahrt ${num(cl.dist)} km</div></div></div>`:''}
+  ${ride('Rad',cyc)}${ride('E-Bike',ebk)}
   ${tr!==null||aeP!==null?`<section class="card"><div class="ct">Wirst du fitter?</div>${tr!==null?`<div class="ins-row"><span>Zone-2-Pace<br><span class="sub">letzte 5 Läufe gegen die 5 davor</span></span><span class="${Math.abs(tr)<.04?'':tr<0?'up':'dn'}"><b>${Math.abs(tr)<.04?'gleich':ps(Math.abs(tr))+' /km '+(tr<0?'schneller':'langsamer')}</b></span></div>`:''}${aeP!==null?`<div class="ins-row"><span>Effizienz<br><span class="sub">Tempo pro Herzschlag</span></span><span class="${Math.abs(aeP)<1?'':aeP>0?'up':'dn'}"><b>${Math.abs(aeP)<1?'gleich':num(Math.abs(aeP))+' % '+(aeP>0?'besser':'schlechter')}</b></span></div>`:''}</section>`:''}
   </div><div>
-  ${run.length?`<section class="card"><div class="hd"><span class="ct">Lauf-km pro Woche</span><span>16 Wochen</span></div><div class="cw" style="height:150px"><canvas id="kwC" role="img" aria-label="Laufkilometer pro Woche"></canvas></div></section>`:''}
+  ${run.length?`<section class="card"><div class="hd"><span class="ct">Lauf-km pro Woche</span><span>${kwT(run,'16 Wochen')}</span></div><div class="cw" style="height:150px"><canvas id="kwC" role="img" aria-label="Laufkilometer pro Woche"></canvas></div></section>`:''}
   ${pbCard()}${heatCard()}${fl?'':milestone(km,'km bis dahin','km')}
   ${long.length?`<details class="card"><summary>Bestleistungen ${icon('chv','chv')}</summary><div class="in"><p class="sub">Längste Läufe</p>${long.map(x=>best(x,num(x.dist)+' km')).join('')}${fast.length?`<p class="sub" style="margin-top:14px">Schnellste ab 5 km</p>${fast.map(x=>best(x,ps(x.pace)+' /km')).join('')}`:''}</div></details>`:''}
   <details class="card"><summary>Monate ${icon('chv','chv')}</summary>${ms.map(x=>`<div class="row"><div class="gr"><b>${fMonth(x.m)}</b><div class="sub">${x.n} Läufe${x.p?' · '+ps(x.p)+' /km':''}</div></div><div style="text-align:right"><b>${num(x.km)} km</b>${x.ck?`<div class="sub">Rad ${num(x.ck)} km</div>`:''}</div></div>`).reverse().join('')}</details>
   <div class="sn">Alle Einheiten</div><div class="sec-card">${listMore('runMore',[...f].reverse().map(x=>actRow('run',x)),6,'Einheiten')}</div></div></div>`;
-  barChart('kwC',wks.map(w=>'KW '+w.split('-W')[1]),kwD,cssv('--c-run'),v=>num(v)+' km');
+  barChart('kwC',wks.map(w=>'KW '+w.split('-W')[1]),kwD,cssv('--c-run'),v=>num(v)+' km',lastWk(run)!==TW());
 }
 function setFY(v){fY=v;rRun();}function setFC(v){fC=v;rRun();}function setFD(v){fD=Number(v);rRun();}
 function rGym(){
@@ -1143,19 +1157,19 @@ function rGym(){
   const g=fG_(),tw=TW(),first=gw(G[0].date),set=new Set(G.map(x=>gw(x.date))),all=[];for(let w=first;w<=tw;w=wkShift(w,1))all.push(w);
   let best=0,c=0,cur=0;const ow=w=>offDays({E:EV},w)>3;all.forEach(w=>{c=set.has(w)?c+1:ow(w)?c:0;best=Math.max(best,c);});
   for(let i=all.length-1-(set.has(tw)?0:1);i>=0&&(set.has(all[i])||ow(all[i]));i--)if(set.has(all[i]))cur++;
-  const l8=mean([1,2,3,4,5,6,7,8].map(i=>G.filter(x=>gw(x.date)===wkShift(tw,-i)).length));
+  const aw=lastWk(G),l8=mean([1,2,3,4,5,6,7,8].map(i=>G.filter(x=>gw(x.date)===wkShift(aw===tw?tw:wkShift(aw,1),-i)).length));
   const cnt={};g.forEach(x=>cnt[x.cat]=(cnt[x.cat]||0)+1);const ce=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
-  const wks=nwks(16),fl=gfY!=='all'||gfC!=='all',cats=[...new Set(G.map(x=>x.cat))];
-  el.innerHTML=trHead()+`<div class="cols"><div>${addBtn('gym','Gym eintragen')}
+  const wks=wksTo(g,16),fl=gfY!=='all'||gfC!=='all',cats=[...new Set(G.map(x=>x.cat))];
+  el.innerHTML=trHead()+`<div class="cols"><div>
   <details class="card"${fl?' open':''}><summary>${fl?`Filter aktiv: ${g.length} von ${G.length}`:'Filter'} ${icon('chv','chv')}</summary><div class="in" style="display:grid;gap:8px">${sel('gy',gfY,[['all','Alle Jahre'],...years(G).map(y=>[y,y])],'setGFY')}${sel('gc',gfC,[['all','Alle Splits'],...cats.map(x=>[esc(x),esc(x)])],'setGFC')}</div></details>
   ${!g.length?empty('Nichts gefunden','Ändere den Filter.'):''}
-  <div class="g4"><div class="m"><div class="ml">Einheiten</div><div class="mv">${g.length}</div><div class="ms">etwa ${int(g.length*1.25)} Stunden</div></div><div class="m"><div class="ml">Pro Woche</div><div class="mv">${num(l8)}</div><div class="ms">letzte 8 Wochen</div></div><div class="m"><div class="ml">Serie</div><div class="mv">${cur} <small>${cur===1?'Woche':'Wochen'}</small></div><div class="ms">am Stück trainiert</div></div><div class="m"><div class="ml">Beste Serie</div><div class="mv">${best} <small>Wochen</small></div><div class="ms">dein Rekord</div></div></div>
+  <div class="g4"><div class="m"><div class="ml">Einheiten</div><div class="mv">${g.length}</div><div class="ms">etwa ${int(g.length*1.25)} Stunden</div></div><div class="m"><div class="ml">Pro Woche</div><div class="mv">${num(l8)}</div><div class="ms">${aw===tw?'letzte 8 Wochen':'vor deiner Pause'}</div></div><div class="m"><div class="ml">Serie</div><div class="mv">${cur} <small>${cur===1?'Woche':'Wochen'}</small></div><div class="ms">${cur?'am Stück trainiert':'startet mit der nächsten Einheit'}</div></div><div class="m"><div class="ml">Beste Serie</div><div class="mv">${best} <small>Wochen</small></div><div class="ms">dein Rekord</div></div></div>
   ${ce.length?`<section class="card"><div class="ct" style="margin-bottom:10px">Was du trainierst</div>${ce.map(([k,n])=>`<div style="margin-bottom:10px"><div class="hd" style="font-size:14px"><span>${esc(k)}</span><span>${n}×, ${Math.round(n/g.length*100)} %</span></div><div class="pb" style="margin:4px 0 0"><div class="pf" style="width:${n/ce[0][1]*100}%;background:${gymCol(k)}"></div></div></div>`).join('')}</section>`:''}
   </div><div>
-  <section class="card"><div class="hd"><span class="ct">Einheiten pro Woche</span><span>16 Wochen</span></div><div class="cw" style="height:150px"><canvas id="gwC" role="img" aria-label="Gym-Einheiten pro Woche"></canvas></div></section>
+  <section class="card"><div class="hd"><span class="ct">Einheiten pro Woche</span><span>${kwT(g,'16 Wochen')}</span></div><div class="cw" style="height:150px"><canvas id="gwC" role="img" aria-label="Gym-Einheiten pro Woche"></canvas></div></section>
   ${heatCard()}${fl?'':milestone(G.length,'Einheiten bis dahin','Einheiten')}
   <div class="sn">Alle Einheiten</div><div class="sec-card">${listMore('gymMore',[...g].reverse().map(x=>actRow('gym',x)),6,'Einheiten')}</div></div></div>`;
-  barChart('gwC',wks.map(w=>'KW '+w.split('-W')[1]),wks.map(w=>g.filter(x=>gw(x.date)===w).length),cssv('--c-gym'),v=>v+(v===1?' Einheit':' Einheiten'));
+  barChart('gwC',wks.map(w=>'KW '+w.split('-W')[1]),wks.map(w=>g.filter(x=>gw(x.date)===w).length),cssv('--c-gym'),v=>v+(v===1?' Einheit':' Einheiten'),lastWk(g)!==TW());
 }
 function setGFY(v){gfY=v;rGym();}function setGFC(v){gfC=v;rGym();}
 
@@ -1352,7 +1366,7 @@ function sprachDatum(s){
   return{s,d};
 }
 const _KM=/(\d+(?:,\d+)?) ?(?:km|kilometern?|k)(?![a-zäöüß/])/,_GYM=/(^|[\s.,])(gym|jim|fitness\w*|fitti|mc ?fit|krafttraining|kraftsport|studio|torso|limbs?|limps|push|pull|oberkörper\w*|unterkörper\w*|beintag|leg ?day|legs?|brusttag|rückentag|armtag)(?=[\s.,-])/,_WG=/(wieg|gewicht|gewogen|waage|abgewogen)/;
-const _RAD=/(rad|fahrrad|rennrad|bike|geradelt|radeln|ergometer|gefahren)/,_LAUF=/(lauf|gelaufen|gejogg|jogg|gerannt|lief|rennen)/;
+const _RAD=/(rad|fahrrad|rennrad|bike|pedelec|geradelt|radeln|ergometer|gefahren)/,_LAUF=/(lauf|gelaufen|gejogg|jogg|gerannt|lief|rennen)/;
 const _num=x=>parseFloat(String(x).replace(',','.'));
 function sprachArt(s){
   const k=new Set();if(_KM.test(s)||/\d+ ?(m|meter)(?![a-zäöü])/.test(s)&&_LAUF.test(s))k.add('run');
@@ -1404,7 +1418,7 @@ function sprachLesen(txt){
       if(e.dist)e.dist=Math.round(e.dist*1000)/1000;
       const z=sprachZeit(s);e.dMin=z||(pace&&e.dist?pace*e.dist:0);
       const rad=_RAD.test(s)&&!_LAUF.test(s.replace(/(ge|ab)?laufen(?= lassen)/,''));
-      e.cat=rad?(zone==='2'?'Rad Zone 2':'Rad Normal'):zone==='1'?'Zone 1':zone==='2'?'Zone 2':/interval|tempolauf|sprints?/.test(s)?'Intervall':'Normaler Lauf';
+      e.cat=rad?/e[- ]?bike|pedelec|elektro(?:fahr)?rad/.test(s)?'E-Bike':(zone==='2'?'Rad Zone 2':'Rad Normal'):zone==='1'?'Zone 1':zone==='2'?'Zone 2':/interval|tempolauf|sprints?/.test(s)?'Intervall':'Normaler Lauf';
       out.push({...e,nt});
     }
     if(k.has('gym')){
@@ -1580,9 +1594,9 @@ const INFO={
 'run:Monate':{g:'Laufen und Rad',t:'Kardio nach Monaten',w:'Deine Kilometer, die Zahl deiner Läufe und deine Durchschnitts-Pace in jedem Monat.',r:'Für die Pace zählen Läufe in Zone 1 nicht mit.'},
 'run:Tempo':{g:'Laufen und Rad',t:'Tempo auf dem Rad',w:'Dein Durchschnittstempo in Kilometern pro Stunde.',r:'Alle Radkilometer geteilt durch die gesamte Fahrzeit.'},
 'Wirst du fitter?':{g:'Laufen und Rad',w:'Zwei Zeichen dafür, ob deine Ausdauer besser wird: Zone-2-Pace und Effizienz.',l:'Läufst du im ruhigen Tempo schneller oder brauchst für dasselbe Tempo weniger Puls, wirst du fitter. Hitze, Berge oder wenig Schlaf können das kurz verfälschen.',r:'Immer deine letzten 5 Läufe gegen die 5 davor. Effizienz: Kilometer pro Stunde geteilt durch Puls, mal 100.'},
-'Lauf-km pro Woche':{g:'Laufen und Rad',w:'Deine Laufkilometer in den letzten 16 Wochen.',l:'Jeder Balken ist eine Woche, der kräftige ist diese Woche. Steigere dich lieber langsam, als Faustregel höchstens etwa 10 % pro Woche.'},
+'Lauf-km pro Woche':{g:'Laufen und Rad',w:'Deine Laufkilometer in den letzten 16 Wochen.',l:'Jeder Balken ist eine Woche, der kräftige ist diese Woche. Nach einer langen Pause siehst du die Wochen davor. Steigere dich lieber langsam, als Faustregel höchstens etwa 10 % pro Woche.'},
 'Bestleistungen':{g:'Laufen und Rad',w:'Deine drei längsten Läufe und deine drei schnellsten ab 5 km, gemessen an der Durchschnitts-Pace.'},
-'sheet:Art':{g:'Laufen und Rad',t:'Arten beim Kardio',w:'<b>Zone 1:</b> sehr locker, zum Erholen.<br><b>Zone 2:</b> ruhig, du kannst noch ganze Sätze sprechen.<br><b>Normal:</b> dein übliches Tempo, schon etwas anstrengend.<br><b>Intervall:</b> schnelle Abschnitte im Wechsel mit Pausen.<br><b>Rad Zone 2 und Rad:</b> dasselbe auf dem Fahrrad.',l:'Wähl, wie sich die Einheit angefühlt hat. Davon hängen Pace-Verlauf und Auswertung ab.'},
+'sheet:Art':{g:'Laufen und Rad',t:'Arten beim Kardio',w:'<b>Zone 1:</b> sehr locker, zum Erholen.<br><b>Zone 2:</b> ruhig, du kannst noch ganze Sätze sprechen.<br><b>Normal:</b> dein übliches Tempo, schon etwas anstrengend.<br><b>Intervall:</b> schnelle Abschnitte im Wechsel mit Pausen.<br><b>Rad Zone 2 und Rad:</b> dasselbe auf dem Fahrrad.<br><b>E-Bike:</b> mit Motor, zählt extra und mit weniger Kalorien.',l:'Wähl, wie sich die Einheit angefühlt hat. Davon hängen Pace-Verlauf und Auswertung ab.'},
 'an:Pace':{g:'Laufen und Rad',t:'Pace im Verlauf',w:'Wie schnell du bei jedem Lauf warst, in Minuten pro Kilometer.',l:'Jeder Punkt ist ein Lauf. Weiter oben heißt schneller. Tipp auf einen Punkt für Datum, Distanz und Puls. Am wichtigsten sind die Zone-2-Läufe: Wandern sie nach oben, wirst du bei ruhigem Tempo schneller.',r:'Die Überschrift vergleicht deine letzten 3 Zone-2-Läufe mit den ersten 3 im gewählten Zeitraum. Zone 1 ist nicht dabei.'},
 'an:Effizienz':{g:'Laufen und Rad',t:'Effizienz',w:'Wie viel Tempo du pro Herzschlag schaffst. Das zeigt deine Ausdauer besser als die Pace allein.',l:'Steigt die Linie, läufst du bei gleichem Puls schneller. Einzelne Punkte schwanken, zum Beispiel durch Hitze, Berge oder Müdigkeit.',r:'Kilometer pro Stunde geteilt durch Puls, mal 100. Beispiel: 9 km/h bei Puls 150 sind 6,0. Es zählen Läufe ab 3 km mit Puls, ohne Zone 1. Die Linie ist der Schnitt aus je 5 Läufen.'},
 'an:Ruhig oder zügig':{g:'Laufen und Rad',w:'Wie sich deine Kilometer auf ruhige und schnelle Läufe verteilen.',l:'Ein Balken ist ein Monat. Unten die ruhigen Kilometer (Zone 1 und 2), oben Normal und Intervall. Viele Ausdauerpläne peilen etwa 80 % ruhig an.',r:'Ruhige Kilometer geteilt durch alle Laufkilometer im gewählten Zeitraum.'},
@@ -1593,7 +1607,7 @@ const INFO={
 'gym:Serie':{g:'Gym',w:'Wie viele Wochen am Stück du mindestens einmal im Gym warst.',l:'Solange die laufende Woche nicht vorbei ist, reißt die Serie noch nicht. Wochen mit Auszeit unterbrechen sie auch nicht.'},
 'gym:Beste Serie':{g:'Gym',w:'Deine längste Serie: so viele Wochen hintereinander warst du mindestens einmal im Gym.'},
 'gym:Was du trainierst':{g:'Gym',w:'Wie sich deine Einheiten auf die Splits verteilen.',l:'<b>Torso:</b> Oberkörper. <b>Limbs:</b> Arme und Beine. <b>OK, UK:</b> Ober- und Unterkörper. <b>Push:</b> alles, was drückt. <b>Pull:</b> alles, was zieht. <b>Leg:</b> Beine. Der längste Balken ist dein häufigster Split.'},
-'gym:Einheiten pro Woche':{g:'Gym',t:'Gym-Einheiten pro Woche',w:'Wie oft du in den letzten 16 Wochen im Gym warst.',l:'Jeder Balken ist eine Woche, der kräftige ist diese Woche.'},
+'gym:Einheiten pro Woche':{g:'Gym',t:'Gym-Einheiten pro Woche',w:'Wie oft du in den letzten 16 Wochen im Gym warst.',l:'Jeder Balken ist eine Woche, der kräftige ist diese Woche. Nach einer langen Pause siehst du die Wochen davor.'},
 
 'ub:Schritte':{g:'Schritte',t:'Schritte diese Woche',w:'Deine Schritte pro Tag im Schnitt, seit Montag.',l:'Der Balken zeigt, wie nah du an deinem Tagesziel bist. Dein iPhone schickt immer die Schritte von gestern, heute fehlt deshalb noch.'},
 'Tageswert':{g:'Schritte',t:'Schritte im Verlauf',w:'Oben steht der letzte Tag mit Schritten, darunter der Verlauf.',l:'Kräftige Balken haben dein Ziel erreicht, helle nicht. Die gestrichelte Linie ist dein Ziel. Bei 30 Tagen ist jeder Balken ein Tag, bei 90 Tagen eine Woche, bei „Alles“ ein Monat.'},
@@ -1607,8 +1621,9 @@ const INFO={
 'Gemeinsame Meilensteine':{g:'Duell',w:'Alles, was ihr zusammen bisher eingetragen habt. Ist ein Meilenstein geschafft, kommt automatisch der nächste.',l:'Der Balken zeigt, wer wie viel beigetragen hat. Wem welche Farbe gehört, steht über den Balken.',r:'Eure Werte werden addiert. Läufe und Kilometer zählen ohne Radfahren.'},
 'Eigene Ziele':{g:'Duell',w:'Ziele, die ihr euch selbst zusammen setzt. Alle können sie anlegen, ändern und löschen.',l:'Tippe auf ein Ziel, um es zu ändern.'},
 'ub:Diese Woche':{g:'Woche und Analyse',t:'Dein Wochenziel',w:'Wie viele Einheiten du diese Woche geschafft hast, Gym und Kardio zusammen.',l:'Ein Haken heißt: An dem Tag hast du trainiert. Der Ring markiert heute.',r:'Schnitt deiner letzten 4 Wochen plus eine Einheit, aber nie mehr als dein volles Ziel aus dem Profil. Nach einer Pause startest du so klein. Tage in einer Auszeit zählen nicht mit.'},
+'Dein Comeback':{g:'Woche und Analyse',w:'Nach mehr als zwei Wochen ohne Training zählen hier deine ersten drei Einheiten, egal ob Gym oder Kardio.',l:'Oben rechts steht dein Ziel für diese Woche. Es fängt klein an und wächst mit. Nach der dritten Einheit siehst du wieder die normale Wochenansicht.'},
 'Wochen-Challenge':{g:'Duell',w:'Jede Woche eine andere Challenge für alle. Es gibt vier, sie wechseln sich ab.',l:'Es geht immer um das eigene Ziel, nicht um absolute Zahlen. So ist es fair, auch wenn ihr unterschiedlich viel trainiert. Wer eine Auszeit hat, setzt aus.'},
-'Letzte 18 Wochen':{g:'Woche und Analyse',t:'Trainings-Kalender',w:'Jedes Kästchen ist ein Tag, jede Spalte eine Woche von Montag bis Sonntag. Ganz rechts ist diese Woche.',l:'Orange ist Kardio, Lila ist Gym. Zwei Farben heißt: beides an einem Tag. Grau ist Pause, gestreift ist eine Auszeit.'},
+'Letzte 18 Wochen':{g:'Woche und Analyse',t:'Trainings-Kalender',w:'Jedes Kästchen ist ein Tag, jede Spalte eine Woche von Montag bis Sonntag. Ganz rechts ist diese Woche, nach einer langen Pause deine letzte Trainingswoche.',l:'Orange ist Kardio, Lila ist Gym. Zwei Farben heißt: beides an einem Tag. Grau ist Pause, gestreift ist eine Auszeit.'},
 'Nächster Meilenstein':{g:'Woche und Analyse',w:'Die nächste runde Zahl, auf die du zusteuerst. Der Balken zeigt, wie weit du auf dem Weg dorthin bist.'},
 'an:Woche für Woche':{g:'Woche und Analyse',w:'Gewicht, Schritte, Laufen und Gym auf derselben Zeitachse. So siehst du, was gleichzeitig passiert ist.',l:'Was genau übereinander steht, war in derselben Woche. Tipp auf eine Woche, dann stehen oben alle vier Werte. Aus einem Zusammenhang folgt aber nicht immer, dass das eine das andere verursacht.',r:'Gewicht und Schritte sind der Schnitt der Woche, Laufen und Gym die Summe.'},
 'an:Gewicht pro Monat':{g:'Woche und Analyse',w:'Wie viel du in jedem Monat ab- oder zugenommen hast.',l:'Balken nach unten heißt abgenommen, nach oben zugenommen. Je länger der Balken, desto mehr.',r:'Durchschnittsgewicht des Monats minus Durchschnittsgewicht des Monats davor.'},
@@ -1836,7 +1851,7 @@ const chTo=(from,c)=>c.to||(from===USERS[0]?USERS[1]:USERS[0]);
 const parseCheers=s=>{try{const a=JSON.parse(s);return Array.isArray(a)?a.filter(okCheer).slice(-120):[];}catch(e){return[];}};
 const rxOf=(u,ty,id,by)=>(by?[by]:others(u)).flatMap(f=>(META.cq[f]||[]).filter(c=>c.ty===ty&&c.k===String(id)&&chTo(f,c)===u).map(c=>({...c,f})));
 const rxTxt=(u,ty,id,by)=>{const s={};rxOf(u,ty,id,by).forEach(c=>s[c.e]=(s[c.e]||0)+c.n);const a=Object.entries(s);return a.length?`<span class="rx">${a.map(([x,n])=>x+(n>1?' '+n:'')).join('  ')}</span>`:'';};
-const actLbl=(ty,x)=>ty==='gym'?'Gym'+(x.cat?', '+esc(x.cat):''):(isCyc(x.cat)?'Radfahrt, ':'Lauf, ')+num(x.dist)+' km';
+const actLbl=(ty,x)=>ty==='gym'?'Gym'+(x.cat?', '+esc(x.cat):''):(isEb(x.cat)?'E-Bike-Tour, ':isCyc(x.cat)?'Radfahrt, ':'Lauf, ')+num(x.dist)+' km';
 const emoRow=(ty,k,to)=>`<div class="emo">${EMO.map(e=>`<button type="button" aria-label="${EMOL[e]} schicken" onclick="cheerTap(this,'${e}','${ty}','${esc(String(k))}','${to}')">${e}</button>`).join('')}</div>`;
 function rxBox(type,x){
   if(type==='weight'||!MY_USER)return'';
@@ -1884,6 +1899,23 @@ function cheerCard(){
     :`<div class="chr" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0"><span class="who">${ava(p.u,30)}<span style="min-width:0"><b>${p.u}</b><span class="sub" style="display:block">${p.b?'hat gerade eine Auszeit':last(p)}</span></span></span>${p.b?'':pk(p.u)}</div>`;
   return`<section class="card k-team o4 chc"><div class="hd" style="align-items:center"><span class="ct" data-i="Anfeuern">${one?O[0]+' anfeuern':'Freunde anfeuern'}</span>${one?ava(O[0],32):''}</div>${P.map(p=>p.n.length?act(p):idle(p)).join('')}</section>`;
 }
+// Challenge und Anfeuern in einer Karte
+function teamCard(){
+  const h=cheerCard(),c=challCard();if(!h||!c)return c+h;
+  const inner=x=>x.slice(x.indexOf('>')+1,x.lastIndexOf('</section>'));
+  return`<section class="card k-team o4 chc team"><div>${inner(c)}</div><div class="tm2">${inner(h)}</div></section>`;
+}
+// 8 Nach mehr als zwei Wochen Pause: die ersten drei Einheiten zählen als Comeback
+function comeback(){
+  const t=ISO(),a=[...R,...G].map(x=>x.date).filter(d=>d<=t).sort();if(a.length<3||brkAt({E:EV},t,1))return null;
+  const last=a[a.length-1];if(dayDiff(last,t)>14)return{n:0,days:dayDiff(last,t)};
+  for(let i=a.length-1;i>2&&a.length-i<=4;i--)if(dayDiff(a[i-1],a[i])>14){const n=a.length-i;return n>3||n===3&&last<t?null:{n,days:dayDiff(a[i-1],a[i])};}
+  return null;
+}
+function comebackCard(c,done,tgt){
+  const T=[['Drei Einheiten zum Comeback',`Nach ${c.days} Tagen Pause zählt jede. Zum Beispiel 20 Minuten locker laufen oder eine kurze Runde Gym.`],['Erste Einheit geschafft!','Noch zwei, dann bist du zurück.'],['Fast zurück!','Noch eine Einheit, dann hast du es.'],['Du bist zurück!','Drei Einheiten nach der Pause. Ab morgen siehst du hier wieder deine Woche.']][c.n];
+  return`<section class="card o2"><div class="hd"><span class="ct">Dein Comeback</span><span>Diese Woche ${done} von ${tgt}</span></div><div class="h2">${T[0]}</div><p class="sub" style="margin-top:3px">${T[1]}</p><div class="cbk">${[1,2,3].map(i=>`<div class="${i<=c.n?'d':i===c.n+1?'n':''}"><i>${i<=c.n?icon('check'):i}</i>${i}. Einheit</div>`).join('')}</div></section>`;
+}
 // Neues von den anderen beim Öffnen zeigen
 let _chF='';
 const seenKey=()=>'nf4:cs:'+MY_USER;
@@ -1907,7 +1939,7 @@ let _st=null;
 const storyYear=()=>{const t=ISO();return t.slice(5,7)==='12'?t.slice(0,4):t.slice(5,7)==='01'?String(+t.slice(0,4)-1):'';};
 const yearHas=y=>[...R,...G].some(x=>x.date.startsWith(y));
 const poss=u=>/[sßxz]$/.test(u)?u+"'":u+'s';
-function yearCard(){const y=storyYear();return y&&yearHas(y)&&MY_USER?`<button class="card ycard o3" onclick="openStory('${y}')"><span><b>${canEdit()?'Dein':poss(ACTIVE_USER)} Jahr ${y}</b><span>Der Rückblick ist da</span></span>${icon('chv')}</button>`:'';}
+function yearCard(){const y=storyYear();return y&&yearHas(y)&&MY_USER?`<button class="card ycard o4" onclick="openStory('${y}')"><span><b>${canEdit()?'Dein':poss(ACTIVE_USER)} Jahr ${y}</b><span>Der Rückblick ist da</span></span>${icon('chv')}</button>`:'';}
 function yearData(y){
   const f=x=>x.date.startsWith(y),run=R.filter(x=>f(x)&&!isCyc(x.cat)),cyc=R.filter(x=>f(x)&&isCyc(x.cat)),gy=G.filter(f),st=ST.filter(f),w=W.filter(f),all=[...run,...cyc,...gy],cnt={};
   gy.forEach(x=>cnt[x.cat]=(cnt[x.cat]||0)+1);const mo=_MN.map((_,i)=>all.filter(x=>+x.date.slice(5,7)===i+1).length),end=ISO()<y+'-12-31'?ISO():y+'-12-31';
@@ -1956,6 +1988,17 @@ async function shareStory(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeStory();closeCheer();}if(_st&&e.key==='ArrowRight')stepStory(1);if(_st&&e.key==='ArrowLeft')stepStory(-1);});
 window.addEventListener('pagehide',cheerFlush);
 
+
+// Alte Radfahrten mit der Notiz „E-Bike“ einmalig als E-Bike einsortieren
+function ebikeMig(){
+  if(!canEdit()||localStorage.getItem('nf4:eb:'+MY_USER))return;
+  const a=R.filter(x=>isRad(x.cat)&&/\be[- ]?bike/i.test(x.note||''));
+  localStorage.setItem('nf4:eb:'+MY_USER,'1');
+  if(a.length){R=R.map(x=>a.includes(x)?{...x,cat:'E-Bike'}:x);saveR();rSync();}
+}
+// 6 Plus-Knopf verschwindet beim Runterscrollen und kommt beim Hochscrollen wieder
+let _sy=0;
+addEventListener('scroll',()=>{const y=Math.max(0,scrollY),end=innerHeight+y>=document.documentElement.scrollHeight-24;if(Math.abs(y-_sy)<8&&!end&&y>40)return;document.body.classList.toggle('nofab',y>_sy&&y>40&&!end);_sy=y;},{passive:true});
 // ═══ FIREBASE CLOUD SYNC ════════════════════════════════════
 let _db=null,_fbReady=false,_syncTimer=null,_syncStatus='off';
 
@@ -2107,7 +2150,7 @@ async function pullFromCloud(user){
 
 // Eigene Daten, dann die der anderen Person (nur lesen, für die Challenge), dann Schritte
 async function pullEverything(){
-  let ok=await pullFromCloud(MY_USER);
+  let ok=await pullFromCloud(MY_USER);if(ok)ebikeMig();
   for(const u of USERS)if(u!==MY_USER)ok=await pullFromCloud(u)&&ok;
   if(ok)pullSteps();
   await pullMeta();
@@ -2228,12 +2271,15 @@ setTimeout(initFirebase,MY_USER?300:0);
 setTimeout(()=>{if(!window.Chart)loadLib(LIB_CHART).catch(()=>{});},1500);
 
 let _lastPull=0,_day=ISO();
-document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible'){
-    if(_day!==ISO()){_day=ISO();window._qEdit=false;rSync();}
-    if(_fbReady&&_db&&!_syncTimer&&Date.now()-_lastPull>30000){_lastPull=Date.now();pullEverything();}
-  }else _flush();
-});
+function _tick(ms){
+  if(document.visibilityState!=='visible')return;
+  if(_day!==ISO()&&!window._qDirty){_day=ISO();window._qEdit=false;rSync();}
+  if(_fbReady&&_db&&!_syncTimer&&Date.now()-_lastPull>ms){_lastPull=Date.now();pullEverything();}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')_tick(30000);else _flush();});
+// Am Mac bleibt das Fenster oft offen: beim Anklicken und alle fünf Minuten nachsehen
+window.addEventListener('focus',()=>_tick(30000));
+setInterval(()=>_tick(300000),30000);
 // Beim Verlassen sofort sichern, nicht auf die Wartezeit verlassen
 function _flush(){if(_fbReady&&_db&&_syncTimer){clearTimeout(_syncTimer);_syncTimer=null;pushToCloud(MY_USER).then(()=>setSyncDot('ready')).catch(()=>{});}}
 window.addEventListener('pagehide',_flush);
