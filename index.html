@@ -210,6 +210,10 @@ section.grow .wins{flex:1;align-content:space-evenly}section.grow .wins .pic,sec
 .wl{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px}.wl>span{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}.wl b{font-size:17px}.wl+.sub{margin-top:10px!important}.msr button:last-child{font-size:20px}.duo .mo{display:flex;align-items:center;justify-content:center;border-radius:50%;margin-left:-10px;background:var(--text);color:var(--bg);font-size:12px;font-weight:700;box-shadow:0 0 0 2px var(--card)}.wt4{min-height:2.9em}
 .msr{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:.5px solid var(--sep)}.msr:first-child{border:none}.msr b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.msr button{min-height:44px;border:none;border-radius:999px;background:var(--soft);padding:0 16px;font-size:14px;font-weight:600;color:var(--text)}.msr button:disabled{opacity:.4}
 @media(min-width:820px){.fef{margin:0 0 16px;padding:0;flex-wrap:wrap}.fef button{cursor:pointer}}
+#big{position:fixed;inset:0;z-index:820;display:none;background:radial-gradient(120% 80% at 50% 45%,#1B1738 0,#0B0A14 60%,#050507 100%);color:#fff}#big.open{display:block}.bg-in{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(16px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom));overflow-y:auto}.bg-in canvas{touch-action:none;display:block;flex:none;cursor:grab}#skB{touch-action:manipulation;cursor:pointer}.bg-h{text-align:center;padding:0 56px}.bg-h b{display:block;font-size:27px;font-weight:800;letter-spacing:-.04em}.bg-h span,.bg-t{font-size:14px;color:#B9B6CC}.bg-t{text-align:center;max-width:340px;padding:0 20px;line-height:1.45}.bg-s.seg{width:240px;margin:0;background:rgba(255,255,255,.14);flex:none}.bg-s.seg button{color:#C9C6DA}.bg-s.seg button.on,:root[data-theme=dark] .bg-s.seg button.on{background:#fff;color:#111}.bg-b{position:relative}.bg-b .sl-s{margin:0}.ar-l{display:inline-flex;align-items:center;pointer-events:none}.ar-a{position:absolute;inset:0;z-index:3;overflow:hidden;border-radius:999px;opacity:.011}.ar-a img{width:100%;height:100%;object-fit:cover}.bg-l{display:block;margin:4px auto 0;min-height:44px;background:none;border:none;color:#CFC6FF;font-size:14px;font-weight:600}.bg-k{justify-content:center;font-size:14px;color:#fff}.bg-n{width:min(340px,86vw);border:none;margin:0;padding:0}.bg-n .rb{background:rgba(255,255,255,.14);color:#fff}
+.sk-g{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr)}.sk-g button{background:none;border:none;border-radius:14px;color:#A9A5C8;font-size:12px;font-weight:600;display:flex;align-items:flex-end;justify-content:center;padding:0 0 5px;touch-action:manipulation}.sk-g button:disabled{opacity:.45}.sk-s,.pu-ar{margin-top:14px;width:100%;min-height:46px;border:none;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:15px;font-weight:600;touch-action:manipulation}.trip canvas,.sky canvas{display:block}
+.po-v.ci{background:linear-gradient(150deg,#1C1440,#7A2B6B 60%,#F0735A);align-items:center;justify-content:center;text-align:center;min-height:170px}.po-v.ci .po-n{font-size:46px}.many .po-v.ci{min-height:124px}.many .po-v.ci .po-n{font-size:36px}
+@media(min-width:820px){.sk-g button,.sk-s,.pu-ar,.po-v.ci{cursor:pointer}.sk-g button:not(:disabled):hover{background:rgba(255,255,255,.06)}}
 </style>
 </head>
 <body>
@@ -241,6 +245,7 @@ section.grow .wins{flex:1;align-content:space-evenly}section.grow .wins .pic,sec
 <div id="info" onclick="closeInfo()"></div>
 <div id="cheer" onclick="if(event.target===this)closeCheer()"></div>
 <div id="story"></div>
+<div id="big"></div>
 <div id="undo-toast" role="status"><span id="undo-label">Gelöscht</span><button onclick="doUndo()">Rückgängig</button></div>
 <div id="moverlay" onclick="closeModal()">
   <div id="msheet" role="dialog" aria-modal="true" onclick="event.stopPropagation()">
@@ -252,7 +257,7 @@ section.grow .wins{flex:1;align-content:space-evenly}section.grow .wins .pic,sec
 <script>
 // ═══ State ═══════════════════════════════════════════════════
 let W=[],R=[],G=[],C=[],ST=[],EV=[];   // Gewicht, Kardio, Gym, Kalorien-Phasen, Schritte, Auszeiten und Körpermaße
-const APP_VERSION='24';
+const APP_VERSION='25';
 let curTab='ub',trTab='run';
 let fY='all',fC='all',fD=0,gfY='all',gfC='all',wfP='90';
 const CH={};
@@ -980,11 +985,11 @@ function goalTile(){
   return tile('kg','Gewicht',`${num(hold||rest<=0?lW.weight:rest)} <small>kg</small>`,(hold?`${sgn(lW.weight-goal)} kg zum Wunsch`:rest<=0?`Ziel ${kg0(goal)} kg erreicht`:`noch bis ${kg0(goal)} kg`)+tr,'wt',hold?null:calcProg(lW.weight,S));
 }
 function tiles(){
-  const wk=TW(),S=getSettings(),mon=wkStart(wk),t=ISO(),sum=f=>R.filter(x=>f(x)&&gw(x.date)===wk).reduce((s,x)=>s+x.dist,0);
-  const km=sum(x=>!isCyc(x.cat)),cy=sum(x=>isRad(x.cat)),gy=G.filter(x=>gw(x.date)===wk).length,st=mean(ST.filter(x=>x.date>=mon&&x.date<=t).map(x=>x.steps));
+  const wk=TW(),S=getSettings(),t=ISO(),sum=f=>R.filter(x=>f(x)&&gw(x.date)===wk).reduce((s,x)=>s+x.dist,0);
+  const km=sum(x=>!isCyc(x.cat)),cy=sum(x=>isRad(x.cat)),gy=G.filter(x=>gw(x.date)===wk).length,sl=ST.filter(x=>x.date<=t).pop();
   // Ist das Wochenziel gerade kleiner (nach Pause oder Auszeit), zeigen die Kacheln kein volles Ziel
   const less=weekTarget({R,G,S,E:EV},wk)<S.runGoal+S.gymGoal,lastOf=a=>{const x=a.filter(x=>x.date<=t).map(x=>x.date).sort().pop();return x?'zuletzt '+relDate(x).toLowerCase():'diese Woche';},lr=R.filter(x=>!isCyc(x.cat));
-  return`<div class="tiles o3">${goalTile()}${ST.length?tile('st','Schritte',st?int(st):'–',S.stepGoal?`am Tag, Ziel ${int(S.stepGoal)}`:'am Tag','st',S.stepGoal?(st||0)/S.stepGoal*100:null):''}${tile('run','Laufen',`${num(km)} <small>km</small>`,less?km?'diese Woche':lastOf(lr):`Ziel ${num(S.runKmGoal,0)} km pro Woche`,'run',less?null:km/(S.runKmGoal||25)*100)}${tile('gym','Gym',`${gy}×`,less?gy?'diese Woche':lastOf(G):S.gymGoal?`Ziel ${S.gymGoal} pro Woche`:'diese Woche','gym',S.gymGoal&&!less?gy/S.gymGoal*100:null)}${S.cycKmGoal>0?tile('run','Rad',`${num(cy)} <small>km</small>`,less?'diese Woche':`Ziel ${num(S.cycKmGoal,0)} km pro Woche`,'run',less?null:cy/S.cycKmGoal*100):''}</div>`;
+  return`<div class="tiles o3">${goalTile()}${sl?tile('st','Schritte',int(sl.steps),relDate(sl.date)+(S.stepGoal?`, Ziel ${int(S.stepGoal)}`:''),'st',S.stepGoal?sl.steps/S.stepGoal*100:null):''}${tile('run','Laufen',`${num(km)} <small>km</small>`,less?km?'diese Woche':lastOf(lr):`Ziel ${num(S.runKmGoal,0)} km pro Woche`,'run',less?null:km/(S.runKmGoal||25)*100)}${tile('gym','Gym',`${gy}×`,less?gy?'diese Woche':lastOf(G):S.gymGoal?`Ziel ${S.gymGoal} pro Woche`:'diese Woche','gym',S.gymGoal&&!less?gy/S.gymGoal*100:null)}${S.cycKmGoal>0?tile('run','Rad',`${num(cy)} <small>km</small>`,less?'diese Woche':`Ziel ${num(S.cycKmGoal,0)} km pro Woche`,'run',less?null:cy/S.cycKmGoal*100):''}</div>`;
 }
 function weekCard(){
   const wk=TW(),S=getSettings(),d={R,G,S,E:EV},off=offDays(d,wk),ses=wkSess(d,wk),tgt=weekTarget(d,wk),mon=wkStart(wk),t=ISO();
@@ -1122,7 +1127,7 @@ function rSt(){
   <div class="cw" style="height:210px"><canvas id="stC" role="img" aria-label="Verlauf der Schritte"></canvas></div>
   <p class="sub" style="margin-top:6px">${sfP==='30'?'Jeder Balken ist ein Tag.':sfP==='90'?'Durchschnitt pro Tag in jeder Woche.':'Durchschnitt pro Tag in jedem Monat.'}</p>
   <div class="chips" style="margin-top:10px">${[['30','30 Tage'],['90','90 Tage'],['all','Alles']].map(([v,n])=>`<button class="chip ${sfP===v?'on':''}" onclick="setSP('${v}')">${n}</button>`).join('')}</div></section>
-  <div class="g4"><div class="m"><div class="ml">Diese Woche</div><div class="mv">${w1?int(w1):'–'}</div><div class="ms">${d===null?'Ø am Tag':`<span class="${d>=0?'up':'dn'}">${d>=0?'+':'−'}${int(Math.abs(d))}</span> zur Vorwoche`}</div></div>
+  <div class="g4"><div class="m"><div class="ml">Diese Woche</div><div class="mv">${w1?int(w1):'–'}</div><div class="ms">${!w1?'noch kein Tag':d===null?'Ø am Tag':`<span class="${d>=0?'up':'dn'}">${d>=0?'+':'−'}${int(Math.abs(d))}</span> zur Vorwoche`}</div></div>
   <div class="m"><div class="ml">Letzte 30 Tage</div><div class="mv">${a30?int(a30):'–'}</div><div class="ms">${goal&&l30.length?`Ziel an ${hit} von ${l30.length} Tagen`:'Ø am Tag'}</div></div>
   <div class="m"><div class="ml">Bester Tag</div><div class="mv">${int(best.steps)}</div><div class="ms">${fd(best.date)}</div></div>
   <div class="m"><div class="ml">Bester Monat</div><div class="mv">${bm?int(bm.a):'–'}</div><div class="ms">${bm?fMonth(bm.m):'ab 20 Tagen'}</div></div></div>
@@ -1488,7 +1493,7 @@ const INFO={
 'gym:Was du trainierst':{g:'Gym',w:'Wie sich deine Einheiten auf die Splits verteilen.',l:'<b>Torso:</b> Oberkörper. <b>Limbs:</b> Arme und Beine. <b>OK, UK:</b> Ober- und Unterkörper. <b>Push:</b> alles, was drückt. <b>Pull:</b> alles, was zieht. <b>Leg:</b> Beine. Der längste Balken ist dein häufigster Split.'},
 'gym:Einheiten pro Woche':{g:'Gym',t:'Gym-Einheiten pro Woche',w:'Wie oft du in den letzten 16 Wochen im Gym warst.',l:'Jeder Balken ist eine Woche, der kräftige ist diese Woche. Nach einer langen Pause siehst du die Wochen davor.'},
 
-'ub:Schritte':{g:'Schritte',t:'Schritte diese Woche',w:'Deine Schritte pro Tag im Schnitt, seit Montag.',l:'Der Balken zeigt, wie nah du an deinem Tagesziel bist. Dein iPhone schickt immer die Schritte von gestern, heute fehlt deshalb noch.'},
+'ub:Schritte':{g:'Schritte',t:'Schritte',w:'Deine Schritte am letzten Tag, den dein iPhone geschickt hat. Meistens ist das gestern.',l:'Der Balken zeigt, wie nah du an deinem Tagesziel warst. Dein iPhone schickt immer den fertigen Tag, heute fehlt deshalb noch.'},
 'Tageswert':{g:'Schritte',t:'Schritte im Verlauf',w:'Oben steht der letzte Tag mit Schritten, darunter der Verlauf.',l:'Kräftige Balken haben dein Ziel erreicht, helle nicht. Die gestrichelte Linie ist dein Ziel. Bei 30 Tagen ist jeder Balken ein Tag, bei 90 Tagen eine Woche, bei „Alles“ ein Monat.'},
 'st:Diese Woche':{g:'Schritte',t:'Schritte zur Vorwoche',w:'Dein Schnitt pro Tag seit Montag und der Unterschied zur letzten Woche.'},
 'st:Letzte 30 Tage':{g:'Schritte',t:'Schritte in 30 Tagen',w:'Dein Schnitt pro Tag in den letzten 30 Tagen, ohne heute, und wie oft du dein Ziel erreicht hast.'},
@@ -1499,6 +1504,8 @@ const INFO={
 'Längster Lauf pro Monat':{g:'Laufen und Rad',w:'Dein weitester Lauf in jedem der letzten 12 Monate.',l:'Der kräftige Balken ist der weiteste von allen. Tipp auf einen Balken, um den Lauf zu öffnen.'},
 'an:Puls':{g:'Laufen und Rad',t:'Puls',w:'Der Durchschnittspuls bei jedem Lauf, in Schlägen pro Minute.',l:'Orange sind deine ruhigen Läufe in Zone 2, Blau alle anderen. Tipp auf einen Punkt für Datum, Distanz und Pace. Läufe ohne Puls fehlen hier.'},
 'Monatssiege':{g:'Duell',w:'Wer in welchem Monat mehr Kilometer oder Gym-Einheiten hatte.',l:'Das Bild zeigt, wer vorn lag. Tipp auf einen Monat, dann siehst du die Zahlen. Der laufende Monat ist blasser und zählt erst, wenn er vorbei ist. Rad zählt nicht mit.'},
+'Eure Weltreise':{g:'Duell',w:'Alle eure Laufkilometer zusammen bringen euch von München aus um die Welt.',l:'Die leuchtende Linie habt ihr schon geschafft. In jeder neuen Stadt gibt es einen Beitrag im Feed. Nach Istanbul geht es weiter nach Baku und bis Tokio.',r:'Die Strecke ist die Luftlinie von Stadt zu Stadt. Rad zählt nicht mit.'},
+'Euer Sternenhimmel':{g:'Duell',w:'Jedes Training ist ein Stern, Gym und Kardio. Alle Sterne einer Person in einem Monat bilden ein Sternbild.',l:'Große Sterne sind lange Läufe. Tipp auf einen Monat und dann auf einen Stern, um zu sehen, welches Training es war.',r:'Wo ein Stern steht, ist Zufall, bleibt aber immer gleich, solange ihr in dem Monat nichts ändert.'},
 'Monatsduell':{g:'Duell',w:'Ihr zwei im selben Monat: Kilometer, Läufe und Gym.',l:'Die große Zahl zeigt, wer in wie vielen der drei Disziplinen vorn liegt. Der Balken teilt sich danach auf, wer wie viel beigetragen hat. Mit den Pfeilen wechselst du den Monat.',r:'Läufe und Kilometer zählen ohne Radfahren. Bei Gleichstand bekommt niemand den Punkt.'},
 'Rangliste':{g:'Duell',w:'Ab drei Personen: Wer hat in diesem Monat am meisten geschafft?',l:'Oben wählst du Kilometer, Läufe oder Gym, unten den Monat. Die ersten drei stehen auf dem Podest, alle anderen darunter. Wer gleich viel hat, teilt sich den Platz.',r:'Läufe und Kilometer zählen ohne Radfahren.'},
 'Gemeinsame Meilensteine':{g:'Duell',w:'Alles, was ihr zusammen bisher eingetragen habt. Ist ein Meilenstein geschafft, kommt automatisch der nächste.',l:'Der Balken zeigt, wer wie viel beigetragen hat. Wem welche Farbe gehört, steht über den Balken.',r:'Eure Werte werden addiert. Läufe und Kilometer zählen ohne Radfahren.'},
@@ -1889,15 +1896,15 @@ const GYMMIN=75;   // nur für die Strahlenlänge im Pulsar, wenn es keine Schri
 const hexA=(h,a)=>h+Math.round(a*255).toString(16).padStart(2,'0');
 // Das letzte Jahr als Stern: jeder Strahl ein Tag, seine Länge die Schritte, seine Farbe das Training
 const PUC={g:'#C583FF',r:'#FFA347',b:'#FF5C9E',s:'#2EC4A6'};
-function puDays(){
-  const t=ISO(),st=new Map(ST.map(x=>[x.date,x.steps])),by={};
-  R.forEach(x=>(by[x.date]=by[x.date]||{r:[],g:[]}).r.push(x));G.forEach(x=>(by[x.date]=by[x.date]||{r:[],g:[]}).g.push(x));
+function puDays(u=ACTIVE_USER){
+  const z=_readLocal(u),t=ISO(),st=new Map((z.S||[]).map(x=>[x.date,x.steps])),by={};
+  z.R.forEach(x=>(by[x.date]=by[x.date]||{r:[],g:[]}).r.push(x));z.G.forEach(x=>(by[x.date]=by[x.date]||{r:[],g:[]}).g.push(x));
   return Array.from({length:365},(_,i)=>{const d=addD(t,i-364),b=by[d]||{r:[],g:[]};return{d,s:st.get(d)??null,r:b.r,g:b.g,min:b.r.reduce((q,x)=>q+x.dMin,0)+b.g.length*GYMMIN};});
 }
 function puCard(){
   const D=puDays(),act=D.filter(x=>x.min).length,hs=D.some(x=>x.s);if(!act&&!hs)return'';
   const k=[['Gym',PUC.g],['Kardio',PUC.r],['Beides',PUC.b],...(hs?[['Nur Schritte',PUC.s]]:[])];
-  return`<section class="card pu"><div class="ct" data-i="Pulsar-Jahr">${canEdit()?'Dein':poss(ACTIVE_USER)} Jahr als Pulsar</div><div class="pu-w"><canvas id="puC" role="img" aria-label="${act} aktive Tage in den letzten zwölf Monaten"></canvas><div class="pu-m" id="puM" aria-live="polite"></div></div><div class="leg">${k.map(([l,c])=>`<span><i style="background:${c};border-radius:50%"></i>${l}</span>`).join('')}</div><p class="sub">Jeder Strahl ist ein Tag, ${hs?'je länger, desto mehr Schritte':'je länger, desto mehr Training'}. Tipp drauf.</p></section>`;
+  return`<section class="card pu"><div class="ct" data-i="Pulsar-Jahr">${canEdit()?'Dein':poss(ACTIVE_USER)} Jahr als Pulsar</div><div class="pu-w"><canvas id="puC" role="img" aria-label="${act} aktive Tage in den letzten zwölf Monaten"></canvas><div class="pu-m" id="puM" aria-live="polite"></div></div><div class="leg">${k.map(([l,c])=>`<span><i style="background:${c};border-radius:50%"></i>${l}</span>`).join('')}</div><p class="sub">Jeder Strahl ist ein Tag, ${hs?'je länger, desto mehr Schritte':'je länger, desto mehr Training'}. Tipp drauf.</p><button class="pu-ar" onclick="openSculpt()">In 3D ansehen</button></section>`;
 }
 let _puA=0,_puS='';
 function drawPu(){
@@ -2067,6 +2074,7 @@ function feedItems(D){
   if(D.length>1)[['km','Kilometer gelaufen'],['runs','Läufe'],['gym','Gym-Einheiten']].forEach(([k,n])=>{
     let z=0,i=STEPS.indexOf(50);D.flatMap(d=>k==='gym'?d.G:_runs(d,'0000','9999')).filter(x=>x.date<=t).sort(byDate).forEach(x=>{z+=k==='km'?x.dist:1;while(STEPS[i]&&z>=STEPS[i]-.05){const g=STEPS[i++];add(x.date,2,()=>postMile(g,n));}});
   });
+  tripStops(D).forEach(s=>add(s.d,2.5,()=>postCity(D,s.i)));
   // Nachrichten, nur die von mir oder an mich
   USERS.forEach(f=>(META.cq[f]||[]).filter(c=>c.ty==='poke'&&c.m&&(f===MY_USER||chTo(f,c)===MY_USER)).forEach(c=>add(_fmtLocal(new Date(c.at)),4+c.at/1e14,()=>postMsg(f,c),[f,chTo(f,c)])));
   return o.map((x,i)=>[x,i]).sort((a,b)=>b[0].d.localeCompare(a[0].d)||b[0].p-a[0].p||a[1]-b[1]).map(x=>x[0]);
@@ -2146,12 +2154,12 @@ function rDu(){
     h=(O.length?`<div class="cmp">${ava(MY_USER,38)}<button type="button" onclick="openMsg()">${O.length===1?esc(O[0])+' etwas schreiben …':'Freunden etwas schreiben …'}</button>${O.length===1?`<button type="button" class="pk" aria-label="${esc(O[0])} anstupsen" ${pokedToday(O[0])?'disabled':''} onclick="poke(this,'${O[0]}')">👉</button>`:`<button type="button" class="pk" aria-label="Jemanden anstupsen" onclick="openMsg()">👉</button>`}</div>`:'')+feFilter(D)
       +(L.length?`<div class="cols fd" data-fix="1"><div>${L.slice(0,feedN).map(x=>x.h()).join('')}</div>${wide?'<div></div>':''}</div>${more>0?`<button class="lbtn fd-m" onclick="feedN+=8;rDu()">Ältere Beiträge</button>`:''}`:empty('Noch nichts im Feed',(feP===MY_USER?'Sobald du trainierst':'Sobald '+(feP?esc(feP):'jemand')+' trainiert')+', erscheint hier der erste Beitrag.'));
   }else if(duV==='duell')h=`<div class="cols"><div>${D.length===2?vsCard(D):D.length>2?rankCard(D):''}</div><div>${winCard(D)}</div></div>`;
-  else{const k=mileCard(D),i=k.indexOf('</section>')+10;h=`<div class="cols"><div>${k.slice(0,i)}</div><div>${k.slice(i)}</div></div>`;}
+  else{const k=mileCard(D);h=`<div class="cols"><div>${tripCard(D)}${skyCard(D)}</div><div>${k}</div></div>`;}
   el.classList.toggle('many',D.length>2);
-  el.innerHTML=head('Duell',ISO().slice(0,4))+storyBar(D)+`<div class="dtb" role="tablist">${[['feed','Feed'],['duell','Duell'],['ziele','Ziele']].map(([k,l])=>`<button role="tab" aria-selected="${k===duV}" class="${k===duV?'on':''}" onclick="duV='${k}';rDu()">${l}</button>`).join('')}</div>`+h;
+  el.innerHTML=head('Duell',ISO().slice(0,4))+storyBar(D)+`<div class="dtb" role="tablist">${[['feed','Feed'],['duell','Duell'],['ziele','Zusammen']].map(([k,l])=>`<button role="tab" aria-selected="${k===duV}" class="${k===duV?'on':''}" onclick="duV='${k}';rDu()">${l}</button>`).join('')}</div>`+h;
   // Am Mac zwei Spalten: jeder Beitrag kommt der Reihe nach in die kürzere
   const f=el.querySelector('.fd');if(f&&f.children.length===2){const[a,b]=f.children,c=[...a.children],H=c.map(x=>x.offsetHeight+16);let p=0,q=0;c.forEach((x,i)=>{if(p<=q)p+=H[i];else{b.append(x);q+=H[i];}});}
-  balance('du');
+  balance('du');if(duV==='ziele'){drawTrip(D);drawSky(D);}
 }
 
 // ── Ab drei Personen: Rangliste mit Podest statt Bild gegen Bild ──
@@ -2169,6 +2177,185 @@ function rankCard(D){
 }
 // Feed nach Person filtern
 const feFilter=D=>D.length<3?'':`<div class="fef" role="group" aria-label="Feed filtern">${[['','Alle'],...[...USERS].sort((a,b)=>(b===MY_USER)-(a===MY_USER)).map(u=>[u,u===MY_USER?'Du':esc(u)])].map(([u,l])=>`<button type="button" class="${u===feP?'on':''}" aria-pressed="${u===feP}" onclick="feP='${u}';feedN=8;rDu()">${u?ava(u,26):''}${l}</button>`).join('')}</div>`;
+
+// ═══ GROSSE BÜHNE: Vollbild für Skulptur und Sternenhimmel ═══
+let _bgA=0,_bgFree=null;
+function openBig(label,html){
+  closeBig();const e=document.getElementById('big');e.innerHTML=`<div class="bg-in" role="dialog" aria-modal="true" aria-label="${esc(label)}"><button class="st-x" aria-label="Schließen" onclick="closeBig()">✕</button>${html}</div>`;
+  e.classList.add('open');document.body.style.overflow='hidden';return e;
+}
+function closeBig(){const e=document.getElementById('big');cancelAnimationFrame(_bgA);if(_bgFree){_bgFree();_bgFree=null;}if(!e.classList.contains('open'))return false;e.classList.remove('open');e.innerHTML='';document.body.style.overflow='';return true;}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBig();});
+const stillMo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function fitCv(cv,w,h){const q=Math.min(3,devicePixelRatio||1);cv.width=Math.round(w*q);cv.height=Math.round(h*q);cv.style.width=w+'px';cv.style.height=h+'px';const c=cv.getContext('2d');c.setTransform(q,0,0,q,0,0);return c;}
+
+// ═══ DAS JAHR ALS SKULPTUR ═══════════════════════════════════
+// Maße in Zentimetern. Jeder Strahl ist ein Tag: Länge wie beim Pulsar-Jahr, Farbe nach Training
+const SC={r:{c:'#F0801A',d:[.95,.36,.03]},g:{c:'#A45BF0',d:[.42,.12,.85]},b:{c:'#F0447F',d:[.88,.08,.30]},s:{c:'#1E9C8C',d:[.04,.30,.30]}};
+let scW=[];
+function scBars(u,ox){
+  const D=puDays(u),hs=D.some(x=>x.s),n=D.length,mx=Math.max(1,...D.map(x=>hs?x.s||0:x.min)),t=24*Math.PI/180,w=Math.PI*9.5/n*.8,B=[];
+  D.forEach((x,i)=>{
+    if(!x.min&&!x.s)return;
+    const h=1+17*(hs?x.s||0:x.min)/mx,a=2*Math.PI*(i+.5)/n,e=w*(1+h/30),P=(al,up,s)=>{const R=9.5+al*Math.cos(t)+up*Math.sin(t);return[ox+R*Math.sin(a)+s*Math.cos(a),1.5+up*Math.cos(t)-al*Math.sin(t),-R*Math.cos(a)+s*Math.sin(a)];};
+    B.push({k:x.r.length&&x.g.length?'b':x.r.length?'r':x.g.length?'g':'s',p:[P(0,0,-w),P(0,0,w),P(1.5,0,w),P(1.5,0,-w),P(0,h,-e),P(0,h,e),P(1.5,h,e),P(1.5,h,-e)]});
+  });
+  return B;
+}
+const BOXF=[[4,5,6,7],[3,2,1,0],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];
+const scHas=u=>puDays(u).some(x=>x.min||x.s);
+// Datei für die AR-Ansicht von Apple (usdz = unkomprimiertes Zip mit einer Textdatei)
+function usdzOf(us){
+  const M={},m=k=>M[k]=M[k]||{p:[],n:[],f:0},sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+  const quad=(o,q,c)=>{const u=sub(q[1],q[0]),v=sub(q[3],q[0]),n2=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];let l=Math.hypot(...n2);if(l<1e-9){const z=sub(q[2],q[1]);n2[0]=u[1]*z[2]-u[2]*z[1];n2[1]=u[2]*z[0]-u[0]*z[2];n2[2]=u[0]*z[1]-u[1]*z[0];l=Math.hypot(...n2)||1;}
+    const mid=[0,1,2].map(i=>(q[0][i]+q[1][i]+q[2][i]+q[3][i])/4),o2=sub(mid,c),s=n2[0]*o2[0]+n2[1]*o2[1]+n2[2]*o2[2]<0?-1:1;(s<0?[q[3],q[2],q[1],q[0]]:q).forEach(p=>{o.p.push(p);o.n.push(n2.map(x=>x/l*s));});o.f++;};
+  us.forEach((u,j)=>{
+    const ox=(j-(us.length-1)/2)*38;
+    scBars(u,ox).forEach(b=>{const c=[0,1,2].map(i=>b.p.reduce((s,p)=>s+p[i],0)/8);BOXF.forEach(f=>quad(m(b.k),f.map(i=>b.p[i]),c));});
+    const lathe=(o,pr,n,ce)=>{for(let i=0;i<n;i++){const a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n,c=(q,z)=>[ox+q[0]*Math.sin(z),q[1],q[0]*Math.cos(z)];for(let k=0;k+1<pr.length;k++){const z=(a+b)/2;quad(o,[c(pr[k],a),c(pr[k],b),c(pr[k+1],b),c(pr[k+1],a)],ce(z));}}};
+    lathe(m('sockel'),[[.001,0],[13,0],[13.2,.2],[13.2,1.1],[12.9,1.4],[.001,1.4]],72,()=>[ox,.7,0]);
+    lathe(m('ring'),[[8.3,1.4],[8.3,1.7],[8,1.7],[8,1.4]],72,z=>[ox+8.15*Math.sin(z),1.5,8.15*Math.cos(z)]);
+    lathe(m('k'+USERS.indexOf(u)),Array.from({length:21},(_,i)=>[3.6*Math.sin(Math.PI*i/20)+.0005,6.2-3.6*Math.cos(Math.PI*i/20)]),40,()=>[ox,6.2,0]);
+  });
+  const lin=h=>[1,3,5].map(i=>+Math.pow(parseInt(h.slice(i,i+2),16)/255,2.2).toFixed(3)),col=k=>k==='sockel'?[[.02,.02,.04],0,.3]:k==='ring'?[[.85,.68,.30],.1,1]:k[0]==='k'?[lin(cssv(PCOL[+k.slice(1)%PCOL.length])),.35,.2]:[SC[k].d,.12,0];
+  const v=a=>'('+a.map(x=>x.toFixed(3)).join(', ')+')',L=a=>a.map(v).join(', ');let o='#usda 1.0\n(\n defaultPrim = "Root"\n metersPerUnit = 0.01\n upAxis = "Y"\n)\ndef Xform "Root" (kind = "component")\n{\n def Scope "Mat"\n {\n';
+  for(const k in M){const[d,e,t]=col(k);o+=`  def Material "${k}"\n  {\n   token outputs:surface.connect = </Root/Mat/${k}/S.outputs:surface>\n   def Shader "S"\n   {\n    uniform token info:id = "UsdPreviewSurface"\n    color3f inputs:diffuseColor = ${v(d)}\n    color3f inputs:emissiveColor = ${v(d.map(x=>x*e))}\n    float inputs:roughness = 0.35\n    float inputs:metallic = ${t}\n    token outputs:surface\n   }\n  }\n`;}
+  o+=' }\n';
+  for(const k in M){const{p,n,f}=M[k],mm=g=>v([0,1,2].map(i=>p.reduce((s,q)=>g(s,q[i]),p[0][i])));
+    o+=` def Mesh "${k}" (prepend apiSchemas = ["MaterialBindingAPI"])\n {\n  uniform bool doubleSided = 1\n  uniform token subdivisionScheme = "none"\n  float3[] extent = [${mm(Math.min)}, ${mm(Math.max)}]\n  int[] faceVertexCounts = [${Array(f).fill(4).join(', ')}]\n  int[] faceVertexIndices = [${Array.from({length:f*4},(_,i)=>i).join(', ')}]\n  point3f[] points = [${L(p)}]\n  normal3f[] normals = [${L(n)}] (interpolation = "vertex")\n  rel material:binding = </Root/Mat/${k}>\n }\n`;}
+  return zipStore('jahr.usda',new TextEncoder().encode(o+'}\n'));
+}
+function zipStore(name,d){
+  let c=~0;for(let i=0;i<d.length;i++){c^=d[i];for(let k=0;k<8;k++)c=c>>>1^(c&1?0xEDB88320:0);}c=~c>>>0;
+  // Apple verlangt, dass der Inhalt auf einer 64-Byte-Grenze beginnt
+  const n=new TextEncoder().encode(name);let pad=(64-(30+n.length)%64)%64;if(pad<4)pad+=64;
+  const h=30+n.length+pad,out=new Uint8Array(h+d.length+46+n.length+22),v=new DataView(out.buffer),com=o=>{v.setUint16(o,10,true);v.setUint16(o+2,0,true);v.setUint16(o+4,0,true);v.setUint16(o+6,0,true);v.setUint16(o+8,0x21,true);v.setUint32(o+10,c,true);v.setUint32(o+14,d.length,true);v.setUint32(o+18,d.length,true);v.setUint16(o+22,n.length,true);};
+  v.setUint32(0,0x04034b50,true);com(4);v.setUint16(28,pad,true);out.set(n,30);v.setUint16(30+n.length,0x1986,true);v.setUint16(32+n.length,pad-4,true);out.set(d,h);
+  const z=h+d.length;v.setUint32(z,0x02014b50,true);v.setUint16(z+4,10,true);com(z+6);out.set(n,z+46);
+  const y=z+46+n.length;v.setUint32(y,0x06054b50,true);v.setUint16(y+8,1,true);v.setUint16(y+10,1,true);v.setUint32(y+12,46+n.length,true);v.setUint32(y+16,z,true);return out;
+}
+const canAR=()=>{const a=document.createElement('a');return!!(a.relList&&a.relList.supports&&a.relList.supports('ar'));};
+function openSculpt(us){
+  scW=(us||[ACTIVE_USER]).filter(scHas);if(!scW.length)return showToast('Dafür gibt es noch keine Einträge');
+  const all=USERS.filter(scHas),one=scW.length===1,nm=scW.length===1?(scW[0]===MY_USER?'Dein Jahr':poss(scW[0])+' Jahr'):scW.length===2?'Eure zwei Jahre':'Eure Jahre';
+  const e=openBig(nm+' als Skulptur',`<div class="bg-h"><b>${esc(nm)}</b><span>Dreh mit dem Finger</span></div><canvas id="scC" role="img" aria-label="${esc(nm)} als drehbare Skulptur"></canvas>
+  ${all.length>1?`<div class="seg bg-s" role="tablist"><button role="tab" aria-selected="${one}" class="${one?'on':''}" onclick="openSculpt(['${scW.length===1?scW[0]:ACTIVE_USER}'])">${one&&scW[0]!==MY_USER?esc(scW[0]):ACTIVE_USER===MY_USER?'Nur ich':esc(ACTIVE_USER)}</button><button role="tab" aria-selected="${!one}" class="${one?'':'on'}" onclick="openSculpt(USERS)">${all.length===2?'Wir zwei':'Wir alle'}</button></div>`:''}
+  <div class="bg-b" id="scB"><button class="sl-s" onclick="makeAR()">${canAR()?'In mein Zimmer stellen':'3D-Datei speichern'}</button></div><p class="bg-t" id="scT">${canAR()?'Dein iPhone zeigt sie mit der Kamera in deinem Raum.':'In dein Zimmer stellen geht am iPhone. Öffne Pulsar dort und tipp auf denselben Knopf.'}</p>`);
+  drawSculpt(document.getElementById('scC'));return e;
+}
+function makeAR(){
+  const b=document.getElementById('scB'),t=document.getElementById('scT');b.innerHTML='<button class="sl-s" disabled>Wird gebaut …</button>';
+  setTimeout(()=>{
+    if(!b.isConnected)return;let f;try{f=new File([usdzOf(scW)],'Pulsar-Jahr.usdz',{type:'model/vnd.usdz+zip'});}catch(e){b.innerHTML='';t.textContent='Das hat leider nicht geklappt.';return;}
+    const u=URL.createObjectURL(f);_bgFree=()=>setTimeout(()=>URL.revokeObjectURL(u),60000);
+    if(canAR()){
+      // Apple öffnet AR nur bei einem echten Tipp auf einen Link mit Bild
+      const cv=document.getElementById('scC');b.innerHTML=`<a rel="ar" class="ar-a" href="${u}#allowsContentScaling=1" aria-label="Jetzt in den Raum stellen"><img src="${cv.toDataURL('image/png')}" alt=""></a><span class="sl-s ar-l" aria-hidden="true">Jetzt hinstellen</span>`;
+      const share=navigator.canShare&&navigator.canShare({files:[f]});t.innerHTML='Fertig. Such dir einen freien Platz auf Tisch oder Boden.'+(share?' <button class="bg-l" id="scS">Klappt nicht? Datei sichern</button>':'');
+      if(share)document.getElementById('scS').onclick=()=>navigator.share({files:[f]}).catch(()=>{});
+    }else{const a=document.createElement('a');a.href=u;a.download='Pulsar-Jahr.usdz';a.click();b.innerHTML='<button class="sl-s" onclick="makeAR()">Noch mal speichern</button>';t.textContent='Gespeichert. Schick die Datei an dein iPhone und öffne sie dort.';}
+  },60);
+}
+function drawSculpt(cv){
+  const w=Math.min(innerWidth,900),h=Math.max(260,Math.min(innerHeight-(innerHeight<700?270:320),640)),c=fitCv(cv,w,h),n=scW.length,S=scW.map((u,j)=>({u,ox:(j-(n-1)/2)*38}));
+  const B=S.flatMap(s=>scBars(s.u,s.ox)),F=B.map(b=>({k:b.k,p:b.p,c:[0,1,2].map(i=>b.p.reduce((q,p)=>q+p[i],0)/8)}));
+  const sh=(hex,f)=>'rgb('+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(hex.slice(i,i+2),16)*f))).join()+')',SH={};for(const k in SC)SH[k]=[1.18,.5,.62,.9,.74,.9].map(f=>sh(SC[k].c,f));
+  let a=.5,e=.62,vel=stillMo()?0:.006,drag=null,z=1;
+  const reach=n>1?(n-1)*19+19:19,cam=150*(n>1?1+n*.18:1);
+  const paint=()=>{
+    const ca=Math.cos(a),sa=Math.sin(a),ce=Math.cos(e),se=Math.sin(e),f=Math.min(w/(reach*2.15),h/42)*cam*z;
+    const P=p=>{const x=p[0]*ca+p[2]*sa,zz=-p[0]*sa+p[2]*ca,y=p[1]-6,d=cam-(zz*ce+y*se),u=y*ce-zz*se;return[w/2+x*f/d,h*.55-u*f/d,d];};
+    c.clearRect(0,0,w,h);
+    const O=[];
+    S.forEach(s=>{const el=(r,y,fill)=>{c.beginPath();for(let i=0;i<=72;i++){const q=P([s.ox+r*Math.sin(i*Math.PI/36),y,r*Math.cos(i*Math.PI/36)]);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]);}c.fillStyle=fill;c.fill();};
+      el(13.2,0,'#0D0C18');el(13.2,.5,'#14122A');el(13.2,1.1,'#1C1936');el(12.9,1.4,'#262245');el(8.3,1.5,'#B8924A');el(8,1.5,'#1A1730');O.push({s,d:P([s.ox,6.2,0])[2]});});
+    F.forEach(b=>O.push({b,d:P(b.c)[2]}));O.sort((x,y)=>y.d-x.d);
+    O.forEach(o=>{
+      if(o.s){const q=P([o.s.ox,6.2,0]),r=3.6*f/q[2],C=cssv(ucv(o.s.u)),g=c.createRadialGradient(q[0]-r*.35,q[1]-r*.4,r*.05,q[0],q[1],r);g.addColorStop(0,'#fff');g.addColorStop(.25,C);g.addColorStop(1,sh(C,.35));
+        const l=c.createRadialGradient(q[0],q[1],r*.8,q[0],q[1],r*2.1);l.addColorStop(0,C+'66');l.addColorStop(1,C+'00');c.fillStyle=l;c.beginPath();c.arc(q[0],q[1],r*2.1,0,7);c.fill();c.fillStyle=g;c.beginPath();c.arc(q[0],q[1],r,0,7);c.fill();return;}
+      const q=o.b.p.map(P);BOXF.map((g,i)=>({g,i,d:g.reduce((t,j)=>t+q[j][2],0)})).sort((x,y)=>y.d-x.d).slice(3).forEach(({g,i})=>{c.beginPath();g.forEach((j,t)=>t?c.lineTo(q[j][0],q[j][1]):c.moveTo(q[j][0],q[j][1]));c.closePath();c.fillStyle=SH[o.b.k][i];c.fill();});
+    });
+    if(n>1){c.font='600 14px -apple-system,system-ui,sans-serif';c.textAlign='center';c.fillStyle='#fff';S.forEach(s=>{const q=P([s.ox,-3.5,0]);c.fillText(s.u,q[0],Math.min(h-8,q[1]+13.2*se*f/q[2]+8));});}
+  };
+  const loop=()=>{if(!cv.isConnected)return;if(!drag&&vel){a+=vel;paint();}_bgA=requestAnimationFrame(loop);};
+  cv.onpointerdown=x=>{drag=[x.clientX,x.clientY];cv.setPointerCapture(x.pointerId);};
+  cv.onpointermove=x=>{if(!drag)return;a+=(x.clientX-drag[0])*.009;e=Math.max(.12,Math.min(1.45,e+(x.clientY-drag[1])*.006));drag=[x.clientX,x.clientY];paint();};
+  cv.onpointerup=cv.onpointercancel=()=>{drag=null;};
+  paint();if(vel)_bgA=requestAnimationFrame(loop);
+}
+
+// ═══ EURE WELTREISE ══════════════════════════════════════════
+// Alle gemeinsamen Laufkilometer als Weg von Stadt zu Stadt, gemessen in Luftlinie
+const ROUTE=[['München',48.137,11.575,'b'],['Salzburg',47.8,13.045,'q'],['Graz',47.07,15.44,'r'],['Zagreb',45.815,15.98,'l'],['Belgrad',44.79,20.45,'q'],['Sofia',42.7,23.32,'l'],['Plovdiv',42.14,24.75,'q'],['Edirne',41.68,26.56,'b'],['Istanbul',41.01,28.98,'b'],['Ankara',39.93,32.86,'b'],['Kappadokien',38.64,34.83,'b'],['Tiflis',41.72,44.78,'t'],['Baku',40.41,49.87,'b'],['Samarkand',39.65,66.96,'b'],['Almaty',43.24,76.89,'t'],['Xi’an',34.34,108.94,'b'],['Peking',39.9,116.41,'t'],['Seoul',37.57,126.98,'t'],['Tokio',35.68,139.69,'b']],ZIELE=[8,12,18];
+const ROK=ROUTE.reduce((o,p,i)=>{if(!i)return[0];const q=ROUTE[i-1],r=Math.PI/180,h=Math.sin((p[1]-q[1])*r/2)**2+Math.cos(p[1]*r)*Math.cos(q[1]*r)*Math.sin((p[2]-q[2])*r/2)**2;o.push(o[i-1]+12742*Math.asin(Math.sqrt(h)));return o;},[]);
+function tripData(D){
+  const v=D.map(d=>DM.km.f(d,'0000',ISO())),km=v.reduce((a,b)=>a+b,0),end=ROK[ROK.length-1],k=Math.min(km,end);
+  let i=ROK.findIndex(x=>x>k);if(i<0)i=ROK.length;const z=ZIELE.find(x=>ROK[x]>k)??ZIELE[ZIELE.length-1],zi=ZIELE.indexOf(z),a=zi?ZIELE[zi-1]:0;
+  return{v,km,next:i,z,a,k};
+}
+// An welchem Tag wurde welche Stadt erreicht?
+function tripStops(D){const o=[];let s=0,i=1;D.flatMap(d=>_runs(d,'0000',ISO())).sort(byDate).forEach(x=>{s+=x.dist;while(ROK[i]&&s>=ROK[i]){o.push({i,d:x.date});i++;}});return o;}
+function tripCard(D){
+  const t=tripData(D),st=tripStops(D).pop(),done=t.next>=ROUTE.length,two=D.length>1;
+  return`<section class="card pu trip"><div class="hd"><span class="ct">${two?'Eure Weltreise':'Deine Weltreise'}</span><span>${ROUTE[t.a][0]} → ${ROUTE[t.z][0]}</span></div><div class="h2">${done?'Ihr seid in Tokio!':`Noch ${num(ROK[t.next]-t.k,ROK[t.next]-t.k<10?1:0)} km bis ${ROUTE[t.next][0]}`}</div><p class="sub" style="margin-top:3px">${num(t.km,0)} km ${two?'zusammen ':''}gelaufen${st?`, ${ROUTE[st.i][0]} erreicht am ${fd(st.d)}`:''}</p>
+  <div class="cw" style="height:250px"><canvas id="trC" role="img" aria-label="Route von ${ROUTE[t.a][0]} nach ${ROUTE[t.z][0]}, ${done?'geschafft':'nächster Halt '+ROUTE[t.next][0]}"></canvas></div>
+  ${two?`<div class="leg" style="margin-top:8px">${D.map((d,i)=>`<span><i style="background:${UCOL[d.u]}"></i>${esc(d.u)} ${num(t.v[i],0)} km</span>`).join('')}</div>`:''}</section>`;
+}
+const rngOf=s=>{let h=2166136261;for(const x of s)h=Math.imul(h^x.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296;};};
+function dust(c,w,h,seed,n){const r=rngOf(seed);for(let i=0;i<n;i++){c.fillStyle=`rgba(255,255,255,${(.08+r()*.3).toFixed(2)})`;c.beginPath();c.arc(r()*w,r()*h,.4+r()*.8,0,7);c.fill();}}
+function drawTrip(D){
+  const cv=document.getElementById('trC');if(!cv)return;const w=cv.parentElement.clientWidth,h=cv.parentElement.clientHeight,c=fitCv(cv,w,h),t=tripData(D),L=ROUTE.slice(t.a,t.z+1),mid=L.reduce((s,p)=>s+p[1],0)/L.length,kx=Math.cos(mid*Math.PI/180);
+  const X=L.map(p=>p[2]*kx),Y=L.map(p=>-p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),s=Math.min((w-84)/(x1-x0),(h-64)/(y1-y0)),P=i=>[w/2+(X[i]-(x0+x1)/2)*s,h/2+(Y[i]-(y0+y1)/2)*s];
+  dust(c,w,h,'reise',70);c.lineCap=c.lineJoin='round';
+  const n=t.next-t.a,done=t.next>=ROUTE.length,f=done?0:(t.k-ROK[t.next-1])/(ROK[t.next]-ROK[t.next-1]),A=P(Math.min(n,L.length)-1),B=done?A:P(n),me=[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f];
+  c.setLineDash([2,7]);c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=2;c.beginPath();L.forEach((_,i)=>{const p=P(i);i?c.lineTo(...p):c.moveTo(...p);});c.stroke();c.setLineDash([]);
+  const g=c.createLinearGradient(...P(0),...me.map((x,i)=>x+(i?0:.1)));g.addColorStop(0,'#FFB45E');g.addColorStop(1,'#FF5C9E');c.strokeStyle=g;c.lineWidth=3.5;c.shadowColor='#FF7A6B';c.shadowBlur=14;c.beginPath();for(let i=0;i<Math.min(n,L.length);i++){const p=P(i);i?c.lineTo(...p):c.moveTo(...p);}c.lineTo(...me);c.stroke();c.shadowBlur=0;
+  L.forEach((p,i)=>{const q=P(i),ok=i<n,nx=i===n,end=i===L.length-1;c.fillStyle=ok?'#FFD9A8':nx?'#fff':'#6E6A8A';c.beginPath();c.arc(q[0],q[1],nx||end?5:3.5,0,7);c.fill();
+    c.font=(nx||end||!i?'700 12.5px':'500 11.5px')+' -apple-system,system-ui,sans-serif';c.fillStyle=ok?'#F5E6D3':nx||end?'#fff':'#A6A3BD';const tw=c.measureText(p[0]).width;let x=q[0],y=q[1]+4;if(p[3]==='l')x-=tw/2+11;else if(p[3]==='r')x+=tw/2+11;else if(p[3]==='q'){x+=tw/2;y=q[1]-11;}else y=q[1]+(p[3]==='t'?-12:20);x=Math.max(tw/2+2,Math.min(w-tw/2-2,x));c.textAlign='center';c.fillText(p[0],x,y);});
+  const gl=c.createRadialGradient(...me,1,...me,20);gl.addColorStop(0,'#fff');gl.addColorStop(.25,'rgba(255,140,170,.9)');gl.addColorStop(1,'rgba(255,92,158,0)');c.fillStyle=gl;c.beginPath();c.arc(...me,20,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(...me,4.5,0,7);c.fill();
+}
+function postCity(D,i){return`<section class="card po">${poHead(duo(USERS,34),USERS.length>1?'Eure Weltreise':'Deine Weltreise',`${num(ROK[i],0)} km ab München`)}<button type="button" class="po-v ci" onclick="duV='ziele';rDu();scrollTo(0,0)"><div class="po-t" style="font-weight:500">Ihr seid in</div><div class="po-n">${ROUTE[i][0]}</div></button></section>`;}
+
+// ═══ EUER STERNENHIMMEL ══════════════════════════════════════
+// Jedes Training ein Stern, jeder Monat ein Sternbild je Person. Die Plätze hängen nur von Monat und Reihenfolge ab und bleiben so gleich
+const skCol=u=>{const h=cssv(ucv(u));return'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*.55+255*.45).toString(16).padStart(2,'0')).join('');};
+function skMonth(D,m){
+  const all=[];return D.map(d=>{
+    const a=[...d.R.map(x=>({x,ty:'run'})),...d.G.map(x=>({x,ty:'gym'}))].filter(o=>o.x.date.startsWith(m)&&o.x.date<=ISO()).sort((p,q)=>p.x.date.localeCompare(q.x.date)||p.ty.localeCompare(q.ty)),r=rngOf(m+d.u);
+    const S=a.map(o=>{let b=null;for(let k=0;k<14;k++){const p=[.06+r()*.88,.06+r()*.88],e=all.length?Math.min(...all.map(q=>Math.hypot(q[0]-p[0],q[1]-p[1]))):1;if(!b||e>b.e)b={p,e};}all.push(b.p);return{...o,u:d.u,p:b.p,r:o.ty==='run'&&!isCyc(o.x.cat)?1.3+Math.min(2,o.x.dist/10):1.5};});
+    // Kürzeste Verbindung aller Sterne ergibt das Sternbild
+    const E=[],inn=S.length?[0]:[],out=S.map((_,i)=>i).slice(1);while(out.length){let b=null;inn.forEach(i=>out.forEach((j,k)=>{const e=Math.hypot(S[i].p[0]-S[j].p[0],S[i].p[1]-S[j].p[1]);if(!b||e<b.e)b={e,i,j,k};}));E.push([b.i,b.j]);inn.push(b.j);out.splice(b.k,1);}
+    return{u:d.u,S,E};
+  });
+}
+function skPaint(c,K,x,y,w,h,z,p=1){
+  K.forEach(({u,S,E})=>{const C=skCol(u),Q=S.map(s=>[x+s.p[0]*w,y+s.p[1]*h]);
+    c.strokeStyle=C+'66';c.lineWidth=.8*z;E.slice(0,Math.ceil(E.length*p)).forEach(([i,j])=>{c.beginPath();c.moveTo(...Q[i]);c.lineTo(...Q[j]);c.stroke();});
+    S.forEach((s,i)=>{if(i>S.length*p)return;const r=s.r*z;c.shadowColor=C;c.shadowBlur=7*z;c.fillStyle=C;c.beginPath();c.arc(...Q[i],r,0,7);c.fill();c.shadowBlur=0;c.fillStyle='#fff';c.beginPath();c.arc(...Q[i],r*.5,0,7);c.fill();});});
+}
+const skAll=D=>last12().map(m=>({m,K:skMonth(D,m)})),skN=K=>K.reduce((s,k)=>s+k.S.length,0);
+function skyCard(D){
+  const A=skAll(D),n=A.reduce((s,x)=>s+skN(x.K),0);if(!n)return'';
+  return`<section class="card pu sky"><div class="hd"><span class="ct">${D.length>1?'Euer Sternenhimmel':'Dein Sternenhimmel'}</span><span>12 Monate</span></div><div class="h2">${pl(n,'Stern','Sterne')} am Himmel</div><p class="sub" style="margin-top:3px">Jedes Training ist ein Stern. Tipp auf einen Monat.</p><div class="cw" style="height:400px"><canvas id="skC"></canvas><div class="sk-g">${A.map(x=>`<button type="button" onclick="openSky('${x.m}')" ${skN(x.K)?'':'disabled'} aria-label="${mLong(x.m)}, ${pl(skN(x.K),'Stern','Sterne')}">${_MN[+x.m.slice(5)-1]}</button>`).join('')}</div></div>
+  <div class="leg" style="margin-top:10px">${D.map(d=>`<span><i style="background:${skCol(d.u)};border-radius:50%"></i>${esc(d.u)}</span>`).join('')}</div><button class="sk-s" onclick="shareSky()">Bild teilen</button></section>`;
+}
+function skGrid(c,A,x,y,w,h,cols,z){const R=Math.ceil(A.length/cols),cw=w/cols,ch=h/R;A.forEach((a,i)=>skPaint(c,a.K,x+(i%cols)*cw+cw*.06,y+Math.floor(i/cols)*ch+ch*.04,cw*.88,ch*.74,z));return{cw,ch};}
+function drawSky(D){const cv=document.getElementById('skC');if(!cv)return;const w=cv.parentElement.clientWidth,h=cv.parentElement.clientHeight,c=fitCv(cv,w,h);dust(c,w,h,'himmel',130);skGrid(c,skAll(D),0,0,w,h,3,1);}
+function openSky(m){
+  const D=duD(),K=skMonth(D,m),A=last12().filter(x=>skN(skMonth(D,x))),i=A.indexOf(m),nb=(j,l)=>`<button class="rb" aria-label="${l}" ${A[j]?`onclick="openSky('${A[j]}')"`:'disabled'}>${icon('chv')}</button>`;
+  openBig('Sternbild '+mLong(m),`<div class="bg-h"><b>${mLong(m)}</b><span id="skT" aria-live="polite">Tipp auf einen Stern</span></div><canvas id="skB" role="img" aria-label="${pl(skN(K),'Stern','Sterne')}"></canvas><div class="leg bg-k">${K.filter(k=>k.S.length).map(k=>`<span><i style="background:${skCol(k.u)};border-radius:50%"></i>${esc(k.u)} ${k.S.length}</span>`).join('')}</div><div class="du-n bg-n">${nb(i-1,'Monat zurück')}<b>${pl(skN(K),'Stern','Sterne')}</b>${nb(i+1,'Monat weiter')}</div>`);
+  const cv=document.getElementById('skB'),w=Math.min(innerWidth,760),h=Math.max(260,Math.min(innerHeight-270,640)),c=fitCv(cv,w,h),pad=22,P=s=>[pad+s.p[0]*(w-2*pad),pad+s.p[1]*(h-2*pad)];
+  const paint=(p,sel)=>{c.clearRect(0,0,w,h);dust(c,w,h,m,160);skPaint(c,K,pad,pad,w-2*pad,h-2*pad,2.3,p);if(sel){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(...P(sel),sel.r*2.3+8,0,7);c.stroke();}};
+  cv.onclick=e=>{cancelAnimationFrame(_bgA);const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,S=K.flatMap(k=>k.S).map(s=>({s,d:Math.hypot(P(s)[0]-x,P(s)[1]-y)})).sort((p,q)=>p.d-q.d)[0];if(!S||S.d>34){paint(1);document.getElementById('skT').textContent='Tipp auf einen Stern';return;}paint(1,S.s);document.getElementById('skT').textContent=`${S.s.u}, ${+S.s.x.date.slice(8)}. ${_ML[+m.slice(5)-1]}: ${S.s.ty==='gym'?'Gym, '+S.s.x.cat:num(S.s.x.dist)+' km '+(isCyc(S.s.x.cat)?'Rad':'Lauf')}`;};
+  if(stillMo())return paint(1);const t0=performance.now(),fr=t=>{if(!cv.isConnected)return;const p=Math.min(1,(t-t0)/1500);paint(p);if(p<1)_bgA=requestAnimationFrame(fr);};_bgA=requestAnimationFrame(fr);
+}
+function shareSky(){
+  const D=duD(),A=skAll(D),cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const c=cv.getContext('2d'),F=(w,s)=>c.font=`${w} ${s}px -apple-system,BlinkMacSystemFont,system-ui,sans-serif`,g=c.createRadialGradient(540,560,60,540,600,1000);g.addColorStop(0,'#1E1940');g.addColorStop(.6,'#0B0A16');g.addColorStop(1,'#050508');c.fillStyle=g;c.fillRect(0,0,1080,1350);dust(c,1080,1350,'himmel',420);
+  c.fillStyle='#fff';F(800,76);c.fillText(D.length>1?'Unser Sternenhimmel':'Mein Sternenhimmel',64,130);c.fillStyle='#A9A5C8';F(500,34);c.fillText(pl(A.reduce((s,x)=>s+skN(x.K),0),'Training','Trainings')+' in 12 Monaten',66,184);
+  const q=skGrid(c,A,50,235,980,990,3,2.6);c.textAlign='center';F(600,26);c.fillStyle='#8B87A8';A.forEach((a,i)=>c.fillText(_MN[+a.m.slice(5)-1],50+(i%3+.5)*q.cw,235+Math.floor(i/3)*q.ch+q.ch*.9));
+  c.textAlign='left';let x=66;F(600,32);D.forEach(d=>{c.fillStyle=skCol(d.u);c.beginPath();c.arc(x+10,1284,10,0,7);c.fill();c.fillStyle='#fff';c.fillText(d.u,x+32,1295);x+=c.measureText(d.u).width+74;});
+  cv.toBlob(async b=>{const n='Sternenhimmel.png',f=new File([b],n,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});}catch(e){if(e.name!=='AbortError')showToast('Teilen hat nicht geklappt');}return;}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);showToast('Bild gespeichert');},'image/png');
+}
 // ═══ FIREBASE CLOUD SYNC ════════════════════════════════════
 let _db=null,_fbReady=false,_syncTimer=null,_syncStatus='off';
 
