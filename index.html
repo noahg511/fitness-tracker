@@ -66,7 +66,6 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
 .pic{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;object-fit:cover;color:#fff;font-weight:700;flex:none}
 .av{width:44px!important;height:44px!important;padding:0;overflow:hidden}
 
-.rc{margin-bottom:16px}.rc .hd{font-size:15px;margin-bottom:6px}.rc-f{height:44px;border-radius:22px;padding:3px;display:flex;justify-content:flex-end;transition:width .4s}.rc-f .pic{box-shadow:0 0 0 2px #fff}
 .du-n{display:flex;align-items:center;justify-content:space-between;border-top:.5px solid var(--sep);margin-top:6px;padding-top:12px;font-size:15px}.du-n .rb:first-child svg{transform:rotate(180deg)}.rb:disabled{opacity:.3}
 .mi{display:block;width:100%;background:none;border:none;text-align:left;font-size:15px;padding:14px 0;border-bottom:.5px solid var(--sep)}.mi:last-child{border:none;padding-bottom:0}.mi b{font-weight:600}
 .hr-b{display:flex;gap:10px;flex:none}.av.mc{display:flex;align-items:center;justify-content:center}
@@ -204,6 +203,13 @@ ol.st{padding-left:20px;font-size:14px;line-height:1.6}ol.st li{margin-bottom:8p
 @media(min-width:820px){.sto{margin:0 0 18px;padding:2px 0}.po.card{padding:18px}.dtb button{flex:none;min-width:120px;cursor:pointer}.sto button,.po-v.wi,.po-v.mi2,.cmp button{cursor:pointer}.po-v{min-height:220px}}
 @media(prefers-reduced-motion:reduce){.po-l{animation:none!important}}
 section.grow .wins{flex:1;align-content:space-evenly}section.grow .wins .pic,section.grow .wins .no{width:50px!important;height:50px!important}
+.pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;margin-bottom:14px}.pod>div{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center}.pod b{font-size:15px;margin-top:8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pod span:not(.pic){font-size:14px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;margin-bottom:8px;white-space:nowrap}.pod i{width:100%;border-radius:14px 14px 4px 4px;font-style:normal;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;background:var(--track);height:50px}.pod .p1 i{height:104px;font-size:38px;background:linear-gradient(#F7C948,#E8A317);color:#3A2600}.pod .p2 i{height:74px;background:linear-gradient(#D5DAE1,#AEB6C1);color:#22262C}.pod .p3 i{background:linear-gradient(#E0A57A,#C07C4C);color:#2E1605}.pod .p1 .pic{box-shadow:0 0 0 3px var(--card),0 0 0 6px #E8A317}
+.rk>div{display:flex;align-items:center;gap:12px;min-height:54px;border-top:.5px solid var(--sep);font-size:15px}.rk em{font-style:normal;width:20px;text-align:center;font-weight:700;color:var(--muted)}.rk b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk span:not(.pic){color:var(--muted);font-weight:600;white-space:nowrap}
+.fef{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:0 16px;scrollbar-width:none}.fef::-webkit-scrollbar{display:none}.fef button{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 15px 0 8px;border:none;border-radius:999px;background:var(--card);font-size:14px;font-weight:600;color:var(--text);touch-action:manipulation}.fef button:first-child{padding:0 17px}.fef .on{background:var(--text);color:var(--bg)}
+.many .po-v{min-height:124px;padding:15px}.many .po-v.gy{min-height:112px}.many .po-n{font-size:42px}.many .po-n small{font-size:18px}.many .po-v svg.po-i{width:126px;height:126px;right:-12px;top:-10px}.many .po-v.wi{gap:8px}.many .po-b{left:auto;right:12px;top:12px}
+.wl{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px}.wl>span{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}.wl b{font-size:17px}.wl+.sub{margin-top:10px!important}.msr button:last-child{font-size:20px}.duo .mo{display:flex;align-items:center;justify-content:center;border-radius:50%;margin-left:-10px;background:var(--text);color:var(--bg);font-size:12px;font-weight:700;box-shadow:0 0 0 2px var(--card)}.wt4{min-height:2.9em}
+.msr{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:.5px solid var(--sep)}.msr:first-child{border:none}.msr b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.msr button{min-height:44px;border:none;border-radius:999px;background:var(--soft);padding:0 16px;font-size:14px;font-weight:600;color:var(--text)}.msr button:disabled{opacity:.4}
+@media(min-width:820px){.fef{margin:0 0 16px;padding:0;flex-wrap:wrap}.fef button{cursor:pointer}}
 </style>
 </head>
 <body>
@@ -246,7 +252,7 @@ section.grow .wins{flex:1;align-content:space-evenly}section.grow .wins .pic,sec
 <script>
 // ═══ State ═══════════════════════════════════════════════════
 let W=[],R=[],G=[],C=[],ST=[],EV=[];   // Gewicht, Kardio, Gym, Kalorien-Phasen, Schritte, Auszeiten und Körpermaße
-const APP_VERSION='23';
+const APP_VERSION='24';
 let curTab='ub',trTab='run';
 let fY='all',fC='all',fD=0,gfY='all',gfC='all',wfP='90';
 const CH={};
@@ -1395,19 +1401,6 @@ const mEnd=m=>addD(addD(m+'-28',7).slice(0,7)+'-01',-1),mShift=(m,n)=>{const i=+
 const _ML=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],mLong=m=>_ML[+m.slice(5)-1]+' '+m.slice(0,4);
 const duD=()=>USERS.map(u=>({u,...userData(u)}));
 const leftTxt=(t,b)=>{const n=dayDiff(t,b);return n===0?'endet heute':n===1?'noch 1 Tag':'noch '+n+' Tage';};
-// ── Wettrennen: wer liegt im Monat vorn ──
-let duK='runs',duM=null;
-function duNav(n){const c=ISO().slice(0,7),x=mShift(duM||c,n);duM=x>=c?null:x;rDu();}
-function raceCard(D){
-  const t=ISO(),cur=t.slice(0,7),m=duM||cur,a=m+'-01',b=mEnd(m),now=m===cur,M=DM[duK],v=D.map(d=>M.f(d,a,b));
-  const first=[].concat(...D.map(d=>[...d.R,...d.G].map(x=>x.date))).sort()[0]||t,o=v.map((x,i)=>i).sort((x,y)=>v[y]-v[x]),df=r1(v[o[0]]-v[o[1]]);
-  const tx=!v[o[0]]?(now?'Wer legt vor?':'Niemand am Start.'):!df?(now?'Gleichauf.':'Unentschieden.'):now?D[o[0]].u+' liegt vorn.':D[o[0]].u+' gewinnt.';
-  return`<section class="card k-team"><div class="hd"><span class="ct">Wettrennen</span><span>${now?leftTxt(t,b):'beendet'}</span></div>
-  <div class="h2">${tx}</div><p class="sub" style="margin-top:3px">${df?M.u(df)+' Vorsprung':'&nbsp;'}</p>
-  <div class="seg" style="margin:14px 0 18px" role="tablist">${[['runs','Läufe'],['km','Distanz'],['gym','Gym']].map(([k,l])=>`<button role="tab" aria-selected="${k===duK}" class="${k===duK?'on':''}" onclick="duK='${k}';rDu()">${l}</button>`).join('')}</div>
-  ${(D.length>2?o:o.slice().sort((x,y)=>x-y)).map(i=>[D[i].u,i]).map(([u,i])=>`<div class="rc"><div class="hd"><b>${u}</b><b>${M.u(v[i])}</b></div><div class="rc-f" style="width:calc(44px + (100% - 44px)*${v[o[0]]?v[i]/v[o[0]]:0});background:${UCOL[u]}">${ava(u,38)}</div></div>`).join('')}
-  <div class="du-n"><button class="rb" aria-label="Monat zurück" onclick="duNav(-1)" ${a<=first?'disabled':''}>${icon('chv')}</button><b>${mLong(m)}</b><button class="rb" aria-label="Monat weiter" onclick="duNav(1)" ${now?'disabled':''}>${icon('chv')}</button></div></section>`;
-}
 // ── Gemeinsame Meilensteine: wachsen von selbst mit, dazu eigene Ziele ──
 const STEPS=[10,25,50,100,150,200,300,400,500,750,1000,1250,1500,2000,2500,3000,4000,5000,7500,10000,15000,20000];
 function mileAuto(D,k){
@@ -1507,7 +1500,7 @@ const INFO={
 'an:Puls':{g:'Laufen und Rad',t:'Puls',w:'Der Durchschnittspuls bei jedem Lauf, in Schlägen pro Minute.',l:'Orange sind deine ruhigen Läufe in Zone 2, Blau alle anderen. Tipp auf einen Punkt für Datum, Distanz und Pace. Läufe ohne Puls fehlen hier.'},
 'Monatssiege':{g:'Duell',w:'Wer in welchem Monat mehr Kilometer oder Gym-Einheiten hatte.',l:'Das Bild zeigt, wer vorn lag. Tipp auf einen Monat, dann siehst du die Zahlen. Der laufende Monat ist blasser und zählt erst, wenn er vorbei ist. Rad zählt nicht mit.'},
 'Monatsduell':{g:'Duell',w:'Ihr zwei im selben Monat: Kilometer, Läufe und Gym.',l:'Die große Zahl zeigt, wer in wie vielen der drei Disziplinen vorn liegt. Der Balken teilt sich danach auf, wer wie viel beigetragen hat. Mit den Pfeilen wechselst du den Monat.',r:'Läufe und Kilometer zählen ohne Radfahren. Bei Gleichstand bekommt niemand den Punkt.'},
-'Wettrennen':{g:'Duell',w:'Wer ist in diesem Monat weiter? Wer mehr hat, liegt weiter rechts.',l:'Oben wählst du Läufe, Distanz oder Gym, unten den Monat. Der längere Balken gehört immer zu dem, der vorn liegt, der andere zeigt den Abstand.',r:'Läufe und Distanz zählen ohne Radfahren. Am Monatsende gewinnt der höhere Wert.'},
+'Rangliste':{g:'Duell',w:'Ab drei Personen: Wer hat in diesem Monat am meisten geschafft?',l:'Oben wählst du Kilometer, Läufe oder Gym, unten den Monat. Die ersten drei stehen auf dem Podest, alle anderen darunter. Wer gleich viel hat, teilt sich den Platz.',r:'Läufe und Kilometer zählen ohne Radfahren.'},
 'Gemeinsame Meilensteine':{g:'Duell',w:'Alles, was ihr zusammen bisher eingetragen habt. Ist ein Meilenstein geschafft, kommt automatisch der nächste.',l:'Der Balken zeigt, wer wie viel beigetragen hat. Wem welche Farbe gehört, steht über den Balken.',r:'Eure Werte werden addiert. Läufe und Kilometer zählen ohne Radfahren.'},
 'Eigene Ziele':{g:'Duell',w:'Ziele, die ihr euch selbst zusammen setzt. Alle können sie anlegen, ändern und löschen.',l:'Tippe auf ein Ziel, um es zu ändern.'},
 'ub:Diese Woche':{g:'Woche und Analyse',t:'Dein Wochenziel',w:'Wie viele Einheiten du diese Woche geschafft hast, Gym und Kardio zusammen.',l:'Ein Haken heißt: An dem Tag hast du trainiert. Der Ring markiert heute.',r:'Schnitt deiner letzten 4 Wochen plus eine Einheit, aber nie mehr als dein volles Ziel aus dem Profil. Nach einer Pause startest du so klein. Tage in einer Auszeit zählen nicht mit.'},
@@ -2033,7 +2026,7 @@ function winCard(D){
   const cur=ISO().slice(0,7),f=m=>D.map(d=>DM[winK].f(d,m+'-01',mEnd(m))),ms=last12().map(m=>{const v=f(m),hi=Math.max(...v),w=v.map((x,i)=>x===hi?i:-1).filter(i=>i>=0);return{m,v,w:!hi?-1:w.length>1?-2:w[0],now:m===cur};});
   if(!D.some(d=>d.R.length||d.G.length))return'';
   const n=D.map((_,i)=>ms.filter(x=>!x.now&&x.w===i).length),tip=x=>D.map((d,i)=>`${d.u} ${DM[winK].u(x.v[i])}`).join(', ');
-  return`<section class="card k-team"><div class="hd"><span class="ct">Monatssiege</span><span>12 Monate</span></div><div class="h2">${D.map((d,i)=>`${esc(d.u)} ${n[i]}`).join(', ')}</div><p class="sub" id="winT" style="margin-top:3px" aria-live="polite">Wer hatte mehr? Tipp auf einen Monat.</p>
+  return`<section class="card k-team"><div class="hd"><span class="ct">Monatssiege</span><span>12 Monate</span></div>${D.length>2?`<div class="h2">${!Math.max(...n)?'Noch keine Siege':n.filter(x=>x===Math.max(...n)).length>1?'Gleichauf an der Spitze':esc(D[n.indexOf(Math.max(...n))].u)+' führt'}</div><div class="wl">${D.map((d,i)=>[d.u,n[i]]).sort((a,b)=>b[1]-a[1]).map(([u,k])=>`<span>${ava(u,26)}${esc(u)} <b>${k}</b></span>`).join('')}</div>`:`<div class="h2">${D.map((d,i)=>`${esc(d.u)} ${n[i]}`).join(', ')}</div>`}<p class="sub${D.length>2?' wt4':''}" id="winT" style="margin-top:3px" aria-live="polite">Wer hatte mehr? Tipp auf einen Monat.</p>
   <div class="seg" style="margin:14px 0 16px" role="tablist">${[['km','Kilometer'],['gym','Gym']].map(([k,l])=>`<button role="tab" aria-selected="${k===winK}" class="${k===winK?'on':''}" onclick="winK='${k}';rDu()">${l}</button>`).join('')}</div>
   <div class="wins">${ms.map(x=>`<button type="button" class="${x.now?'now':''}" data-t="${esc(mLong(x.m)+(x.now?', läuft noch':'')+': '+tip(x))}" onclick="document.getElementById('winT').textContent=this.dataset.t" aria-label="${esc(mLong(x.m)+': '+(x.w>=0?D[x.w].u+' vorn':x.w===-2?'Gleichstand':'niemand')+', '+tip(x))}">${x.w>=0?ava(D[x.w].u,40):`<span class="no">${x.w===-2?'=':'–'}</span>`}<span>${_MN[+x.m.slice(5)-1]}</span></button>`).join('')}</div></section>`;
 }
@@ -2047,12 +2040,14 @@ const lastMon=D=>{const t=ISO(),a=D.flatMap(d=>[...d.R,...d.G].map(x=>x.date)).f
 // Wer liegt in wie vielen der drei Disziplinen vorn?
 const DISZ=[['km','Kilometer'],['runs','Läufe'],['gym','Gym']];
 function monScore(D,m){
-  const r=DISZ.map(([k,n])=>{const v=D.map(d=>DM[k].f(d,m+'-01',mEnd(m))),hi=Math.max(...v),w=hi?v.map((x,i)=>x===hi?i:-1).filter(i=>i>=0):[];return{k,n,v,hi,w:w.length===1?w[0]:-1};});
+  const r=DISZ.map(([k,n])=>{const v=D.map(d=>DM[k].f(d,m+'-01',mEnd(m))),hi=Math.max(...v),w=hi?v.map((x,i)=>x===hi?i:-1).filter(i=>i>=0):[];return{k,n,v,hi,l:w,w:w.length===1?w[0]:-1};});
   const s=D.map((_,i)=>r.filter(x=>x.w===i).length),hi=Math.max(...s),w=hi?s.map((x,i)=>x===hi?i:-1).filter(i=>i>=0):[];
-  return{r,s,w:w.length===1?w[0]:-1,any:r.some(x=>x.hi)};
+  // Gleichauf: ohne klaren Punkt zählen die geteilten ersten Plätze
+  const g=D.map((_,i)=>r.filter(x=>x.l.includes(i)).length),tie=hi?w:g.map((x,i)=>x&&x===Math.max(...g)?i:-1).filter(i=>i>=0);
+  return{r,s,tie,w:w.length===1?w[0]:-1,any:r.some(x=>x.hi)};
 }
 function feedItems(D){
-  const t=ISO(),cur=t.slice(0,7),o=[],add=(d,p,h)=>o.push({d,p,h});
+  const t=ISO(),cur=t.slice(0,7),o=[],add=(d,p,h,us)=>o.push({d,p,h,us});
   D.forEach(d=>{
     let far=0,n=0;const pb={};
     [...d.R].filter(x=>x.date<=t).sort(byDate).forEach(x=>{
@@ -2061,10 +2056,10 @@ function feedItems(D){
         n++;if(n>3&&x.dist>far+.05)b.push('Längster Lauf bisher');far=Math.max(far,x.dist);
         PBD.forEach(([k,l],i)=>{if(x.dist<k*.99||!(x.dMin>0))return;const z=x.dMin/x.dist*k;if(pb[i]?z<pb[i]-.005:i>1)b.push(pb[i]?'Neue Bestzeit '+l:'Erster '+l);if(!pb[i]||z<pb[i])pb[i]=z;});
       }
-      add(x.date,1,()=>postTrain(d.u,'run',x,b.slice(-1)[0]));
+      add(x.date,1,()=>postTrain(d.u,'run',x,b.slice(-1)[0]),[d.u]);
     });
     // Gym: ein Beitrag pro Woche, er steht beim letzten Training
-    const wk={};[...d.G].filter(x=>x.date<=t).sort(byDate).forEach(x=>(wk[gw(x.date)]=wk[gw(x.date)]||[]).push(x));Object.values(wk).forEach(a=>{const x=a[a.length-1];add(x.date,0,()=>postTrain(d.u,'gym',x,'',a));});
+    const wk={};[...d.G].filter(x=>x.date<=t).sort(byDate).forEach(x=>(wk[gw(x.date)]=wk[gw(x.date)]||[]).push(x));Object.values(wk).forEach(a=>{const x=a[a.length-1];add(x.date,0,()=>postTrain(d.u,'gym',x,'',a),[d.u]);});
   });
   // Abgeschlossene Monate
   if(D.length>1)[...new Set(D.flatMap(d=>[...d.R,...d.G].map(x=>x.date.slice(0,7))))].filter(m=>m<cur).forEach(m=>{const s=monScore(D,m);if(s.any)add(mEnd(m),3,()=>postWin(D,m,s));});
@@ -2073,7 +2068,7 @@ function feedItems(D){
     let z=0,i=STEPS.indexOf(50);D.flatMap(d=>k==='gym'?d.G:_runs(d,'0000','9999')).filter(x=>x.date<=t).sort(byDate).forEach(x=>{z+=k==='km'?x.dist:1;while(STEPS[i]&&z>=STEPS[i]-.05){const g=STEPS[i++];add(x.date,2,()=>postMile(g,n));}});
   });
   // Nachrichten, nur die von mir oder an mich
-  USERS.forEach(f=>(META.cq[f]||[]).filter(c=>c.ty==='poke'&&c.m&&(f===MY_USER||chTo(f,c)===MY_USER)).forEach(c=>add(_fmtLocal(new Date(c.at)),4+c.at/1e14,()=>postMsg(f,c))));
+  USERS.forEach(f=>(META.cq[f]||[]).filter(c=>c.ty==='poke'&&c.m&&(f===MY_USER||chTo(f,c)===MY_USER)).forEach(c=>add(_fmtLocal(new Date(c.at)),4+c.at/1e14,()=>postMsg(f,c),[f,chTo(f,c)])));
   return o.map((x,i)=>[x,i]).sort((a,b)=>b[0].d.localeCompare(a[0].d)||b[0].p-a[0].p||a[1]-b[1]).map(x=>x[0]);
 }
 const poHead=(pic,n,s,r='')=>`<div class="po-h">${pic}<div><b>${n}</b><span>${s}</span></div>${r}</div>`;
@@ -2087,11 +2082,11 @@ function postTrain(u,ty,x,badge,wk=[x]){
   ${[...new Set(wk.map(e=>e.note).filter(Boolean))].map(n=>`<p class="po-c"><b>${esc(u)}</b> ${esc(n)}</p>`).join('')}${rx.filter(r=>r.m).map(r=>`<p class="po-c"><b>${esc(r.f)}</b> ${esc(r.m)}</p>`).join('')}
   ${mine||!MY_USER?'':`<button class="po-w" onclick="openCheerMsg('${ty}','${id}','${u}')">Kommentieren …</button>`}</section>`;
 }
-const duo=(l,n)=>`<span class="duo">${l.slice(0,3).map(u=>ava(u,n)).join('')}</span>`;
-const vsTxt=(D,r)=>D.map((d,i)=>`${esc(d.u)} ${num(r.v[i],r.v[i]%1?1:0)}`).join(' · ');
+const duo=(l,n)=>`<span class="duo">${l.slice(0,3).map(u=>ava(u,n)).join('')}${l.length>3?`<span class="mo" style="width:${n}px;height:${n}px">+${l.length-3}</span>`:''}</span>`;
+const vsTxt=(D,r)=>D.length>2?(r.w<0?'Gleichstand':`${esc(D[r.w].u)} ${num(r.hi,r.hi%1?1:0)}`):D.map((d,i)=>`${esc(d.u)} ${num(r.v[i],r.v[i]%1?1:0)}`).join(' · ');
 function postWin(D,m,s){
   return`<section class="card po">${poHead(duo(USERS,34),mLong(m),'Monatsduell beendet')}
-  <button type="button" class="po-v wi" onclick="duM2='${m}';duV='duell';rDu();scrollTo(0,0)">${s.w>=0?ava(D[s.w].u,78):duo(USERS,64)}<div class="po-t">${s.w>=0?esc(D[s.w].u)+' holt den '+_ML[+m.slice(5)-1]:'Unentschieden'}</div><div class="po-s">${s.r.filter(r=>r.hi).map(r=>`<span>${r.n}: ${vsTxt(D,r)}</span>`).join('')}</div></button></section>`;
+  <button type="button" class="po-v wi" onclick="duM2='${m}';duV='duell';rDu();scrollTo(0,0)">${s.w>=0?ava(D[s.w].u,78):duo(s.tie.length>1?s.tie.map(i=>D[i].u):USERS,64)}<div class="po-t">${s.w>=0?esc(D[s.w].u)+' holt den '+_ML[+m.slice(5)-1]:D.length>2&&s.tie.length===2?s.tie.map(i=>esc(D[i].u)).join(' und ')+' gleichauf':'Unentschieden'}</div><div class="po-s">${s.r.filter(r=>r.hi).map(r=>`<span>${r.n}: ${vsTxt(D,r)}</span>`).join('')}</div></button></section>`;
 }
 function postMile(g,n){return`<section class="card po">${poHead(duo(USERS,34),'Zusammen geschafft','Gemeinsamer Meilenstein')}<button type="button" class="po-v mi2" onclick="duV='ziele';rDu();scrollTo(0,0)"><div class="po-n">${int(g)}</div><div class="po-t">${n}</div></button></section>`;}
 function postMsg(f,c){const to=chTo(f,c);return`<section class="card po">${poHead(ava(f,42),esc(f),`an ${to===MY_USER?'dich':esc(to)} · ${dNice(_fmtLocal(new Date(c.at)))}`)}<p class="po-x">${esc(c.m)} ${c.e}</p>${f===MY_USER?'':`<button class="po-w" onclick="openCheerMsg('poke','','${f}')">Antworten …</button>`}</section>`;}
@@ -2103,7 +2098,7 @@ function tap2(el,ty,k,u){
 }
 function openMsg(){
   const O=others(MY_USER);if(O.length===1)return openCheerMsg('poke','',O[0]);
-  openSheet().innerHTML=`<div class="mt">Wem willst du schreiben?</div><div class="sec-card">${O.map(u=>`<button class="row row-tap" onclick="openCheerMsg('poke','','${u}')">${ava(u,36)}<span class="gr"><b>${esc(u)}</b></span>${icon('chv','chv')}</button>`).join('')}</div><button class="cxl" onclick="closeModal()">Abbrechen</button>`;
+  openSheet().innerHTML=`<div class="mt">Schreiben oder anstupsen</div><div class="sec-card">${O.map(u=>`<div class="msr">${ava(u,38)}<b>${esc(u)}</b><button type="button" onclick="openCheerMsg('poke','','${u}')">Schreiben</button><button type="button" aria-label="${esc(u)} anstupsen" ${pokedToday(u)?'disabled':''} onclick="poke(this,'${u}')">👉</button></div>`).join('')}</div><button class="cxl" onclick="closeModal()">Schließen</button>`;
 }
 
 // ── Storys: der letzte Trainingsmonat jeder Person ──
@@ -2147,16 +2142,33 @@ function vsCard(D){
 function rDu(){
   const D=duD(),el=document.getElementById('p-du'),wide=innerWidth>=820,O=MY_USER?others(MY_USER):[];let h='',more=0;
   if(duV==='feed'){
-    const L=feedItems(D);more=L.length-feedN;
-    h=(O.length?`<div class="cmp">${ava(MY_USER,38)}<button type="button" onclick="openMsg()">${O.length===1?esc(O[0])+' etwas schreiben …':'Freunden etwas schreiben …'}</button>${O.length===1?`<button type="button" class="pk" aria-label="${esc(O[0])} anstupsen" ${pokedToday(O[0])?'disabled':''} onclick="poke(this,'${O[0]}')">👉</button>`:''}</div>`:'')
-      +(L.length?`<div class="cols fd" data-fix="1"><div>${L.slice(0,feedN).map(x=>x.h()).join('')}</div>${wide?'<div></div>':''}</div>${more>0?`<button class="lbtn fd-m" onclick="feedN+=8;rDu()">Ältere Beiträge</button>`:''}`:empty('Noch nichts im Feed','Sobald jemand trainiert, erscheint hier der erste Beitrag.'));
-  }else if(duV==='duell')h=`<div class="cols"><div>${D.length===2?vsCard(D):D.length>2?raceCard(D):''}</div><div>${winCard(D)}</div></div>`;
+    if(D.length<3||!USERS.includes(feP))feP='';const L=feedItems(D).filter(x=>!feP||x.us&&x.us.includes(feP));more=L.length-feedN;
+    h=(O.length?`<div class="cmp">${ava(MY_USER,38)}<button type="button" onclick="openMsg()">${O.length===1?esc(O[0])+' etwas schreiben …':'Freunden etwas schreiben …'}</button>${O.length===1?`<button type="button" class="pk" aria-label="${esc(O[0])} anstupsen" ${pokedToday(O[0])?'disabled':''} onclick="poke(this,'${O[0]}')">👉</button>`:`<button type="button" class="pk" aria-label="Jemanden anstupsen" onclick="openMsg()">👉</button>`}</div>`:'')+feFilter(D)
+      +(L.length?`<div class="cols fd" data-fix="1"><div>${L.slice(0,feedN).map(x=>x.h()).join('')}</div>${wide?'<div></div>':''}</div>${more>0?`<button class="lbtn fd-m" onclick="feedN+=8;rDu()">Ältere Beiträge</button>`:''}`:empty('Noch nichts im Feed',(feP===MY_USER?'Sobald du trainierst':'Sobald '+(feP?esc(feP):'jemand')+' trainiert')+', erscheint hier der erste Beitrag.'));
+  }else if(duV==='duell')h=`<div class="cols"><div>${D.length===2?vsCard(D):D.length>2?rankCard(D):''}</div><div>${winCard(D)}</div></div>`;
   else{const k=mileCard(D),i=k.indexOf('</section>')+10;h=`<div class="cols"><div>${k.slice(0,i)}</div><div>${k.slice(i)}</div></div>`;}
+  el.classList.toggle('many',D.length>2);
   el.innerHTML=head('Duell',ISO().slice(0,4))+storyBar(D)+`<div class="dtb" role="tablist">${[['feed','Feed'],['duell','Duell'],['ziele','Ziele']].map(([k,l])=>`<button role="tab" aria-selected="${k===duV}" class="${k===duV?'on':''}" onclick="duV='${k}';rDu()">${l}</button>`).join('')}</div>`+h;
   // Am Mac zwei Spalten: jeder Beitrag kommt der Reihe nach in die kürzere
   const f=el.querySelector('.fd');if(f&&f.children.length===2){const[a,b]=f.children,c=[...a.children],H=c.map(x=>x.offsetHeight+16);let p=0,q=0;c.forEach((x,i)=>{if(p<=q)p+=H[i];else{b.append(x);q+=H[i];}});}
   balance('du');
 }
+
+// ── Ab drei Personen: Rangliste mit Podest statt Bild gegen Bild ──
+let duK='',feP='';
+function rankCard(D){
+  const t=ISO(),cur=t.slice(0,7),m=duM2||lastMon(D),now=m===cur,K=duK||(monScore(D,m).r.find(x=>x.hi)||{k:'km'}).k,M=DM[K],first=D.flatMap(d=>[...d.R,...d.G].map(x=>x.date)).sort()[0]||t;
+  const L=D.map(d=>({u:d.u,v:M.f(d,m+'-01',mEnd(m))})).sort((a,b)=>b.v-a.v);L.forEach(x=>x.r=1+L.filter(y=>y.v>x.v).length);
+  const on=L.filter(x=>x.v),top=on.filter(x=>x.r===1),pod=on.slice(0,3),rest=L.filter(x=>!pod.includes(x)),val=v=>K==='km'?num(v,v%1?1:0)+' km':K==='gym'?v+'×':pl(v,'Lauf','Läufe');
+  const tx=!on.length?(now?'Wer legt vor?':'Niemand am Start'):top.length>1?(now?'Gleichauf an der Spitze':'Geteilter erster Platz'):esc(top[0].u)+(now?' liegt vorn':' gewinnt');
+  return`<section class="card k-team"><div class="hd"><span class="ct">Rangliste</span><span>${now?leftTxt(t,mEnd(m)):'beendet'}</span></div><div class="h2">${tx}</div>
+  <div class="seg" style="margin:14px 0 18px" role="tablist">${DISZ.map(([k,l])=>`<button role="tab" aria-selected="${k===K}" class="${k===K?'on':''}" onclick="duK='${k}';rDu()">${l}</button>`).join('')}</div>
+  ${on.length?`<div class="pod">${[1,0,2].map(i=>pod[i]).map(x=>x?`<div class="p${x.r}">${ava(x.u,x.r===1?76:58)}<b>${esc(x.u)}</b><span>${val(x.v)}</span><i>${x.r}</i></div>`:'<div></div>').join('')}</div>`:''}
+  ${rest.length?`<div class="rk">${rest.map(x=>`<div class="${x.u===MY_USER?'me':''}"><em>${x.v?x.r:'–'}</em>${ava(x.u,36)}<b>${esc(x.u)}</b><span>${x.v?val(x.v):now?'noch nichts':'nichts'}</span></div>`).join('')}</div>`:''}
+  <div class="du-n"><button class="rb" aria-label="Monat zurück" onclick="duNav2(-1,'${m}')" ${m<=first.slice(0,7)?'disabled':''}>${icon('chv')}</button><b>${mLong(m)}</b><button class="rb" aria-label="Monat weiter" onclick="duNav2(1,'${m}')" ${now?'disabled':''}>${icon('chv')}</button></div></section>`;
+}
+// Feed nach Person filtern
+const feFilter=D=>D.length<3?'':`<div class="fef" role="group" aria-label="Feed filtern">${[['','Alle'],...[...USERS].sort((a,b)=>(b===MY_USER)-(a===MY_USER)).map(u=>[u,u===MY_USER?'Du':esc(u)])].map(([u,l])=>`<button type="button" class="${u===feP?'on':''}" aria-pressed="${u===feP}" onclick="feP='${u}';feedN=8;rDu()">${u?ava(u,26):''}${l}</button>`).join('')}</div>`;
 // ═══ FIREBASE CLOUD SYNC ════════════════════════════════════
 let _db=null,_fbReady=false,_syncTimer=null,_syncStatus='off';
 
