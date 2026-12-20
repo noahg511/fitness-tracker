@@ -226,6 +226,7 @@ section.grow .wins{flex:1;align-content:space-evenly}section.grow .wins .pic,sec
 .pld{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:.5px solid var(--sep)}.plw{width:34px;flex:none;text-align:center;font-size:12px;color:var(--muted);line-height:1.25;padding:5px 0}.plw b{display:block;font-size:15px;color:var(--text)}.pld.t .plw{background:var(--text);border-radius:11px;color:var(--bg)}.pld.t .plw b{color:var(--bg)}.pli{flex:1;min-width:0;min-height:44px;display:flex;flex-direction:column;justify-content:center}.pla{flex:none;width:44px;height:44px;border:none;border-radius:50%;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;touch-action:manipulation}.pla .i{width:20px;height:20px}
 .plr{display:flex;align-items:center;gap:4px;min-height:44px}.plc{position:relative;flex:none;width:44px;height:44px;margin-left:-8px;border:none;background:none;padding:0;color:#fff;display:flex;align-items:center;justify-content:center;touch-action:manipulation}.plc:before{content:"";position:absolute;inset:8px;border-radius:50%;border:2px solid var(--field);box-sizing:border-box}.plr.ok .plc:before{background:var(--green);border-color:var(--green)}.plc .i{position:relative;width:17px;height:17px;stroke-width:3}.plt{flex:1;min-width:0;border:none;background:none;text-align:left;padding:5px 0;font-size:15px;color:var(--text);touch-action:manipulation}.plt b{font-weight:600;display:block}.plt .sub{display:block;font-size:12.5px}.plr.ok .plt b{color:var(--muted)}
 .plb{display:flex;gap:4px;margin:10px 0 4px}.plb i{flex:1;height:8px;border-radius:8px;background:var(--track)}.plb i.on{background:var(--green)}.pln{border:none!important;margin:8px 0 4px!important;text-align:center;line-height:1.2}.plds{flex-wrap:nowrap!important;gap:5px!important}.plds .cbtn{flex:1;min-width:0;padding-left:0!important;padding-right:0!important;text-align:center}.plh .plr:first-of-type{margin-top:6px}
+.plr2{margin:12px 0 0!important;text-align:center}.plr2 .tbtn{padding:0 4px!important;font-size:13px;min-height:44px}.pladd{margin-top:12px}.plk>.cxl{margin-bottom:-6px}.plk .pld:first-of-type{border-top:none}
 </style>
 </head>
 <body>
@@ -233,7 +234,6 @@ section.grow .wins{flex:1;align-content:space-evenly}section.grow .wins .pic,sec
   <div class="ban" id="ver-ban" style="display:none"><span>Es gibt eine neue Version</span><button onclick="reloadNew()">Neu laden</button></div>
   <div id="p-ub" class="pane on"></div>
   <div id="p-wt" class="pane k-kg"></div>
-  <div id="p-pl" class="pane k-team"></div>
   <div id="p-run" class="pane k-run"></div>
   <div id="p-gym" class="pane k-gym"></div>
   <div id="p-st" class="pane k-st"></div>
@@ -270,7 +270,7 @@ section.grow .wins{flex:1;align-content:space-evenly}section.grow .wins .pic,sec
 <script>
 // ═══ State ═══════════════════════════════════════════════════
 let W=[],R=[],G=[],C=[],ST=[],EV=[];   // Gewicht, Kardio, Gym, Kalorien-Phasen, Schritte, Auszeiten und Körpermaße
-const APP_VERSION='26';
+const APP_VERSION='27';
 let curTab='ub',trTab='run';
 let fY='all',fC='all',fD=0,gfY='all',gfC='all',wfP='90';
 const CH={};
@@ -398,11 +398,11 @@ function closeModal(){voiceOff();document.getElementById('moverlay').classList.r
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!closeInfo())closeModal();if(e.key==='Enter'&&e.target.matches&&e.target.matches('div.row-tap'))e.target.click();});
 
 // ═══ Nav ═════════════════════════════════════════════════════
-const PANES={ub:()=>rUb(),wt:()=>rWt(),pl:()=>rPl(),run:()=>rRun(),gym:()=>rGym(),st:()=>rSt(),an:()=>rAn(),du:()=>rDu(),pf:()=>rPf()};
+const PANES={ub:()=>rUb(),wt:()=>rWt(),run:()=>rRun(),gym:()=>rGym(),st:()=>rSt(),an:()=>rAn(),du:()=>rDu(),pf:()=>rPf()};
 function nav(t){
   if(t==='tr')t=trTab;
-  const tr=['pl','run','gym','st'].includes(t);if(tr)trTab=t;
-  curTab=t;
+  const tr=['run','gym','st'].includes(t);if(tr)trTab=t;
+  if(t==='ub')plO=0;curTab=t;
   Object.keys(PANES).forEach(x=>document.getElementById('p-'+x).classList.toggle('on',x===t));
   const on=tr?'tr':t;
   ['ub','wt','tr','an','du'].forEach(x=>{const b=document.getElementById('mbt-'+x);b.classList.toggle('on',x===on);if(x===on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
@@ -1018,7 +1018,7 @@ function weekCard(){
 }
 function rUb(){window._qDirty=false;
   const acts=[...R.map(x=>['run',x]),...G.map(x=>['gym',x])].sort((a,b)=>b[1].date.localeCompare(a[1].date)).slice(0,3);
-  document.getElementById('p-ub').innerHTML=sayLine()+head('Heute',shortDate(),new Date().toLocaleDateString('de-DE',{weekday:'long'})+`<span id="sync-mini">${syncMini()}</span>`)+`<div class="cols today"><div>${quickCard()}${weekCard()}${planToday()}${yearCard()}</div><div>${tiles()}${teamCard()}${acts.length?`<div class="sn o5">Zuletzt trainiert</div><div class="sec-card o6">${acts.map(a=>actRow(...a)).join('')}</div>`:''}</div></div>`;
+  document.getElementById('p-ub').innerHTML=sayLine()+head('Heute',shortDate(),new Date().toLocaleDateString('de-DE',{weekday:'long'})+`<span id="sync-mini">${syncMini()}</span>`)+`<div class="cols today"><div>${quickCard()}${weekCard()}${planCard()}${yearCard()}</div><div>${tiles()}${teamCard()}${acts.length?`<div class="sn o5">Zuletzt trainiert</div><div class="sec-card o6">${acts.map(a=>actRow(...a)).join('')}</div>`:''}</div></div>`;
   balance('ub');
 }
 
@@ -1057,7 +1057,7 @@ const chOpt=o=>({responsive:true,maintainAspectRatio:false,animation:false,inter
 function setWP(v){wfP=v;rWt();}
 
 // ═══ TRAINING ════════════════════════════════════════════════
-const trHead=()=>{const y=ISO().slice(0,4),f=curTab==='run'?fY:curTab==='gym'?gfY:'all',n=[...R,...G].filter(x=>x.date.startsWith(y)).length,a=R.length+G.length;return head('Training',f==='all'?'Gesamt':f,n<a?`${pl(n,'Einheit','Einheiten')} in ${y}, ${a} insgesamt`:`${pl(a,'Einheit','Einheiten')}`)+`<div class="seg" role="tablist"><button role="tab" aria-selected="${curTab==='pl'}" class="${curTab==='pl'?'on':''}" onclick="plO=0;nav('pl')">Plan</button><button role="tab" aria-selected="${curTab==='run'}" class="${curTab==='run'?'on':''}" onclick="nav('run')">Kardio</button><button role="tab" aria-selected="${curTab==='gym'}" class="${curTab==='gym'?'on':''}" onclick="nav('gym')">Gym</button><button role="tab" aria-selected="${curTab==='st'}" class="${curTab==='st'?'on':''}" onclick="nav('st')">Schritte</button></div>`;};
+const trHead=()=>{const y=ISO().slice(0,4),f=curTab==='run'?fY:curTab==='gym'?gfY:'all',n=[...R,...G].filter(x=>x.date.startsWith(y)).length,a=R.length+G.length;return head('Training',f==='all'?'Gesamt':f,n<a?`${pl(n,'Einheit','Einheiten')} in ${y}, ${a} insgesamt`:`${pl(a,'Einheit','Einheiten')}`)+`<div class="seg" role="tablist"><button role="tab" aria-selected="${curTab==='run'}" class="${curTab==='run'?'on':''}" onclick="nav('run')">Kardio</button><button role="tab" aria-selected="${curTab==='gym'}" class="${curTab==='gym'?'on':''}" onclick="nav('gym')">Gym</button><button role="tab" aria-selected="${curTab==='st'}" class="${curTab==='st'?'on':''}" onclick="nav('st')">Schritte</button></div>`;};
 const years=a=>[...new Set(a.map(x=>x.date.slice(0,4)))].sort();
 const sel=(id,val,opts,fn)=>`<select id="${id}" aria-label="Filter" onchange="${fn}(this.value)">${opts.map(([v,l])=>`<option value="${v}"${String(v)===String(val)?' selected':''}>${l}</option>`).join('')}</select>`;
 const addBtn=(t,l)=>canEdit()?`<button class="lbtn" onclick="openLog('${t}')">${icon('plus')}${l}</button>`:'';
@@ -1485,7 +1485,7 @@ const ygP=(s,k)=>{const a=String(s).trim().split(/[:.]/).map(Number);if(!s.trim(
 function parseGoals(s){const o={};try{const a=JSON.parse(s);for(const y in a)if(/^20\d\d$/.test(y)&&a[y]&&typeof a[y]==='object'){const g={};for(const k in YG)if(typeof a[y][k]==='number'&&a[y][k]>0&&a[y][k]<1e5)g[k]=a[y][k];if(Object.keys(g).length)o[y]=g;}}catch(e){}return o;}
 const ygOf=(u,y)=>((META.gl||{})[u]||{})[y]||null;
 // Im Dezember geht es schon ums nächste Jahr, außer für dieses läuft noch etwas
-const ygYear=()=>{const y=+ISO().slice(0,4);return ISO().slice(5,7)==='12'&&!USERS.some(u=>ygOf(u,y))?y+1:y;};
+const ygYear=u=>{const y=+ISO().slice(0,4);return ISO().slice(5,7)==='12'&&!ygOf(u,y)?y+1:y;};
 function ygRow(d,k,g,y){
   const t=ISO(),on=t>=y+'-01-01',R1=d.R.filter(x=>!isCyc(x.cat)&&x.date<=t),a=y+'-01-01',days=dayDiff(a,y+1+'-01-01'),gone=on?dayDiff(a,t)+1:0,wk=Math.max(1,(days-gone)/7);
   let now,p,sub,ok,mark=null;
@@ -1500,13 +1500,12 @@ function ygRow(d,k,g,y){
   }
   return`<div class="yg"><div class="hd"><b>${YG[k].t(g)}</b><span class="${ok?'up':''}">${now}</span></div><div class="ygb" role="img" aria-label="${Math.round(Math.min(1,p)*100)} Prozent geschafft"><div><i style="width:${Math.min(100,p*100)}%;background:${UCOL[d.u]}"></i></div>${mark!==null?`<u style="left:${mark*100}%"></u>`:''}</div><p class="sub">${sub}</p></div>`;
 }
-function ygCard(D){
-  const y=ygYear(),has=D.filter(d=>ygOf(d.u,y)),me=D.find(d=>d.u===MY_USER);if(!has.length&&!me)return'';
-  const on=ISO()>=y+'-01-01',B=[...(me?[me]:[]),...D.filter(d=>d!==me)];
-  return`<section class="card k-run ygc"><div class="hd"><span class="ct" data-i="Jahresziele">Jahresziele ${y}</span><span>${on?leftTxt(ISO(),y+'-12-31'):'ab 1. Januar'}</span></div>${B.map(d=>{const g=ygOf(d.u,y),m=d===me;return`<div class="ygu"><div class="hd" style="align-items:center"><span class="who">${ava(d.u,30)}<b>${esc(d.u)}</b></span>${m&&g?`<button class="tbtn" onclick="openGoals()">Ändern</button>`:''}</div>${g?Object.keys(YG).filter(k=>g[k]).map(k=>ygRow(d,k,g[k],y)).join(''):m?`<p class="sub" style="margin-top:8px">Was willst du ${y} schaffen?</p><button class="lbtn" style="margin-top:10px" onclick="openGoals()">Ziele festlegen</button>`:'<p class="sub" style="margin-top:8px">Noch keine Ziele.</p>'}</div>`;}).join('')}${on&&has.some(d=>{const g=ygOf(d.u,y);return g.km||g.gym;})?'<p class="sub ygl">Der Strich zeigt, wie weit das Jahr schon ist.</p>':''}</section>`;
+function ygCard(){
+  const u=ACTIVE_USER,y=ygYear(u),g=ygOf(u,y),me=canEdit()&&!!MY_USER,on=ISO()>=y+'-01-01',d={u,R,G};
+  return`<section class="card k-run ygc"><div class="hd"><span class="ct" data-i="Jahresziele">Jahresziele ${y}</span>${me&&g?'<button class="tbtn" style="padding:0" onclick="openGoals()">Ändern</button>':`<span>${on?leftTxt(ISO(),y+'-12-31'):'ab 1. Januar'}</span>`}</div>${g?Object.keys(YG).filter(k=>g[k]).map(k=>ygRow(d,k,g[k],y)).join('')+(on&&(g.km||g.gym)?'<p class="sub ygl">Der Strich zeigt, wie weit das Jahr schon ist.</p>':''):me?`<p class="sub" style="margin-top:8px">Was willst du ${y} schaffen?</p><button class="lbtn" style="margin-top:10px" onclick="openGoals()">Ziele festlegen</button>`:`<p class="sub" style="margin-top:8px">${esc(u)} hat noch keine Ziele festgelegt.</p>`}</section>`;
 }
 function openGoals(){
-  if(!MY_USER)return;const y=ygYear(),g=ygOf(MY_USER,y),s=g||(MY_USER===USERS[0]&&y===2027?{km:750,gym:180,hm:120}:{}),c=openSheet(),v=k=>!s[k]?'':YG[k].d?ygT(s[k],k==='hm'):String(s[k]).replace('.',',');
+  if(!MY_USER)return;const y=ygYear(MY_USER),g=ygOf(MY_USER,y),s=g||(MY_USER===USERS[0]&&y===2027?{km:750,gym:180,hm:120}:{}),c=openSheet(),v=k=>!s[k]?'':YG[k].d?ygT(s[k],k==='hm'):String(s[k]).replace('.',',');
   c.innerHTML=`<div class="mt">Deine Jahresziele ${y}</div><p class="sub">Was du leer lässt, zählt nicht. Gemessen wird automatisch aus deinen Einträgen.</p>${Object.keys(YG).map(k=>`<label class="fl" for="yg_${k}">${YG[k].n}${k==='hm'?' (Stunden:Minuten)':k==='k10'?' (Minuten:Sekunden)':''}</label><input type="text" inputmode="${YG[k].d?'text':'decimal'}" autocomplete="off" id="yg_${k}" placeholder="${YG[k].ph}" value="${v(k)}">`).join('')}<button class="sbtn" id="ygS" onclick="saveGoals(${y})">Speichern</button><button class="cxl" onclick="closeModal()">Abbrechen</button>`;
 }
 async function saveGoals(y){
@@ -1542,21 +1541,24 @@ function plRow(x,i,h,m){
   const me=canEdit(),dt=addD(m,x.d),p=!h?[]:[h.x.cat!==x.c?(h.t==='gym'?h.x.cat:catName(h.x.cat)):'',h.t==='run'&&(!x.k||Math.abs(h.x.dist-x.k)>=.05)?num(h.x.dist)+' km':'',h.x.date!==dt?'am '+WDF[wdI(h.x.date)]:''].filter(Boolean),tx=p.length?'gemacht: '+p.join(', '):'';
   return`<div class="plr${h?' ok':''}"><button type="button" class="plc" ${me&&!h?'':'disabled'} aria-label="${esc(plName(x))}${h?' geschafft':' abhaken'}" onclick="plTick(${i},'${m}')">${h?icon('check'):''}</button><button type="button" class="plt k-${x.t}" ${me||h?'':'disabled'} onclick="${h?`openEntry('${h.t}','${esc(h.x.id)}')`:`openPlan(${i})`}"><b>${esc(plName(x))}</b>${tx?`<span class="sub">${esc(tx)}</span>`:''}</button></div>`;
 }
-function rPl(){
-  const el=document.getElementById('p-pl'),u=ACTIVE_USER,m=plMon(plO),it=plItems(u,m),d={R,G},M=plMatch(it,d,m),k=M.hit.filter(Boolean).length,me=canEdit(),ed=me&&plO>=0,t=ISO(),P=plGet(u),std=plStd(u,m),own=!!P.w[m],same=JSON.stringify(std.slice().sort((a,b)=>a.d-b.d))===JSON.stringify(it),prev=plItems(u,plMon(plO-1));
-  const ttl=plO===0?'Diese Woche':plO===1?'Nächste Woche':plO===-1?'Letzte Woche':'Woche';
-  const days=WDS.map((l,i)=>{const dt=addD(m,i),a=it.map((x,j)=>[x,j]).filter(([x])=>x.d===i),ex=M.extra.filter(q=>q.x.date===dt);return`<div class="pld${dt===t?' t':''}"><div class="plw"><b>${l}</b><span>${+dt.slice(8)}.</span></div><div class="pli">${a.map(([x,j])=>plRow(x,j,M.hit[j],m)).join('')}${ex.map(q=>`<div class="plr ok"><span class="plc">${icon('check')}</span><button type="button" class="plt k-${q.t}" onclick="openEntry('${q.t}','${esc(q.x.id)}')"><b>${esc(plName({t:q.t,c:q.x.cat,k:q.x.dist}))}</b><span class="sub">zusätzlich</span></button></div>`).join('')}${a.length+ex.length?'':'<span class="sub plf">frei</span>'}</div>${ed?`<button type="button" class="pla" aria-label="Am ${WDF[i]} etwas planen" onclick="openPlan(-1,${i})">${icon('plus')}</button>`:''}</div>`;}).join('');
-  const c1=`<section class="card k-team plk"><div class="ct">Wochenplan</div><div class="h2">${!it.length?plO<0?'Kein Plan in dieser Woche':'Noch nichts geplant':k===it.length?'Alles geschafft 🎉':`${k} von ${it.length} geschafft`}</div>${it.length?`<div class="plb" role="img" aria-label="${k} von ${it.length} geschafft">${it.map((_,i)=>`<i class="${i<k?'on':''}"></i>`).join('')}</div>`:ed?'<p class="sub" style="margin-top:3px">Tipp bei einem Tag auf das Plus.</p>':''}
-  <div class="du-n pln"><button class="rb" aria-label="Woche davor" ${plO<=-26?'disabled':''} onclick="plO--;rPl()">${icon('chv')}</button><span><b>${ttl}</b><br><span class="sub">${plRange(m)}</span></span><button class="rb" aria-label="Woche danach" ${plO>=8?'disabled':''} onclick="plO++;rPl()">${icon('chv')}</button></div>${days}</section>`;
-  const rep=!ed?'':`<section class="card"><div class="ct">Wiederholen</div>${!it.length?`<p class="sub" style="margin-top:8px">${prev.length?'Du kannst die Woche davor übernehmen.':'Wenn dein Plan steht, kannst du ihn jede Woche wiederholen lassen.'}</p>${prev.length?`<button class="lbtn" style="margin-top:10px" onclick="plCopy()">Woche davor übernehmen</button>`:''}`:same&&std.length?`<p class="sub" style="margin-top:8px">Dieser Plan kommt jede Woche von selbst wieder. Änderst du etwas, gilt das nur für die eine Woche.</p><button class="lbtn" style="margin-top:10px" onclick="plRep(false)">Nicht mehr wiederholen</button>`:`<p class="sub" style="margin-top:8px">${std.length?'Diese Woche weicht von deinem normalen Plan ab.':'Dieser Plan gilt bisher nur für diese Woche.'}</p><button class="lbtn" style="margin-top:10px" onclick="plRep(true)">Ab jetzt jede Woche so</button>${std.length?`<button class="cxl" style="margin-bottom:-10px" onclick="plReset()">Zurück zum normalen Plan</button>`:''}`}</section>`;
-  const H=[];for(let o=-1;o>=-26&&H.length<8;o--){const q=plDone(u,plMon(o));if(q.n)H.push({o,...q});}
-  const his=H.length?`<section class="card"><div class="ct">Deine letzten Wochen</div>${H.map(x=>`<button type="button" class="mi" onclick="plO=${x.o};rPl();scrollTo(0,0)"><div class="hd"><b>${x.o===-1?'Letzte Woche':plRange(plMon(x.o))}</b><span>${x.k===x.n?'Alles geschafft':`${x.k} von ${x.n}`}</span></div><div class="plb">${Array.from({length:x.n},(_,i)=>`<i class="${i<x.k?'on':''}"></i>`).join('')}</div></button>`).join('')}</section>`:'';
-  el.innerHTML=trHead()+(rep||his?`<div class="cols"><div>${c1}</div><div>${rep}${his}</div></div>`:c1);balance('pl');
+// Neu zeichnen, ohne ein angefangenes Gewicht zu verlieren oder zu springen
+function plShow(o){
+  if(o!==undefined)plO=o;const q=window._qDirty?document.getElementById('qw')?.value:null,s=scrollY;rAll();
+  const e=document.getElementById('qw');if(q!=null&&e){e.value=q;window._qDirty=true;}scrollTo(0,s);
+}
+function planCard(){
+  const u=ACTIVE_USER,m=plMon(plO),it=plItems(u,m),me=canEdit(),has=plGet(u);if(!me&&!it.length&&!has.s.length&&!Object.keys(has.w).length)return'';
+  const M=plMatch(it,{R,G},m),k=M.hit.filter(Boolean).length,ed=me&&plO>=0,t=ISO(),std=plStd(u,m),same=JSON.stringify(std.slice().sort((a,b)=>a.d-b.d))===JSON.stringify(it),prev=plItems(u,plMon(plO-1));
+  const days=WDS.map((l,i)=>{const dt=addD(m,i),a=it.map((x,j)=>[x,j]).filter(([x])=>x.d===i),ex=it.length?M.extra.filter(q=>q.x.date===dt):[];if(!a.length&&!ex.length)return'';return`<div class="pld${dt===t?' t':''}"><div class="plw"><b>${l}</b><span>${+dt.slice(8)}.</span></div><div class="pli">${a.map(([x,j])=>plRow(x,j,M.hit[j],m)).join('')}${ex.map(q=>`<div class="plr ok"><span class="plc">${icon('check')}</span><button type="button" class="plt" onclick="openEntry('${q.t}','${esc(q.x.id)}')"><b>${esc(plName({t:q.t,c:q.x.cat,k:q.x.dist}))}</b><span class="sub">zusätzlich</span></button></div>`).join('')}</div></div>`;}).join('');
+  const rep=!ed||!it.length?'':same&&std.length?`<p class="sub plr2">Kommt jede Woche wieder. <button class="tbtn" onclick="plRep(false)">Beenden</button></p>`:`<button class="cxl" onclick="plRep(true)">Ab jetzt jede Woche so</button>${std.length?`<button class="cxl" style="margin-top:-8px" onclick="plReset()">Zurück zum normalen Plan</button>`:''}`;
+  return`<section class="card k-team o2 plk"><div class="ct">Wochenplan</div><div class="h2">${!it.length?plO<0?'Kein Plan in dieser Woche':'Noch nichts geplant':k===it.length?'Alles geschafft 🎉':`${k} von ${it.length} geschafft`}</div>${it.length?`<div class="plb" role="img" aria-label="${k} von ${it.length} geschafft">${it.map((_,i)=>`<i class="${i<k?'on':''}"></i>`).join('')}</div>`:''}
+  <div class="du-n pln"><button class="rb" aria-label="Woche davor" ${plO<=-26?'disabled':''} onclick="plShow(plO-1)">${icon('chv')}</button><span><b>${plO===0?'Diese Woche':plO===1?'Nächste Woche':plO===-1?'Letzte Woche':'Woche'}</b><br><span class="sub">${plRange(m)}</span></span><button class="rb" aria-label="Woche danach" ${plO>=8?'disabled':''} onclick="plShow(plO+1)">${icon('chv')}</button></div>${days}
+  ${ed?`<button class="lbtn pladd" onclick="openPlan(-1,${plO===0?wdI(t):0})">${icon('plus')}Einheit planen</button>${!it.length&&prev.length?`<button class="cxl" onclick="plCopy()">Woche davor übernehmen</button>`:''}`:''}${rep}</section>`;
 }
 async function plSave(f,msg){
   if(_roStop())return false;const p=JSON.parse(JSON.stringify(plGet(MY_USER)));f(p);
   const lim=plMon(-27);for(const m in p.w)if(m<lim)delete p.w[m];p.s=p.s.slice(-20);
-  const ok=await saveMeta({['plan_'+MY_USER]:JSON.stringify(p)});if(ok){rAll();if(msg)showToast(msg);}return ok;
+  const ok=await saveMeta({['plan_'+MY_USER]:JSON.stringify(p)});if(ok){plShow();if(msg)showToast(msg);}return ok;
 }
 const plStdSet=(p,f,i)=>{p.s=p.s.filter(x=>x.f!==f);p.s.push({f,i});p.s.sort((a,b)=>a.f.localeCompare(b.f));};
 function plRep(on){const m=plMon(plO),it=plItems(MY_USER,m);return plSave(p=>{if(on){p.s=p.s.filter(x=>x.f<m);plStdSet(p,m,it);delete p.w[m];}else{p.w[m]=it;const n=addD(m,7);p.s=p.s.filter(x=>x.f<n);plStdSet(p,n,[]);}},on?'Kommt jetzt jede Woche wieder':'Gilt nur noch bis zu dieser Woche');}
@@ -1583,12 +1585,8 @@ async function savePlan(del){
 function plTick(i,m){
   if(_roStop())return;const x=plItems(MY_USER,m)[i],t=ISO();if(!x)return;if(m>t)return showToast('Diese Woche kommt erst noch');
   const p=addD(m,x.d),date=p>t?t:p;
-  if(x.t==='gym'){addGym({date,cat:x.c,note:''});rAll();const q=plDone(MY_USER,m);if(q.k===q.n){burst(['🎉'],16);showToast('Woche komplett geschafft!');}else showToast(`${x.c} eingetragen`);return;}
+  if(x.t==='gym'){addGym({date,cat:x.c,note:''});plShow();const q=plDone(MY_USER,m);if(q.k===q.n){burst(['🎉'],16);showToast('Woche komplett geschafft!');}else showToast(`${x.c} eingetragen`);return;}
   openLog('run');document.getElementById('ld').value=date;document.querySelector(`#lcat [data-cat="${x.c}"]`)?.click();if(x.k)document.getElementById('ldist').value=String(x.k).replace('.',',');document.getElementById('ltime').focus();
-}
-function planToday(){
-  const m=wkStart(TW()),it=plItems(ACTIVE_USER,m),w=wdI(ISO()),M=plMatch(it,{R,G},m),a=it.map((x,i)=>[x,i]).filter(([x])=>x.d===w);if(!a.length)return'';
-  return`<section class="card k-team o2 plh"><div class="hd"><span class="ct" data-i="Wochenplan">Heute geplant</span><button class="tbtn" style="padding:0" onclick="plO=0;nav('pl')">Ganze Woche</button></div>${a.map(([x,i])=>plRow(x,i,M.hit[i],m)).join('')}</section>`;
 }
 
 // ═══ ERKLÄRUNGEN ═════════════════════════════════════════════
@@ -1642,7 +1640,7 @@ const INFO={
 'Rangliste':{g:'Duell',w:'Ab drei Personen: Wer hat in diesem Monat am meisten geschafft?',l:'Oben wählst du Kilometer, Läufe oder Gym, unten den Monat. Die ersten drei stehen auf dem Podest, alle anderen darunter. Wer gleich viel hat, teilt sich den Platz.',r:'Läufe und Kilometer zählen ohne Radfahren.'},
 'Gemeinsame Meilensteine':{g:'Duell',w:'Alles, was ihr zusammen bisher eingetragen habt. Ist ein Meilenstein geschafft, kommt automatisch der nächste.',l:'Der Balken zeigt, wer wie viel beigetragen hat. Wem welche Farbe gehört, steht über den Balken.',r:'Eure Werte werden addiert. Läufe und Kilometer zählen ohne Radfahren.'},
 'Wochenplan':{g:'Woche und Analyse',w:'Deine Sportwoche zum Planen und Abhaken.',l:'Tipp auf den Kreis, wenn du fertig bist. Gym wird damit gleich eingetragen, bei Läufen gibst du noch Distanz und Zeit ein. Trägst du ein Training normal ein, hakt sich der Plan von selbst ab.',r:'Der Tag ist nicht streng: Holst du etwas an einem anderen Tag der Woche nach, zählt es auch. Deine Freunde können deinen Plan sehen.'},
-'Jahresziele':{g:'Duell',w:'Deine persönlichen Ziele für das ganze Jahr. Jede Person setzt ihre eigenen, alle sehen alle.',l:'Der Balken zeigt, wie viel geschafft ist. Der Strich zeigt, wie weit das Jahr ist. Reicht der Balken weiter als der Strich, bist du voraus.',r:'Rad zählt nicht zu den Laufkilometern. Für den Halbmarathon zählt die Zeit von Läufen zwischen 21 und 22,5 km, für 10 km die von 10 bis 10,8 km.'},
+'Jahresziele':{g:'Woche und Analyse',w:'Persönliche Ziele für das ganze Jahr. Jede Person hat ihre eigenen im Profil, deine Freunde können sie dort ansehen.',l:'Der Balken zeigt, wie viel geschafft ist. Der Strich zeigt, wie weit das Jahr ist. Reicht der Balken weiter als der Strich, bist du voraus.',r:'Rad zählt nicht zu den Laufkilometern. Für den Halbmarathon zählt die Zeit von Läufen zwischen 21 und 22,5 km, für 10 km die von 10 bis 10,8 km.'},
 'Eigene Ziele':{g:'Duell',w:'Ziele, die ihr euch selbst zusammen setzt. Alle können sie anlegen, ändern und löschen.',l:'Tippe auf ein Ziel, um es zu ändern.'},
 'ub:Diese Woche':{g:'Woche und Analyse',t:'Dein Wochenziel',w:'Wie viele Einheiten du diese Woche geschafft hast, Gym und Kardio zusammen.',l:'Ein Haken heißt: An dem Tag hast du trainiert. Der Ring markiert heute.',r:'Schnitt deiner letzten 4 Wochen plus eine Einheit, aber nie mehr als dein volles Ziel aus dem Profil. Nach einer Pause startest du so klein. Tage in einer Auszeit zählen nicht mit.'},
 'Dein Comeback':{g:'Woche und Analyse',w:'Nach mehr als zwei Wochen ohne Training zählen hier deine ersten drei Einheiten, egal ob Gym oder Kardio.',l:'Oben rechts steht dein Ziel für diese Woche. Es fängt klein an und wächst mit. Nach der dritten Einheit siehst du wieder die normale Wochenansicht.'},
@@ -1686,12 +1684,13 @@ function openSheet(){document.getElementById('moverlay').classList.add('open');c
 function setTheme(v){localStorage.setItem('nf4:theme',v);applyTheme();rAll();}
 function rPf(){
   const th=localStorage.getItem('nf4:theme')||'auto',S=getSettings(),E=effS(S),r=(i,t,s,fn)=>`<button class="row row-tap" onclick="${fn}"><span class="ic">${icon(i)}</span><span class="gr">${t}${s?`<span class="sub" style="display:block">${s}</span>`:''}</span>${icon('chv','chv')}</button>`;
-  document.getElementById('p-pf').innerHTML=head('Profil',MY_USER||'')+`<div class="cols"><div>
-  <section class="card" style="display:flex;align-items:center;gap:16px">${ava(ACTIVE_USER,76)}<div style="min-width:0"><div class="h2" style="margin:0">${ACTIVE_USER}</div>${canEdit()?`<label class="tbtn" style="display:inline-flex;align-items:center;cursor:pointer">${META.ph[MY_USER]?'Bild ändern':'Profilbild hinzufügen'}<input type="file" accept="image/*" style="display:none" onchange="pickPhoto(this)"></label>${META.ph[MY_USER]?'<button class="tbtn" style="color:var(--red);margin-left:18px" onclick="delPhoto()">Entfernen</button>':''}`:`<p class="sub" style="margin-top:3px">${isLim()?EF+' Teilt Trainings mit dir':EB+' Teilt alles mit dir'}</p>`}</div></section>
+  document.getElementById('p-pf').innerHTML=head('Profil',MY_USER||'')+`<div class="cols" data-fix="1"><div>
+  <section class="card" style="display:flex;flex-direction:row;align-items:center;justify-content:flex-start!important;gap:16px">${ava(ACTIVE_USER,76)}<div style="min-width:0"><div class="h2" style="margin:0">${ACTIVE_USER}</div>${canEdit()?`<label class="tbtn" style="display:inline-flex;align-items:center;cursor:pointer">${META.ph[MY_USER]?'Bild ändern':'Profilbild hinzufügen'}<input type="file" accept="image/*" style="display:none" onchange="pickPhoto(this)"></label>${META.ph[MY_USER]?'<button class="tbtn" style="color:var(--red);margin-left:18px" onclick="delPhoto()">Entfernen</button>':''}`:`<p class="sub" style="margin-top:3px">${isLim()?EF+' Teilt Trainings mit dir':EB+' Teilt alles mit dir'}</p>`}</div></section>
   <div><p class="sub" style="margin:0 2px 6px">Wessen Daten ansehen?</p><div class="seg" style="margin:0${USERS.length>3?';flex-wrap:wrap;border-radius:22px':''}">${USERS.map(u=>`<button style="${USERS.length>3?'flex:1 0 30%':''}" class="${u===ACTIVE_USER?'on':''}" onclick="switchUser('${u}')">${u}${u===MY_USER?' (ich)':''}</button>`).join('')}</div></div>
+  ${innerWidth<820?ygCard():''}
   <div class="sec-card">${canEdit()&&others(MY_USER).length?r('ppl','Freunde',bbTxt(),'openFriends()'):''}${isLim()?'':r('goal','Ziele und Phasen',E.goalDir==='maintain'?`Gewicht halten bei ${kg0(E.goalWeight)} kg`:`Ziel ${kg0(E.goalWeight)} kg · ${S.runGoal}× Kardio · ${S.gymGoal}× Gym${S.stepGoal?` · ${int(S.stepGoal)} Schritte`:''}`,'openSettingsModal(false)')+r('foot','Schritte aus Apple Health',ST.length?`${ST.length} Tage, zuletzt ${fd(ST[ST.length-1].date)}`:'Noch nicht eingerichtet','openStepsModal()')}${r('cal','Auszeiten',brks({E:EV}).length?pl(brks({E:EV}).length,'Auszeit','Auszeiten')+' markiert':'Krank, Urlaub oder unterwegs','openBreaks()')}${yearHas(ISO().slice(0,4))?r('star','Jahresrückblick',ISO().slice(0,4),`openStory('${ISO().slice(0,4)}')`):''}${r('info','Begriffe erklärt','Was die Werte und Diagramme bedeuten','openGlossary()')}</div>
   <div><p class="sub" style="margin:0 2px 6px">Aussehen</p><div class="seg" style="margin:0">${[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v,l])=>`<button class="${th===v?'on':''}" onclick="setTheme('${v}')">${l}</button>`).join('')}</div></div>
-  </div><div>
+  </div><div>${innerWidth<820?'':ygCard()}
   <div class="sec-card">${r('table','Excel-Export','Woche, Monat oder Jahr','openExcelModal()')}${r('down','Backup speichern','Alle Daten als Datei','exportData()')}${canEdit()?`<label class="row row-tap"><span class="ic">${icon('up')}</span><span class="gr">Datei importieren<span class="sub" style="display:block">Backup oder Schritte</span></span>${icon('chv','chv')}<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label>${r('back','Früheren Stand wiederherstellen','Automatische Kopien auf diesem Gerät','openBackupRestoreModal()')}`:''}</div>
   <div class="card"><div class="hd" style="align-items:center"><span id="sync-line" style="font-size:14px">${syncTxt()}</span><span style="display:inline-flex;align-items:center;gap:7px">${logoSvg(20)}${APP_NAME}</span></div><button id="sync-retry" class="tbtn" style="display:${_syncStatus==='error'?'block':'none'}" onclick="_manualSync()">Erneut versuchen</button></div>
   ${MY_USER?`<button class="lbtn" style="color:var(--red)" onclick="doLogout()">${icon('out')}Abmelden</button>`:''}</div></div>`;
@@ -2367,7 +2366,7 @@ function rDu(){
     h=(O.length?`<div class="cmp">${ava(MY_USER,38)}<button type="button" onclick="openMsg()">${O.length===1?esc(O[0])+' etwas schreiben …':'Freunden etwas schreiben …'}</button>${O.length===1?`<button type="button" class="pk" aria-label="${esc(O[0])} anstupsen" ${pokedToday(O[0])?'disabled':''} onclick="poke(this,'${O[0]}')">👉</button>`:`<button type="button" class="pk" aria-label="Jemanden anstupsen" onclick="openMsg()">👉</button>`}</div>`:'')+feFilter(D)
       +(L.length?`<div class="cols fd" data-fix="1"><div>${L.slice(0,feedN).map(x=>x.h()).join('')}</div>${wide?'<div></div>':''}</div>${more>0?`<button class="lbtn fd-m" onclick="feedN+=8;rDu()">Ältere Beiträge</button>`:''}`:empty('Noch nichts im Feed',(feP===MY_USER?'Sobald du trainierst':'Sobald '+(feP?esc(feP):'jemand')+' trainiert')+', erscheint hier der erste Beitrag.'));
   }else if(duV==='duell')h=`<div class="cols"><div>${D.length===2?vsCard(D):D.length>2?rankCard(D):''}</div><div>${winCard(D)}</div></div>`;
-  else{const k=mileCard(D);h=`<div class="cols"><div>${ygCard(D)}${tripCard(D)}${skyCard(D)}</div><div>${k}</div></div>`;}
+  else{const k=mileCard(D);h=`<div class="cols"><div>${tripCard(D)}${skyCard(D)}</div><div>${k}</div></div>`;}
   el.classList.toggle('many',D.length>2);
   el.innerHTML=head('Duell',ISO().slice(0,4))+storyBar(D)+`<div class="dtb" role="tablist">${[['feed','Feed'],['duell','Duell'],['ziele','Zusammen']].map(([k,l])=>`<button role="tab" aria-selected="${k===duV}" class="${k===duV?'on':''}" onclick="duV='${k}';rDu()">${l}</button>`).join('')}</div>`+h;
   // Am Mac zwei Spalten: jeder Beitrag kommt der Reihe nach in die kürzere
