@@ -190,7 +190,7 @@ ol.st{padding-left:20px;font-size:14px;line-height:1.6}ol.st li{margin-bottom:8p
 .now-r{display:flex;justify-content:space-between;align-items:center;gap:12px}.now-r .m{flex:none;min-width:118px}
 .mon.grow .mvm i{height:26px;border-radius:8px}.mon.grow .mvm .o i{height:14px}.mon.grow .mvm>.hd{font-size:16px;margin-bottom:8px}.mon.grow .mvm>div>span:last-child{font-size:15px}.mon.grow .mvm>div:not(.hd){margin-top:5px}
 .wins{display:grid;grid-template-columns:repeat(6,1fr);gap:12px 4px}.wins button{background:none;border:none;padding:0;min-height:44px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:var(--muted);cursor:pointer}.wins .no{width:40px;height:40px;border-radius:50%;background:var(--track);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}.wins .now .pic,.wins .now .no{opacity:.45}.wins .now{font-weight:700}
-.sto{display:flex;gap:14px;overflow-x:auto;margin:0 -16px 14px;padding:2px 16px;scrollbar-width:none}.sto::-webkit-scrollbar{display:none}.sto button{flex:none;min-width:78px;background:none;border:none;padding:0;font-size:13px;font-weight:500;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:6px;touch-action:manipulation}.sto button>span{display:flex;align-items:center;justify-content:center;width:78px;height:78px;border-radius:50%;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(45deg,#F5A623,#E8467C 50%,#8B5CF6) border-box;border:3px solid transparent}.sto .seen>span{background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--field) border-box}.sto .seen{color:var(--muted)}.sto .yr b{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#3B2F78,#0B0A14);color:#fff;font-size:18px;font-weight:800;letter-spacing:-.03em;display:flex;align-items:center;justify-content:center}.sto button:active>span{transform:scale(.95)}
+.sto{display:flex;gap:10px;overflow-x:auto;margin:0 -16px 14px;padding:2px 16px;scrollbar-width:none}.sto::-webkit-scrollbar{display:none}.sto button{flex:none;min-width:58px;background:none;border:none;padding:0;font-size:12px;font-weight:500;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:4px;touch-action:manipulation}.sto button>span{display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(45deg,#F5A623,#E8467C 50%,#8B5CF6) border-box;border:2.5px solid transparent}.sto .seen>span{background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--field) border-box}.sto .seen{color:var(--muted)}.sto .yr b{width:45px;height:45px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#3B2F78,#0B0A14);color:#fff;font-size:13px;font-weight:800;letter-spacing:-.03em;display:flex;align-items:center;justify-content:center}.sto button:active>span{transform:scale(.95)}
 .dtb{display:flex;border-bottom:1px solid var(--sep);margin-bottom:14px}.dtb button{flex:1;min-height:46px;background:none;border:none;font-size:15px;font-weight:600;color:var(--muted);position:relative}.dtb .on{color:var(--text)}.dtb .on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2.5px;border-radius:2px;background:var(--text)}
 .cmp{display:flex;align-items:center;gap:10px;margin-bottom:14px}.cmp button{min-height:46px;border:none;border-radius:999px;background:var(--card);box-shadow:var(--shadow);color:var(--muted);font-size:15px;text-align:left;padding:0 18px;flex:1;min-width:0}.cmp .pk{flex:none;width:46px;padding:0;text-align:center;font-size:21px}.cmp .pk:disabled{opacity:.4}
 .po.card{padding:14px 14px 16px}.po-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}.po-h>div{flex:1;min-width:0;line-height:1.3}.po-h b{display:block;font-size:15px}.po-h div span{font-size:13px;color:var(--muted)}.po-m{width:44px;height:44px;margin:-6px -8px -6px 0;background:none;border:none;display:flex;align-items:center;justify-content:center;gap:3.5px}.po-m i{width:4.500px;height:4.500px;border-radius:50%;background:var(--muted)}.duo{display:flex;flex:none}.duo .pic+.pic{margin-left:-10px;box-shadow:0 0 0 2px var(--card)}
@@ -212,6 +212,15 @@ section.grow .wins{flex:1;align-content:space-evenly}section.grow .wins .pic,sec
 @media(min-width:820px){.fef{margin:0 0 16px;padding:0;flex-wrap:wrap}.fef button{cursor:pointer}}
 #big{position:fixed;inset:0;z-index:820;display:none;background:radial-gradient(120% 80% at 50% 45%,#1B1738 0,#0B0A14 60%,#050507 100%);color:#fff}#big.open{display:block}.bg-in{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(16px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom));overflow-y:auto}.bg-in canvas{touch-action:none;display:block;flex:none;cursor:grab}#skB{touch-action:manipulation;cursor:pointer}.bg-h{text-align:center;padding:0 56px}.bg-h b{display:block;font-size:27px;font-weight:800;letter-spacing:-.04em}.bg-h span,.bg-t{font-size:14px;color:#B9B6CC}.bg-t{text-align:center;max-width:340px;padding:0 20px;line-height:1.45}.bg-s.seg{width:240px;margin:0;background:rgba(255,255,255,.14);flex:none}.bg-s.seg button{color:#C9C6DA}.bg-s.seg button.on,:root[data-theme=dark] .bg-s.seg button.on{background:#fff;color:#111}.bg-b{position:relative}.bg-b .sl-s{margin:0}.ar-l{display:inline-flex;align-items:center;pointer-events:none}.ar-a{position:absolute;inset:0;z-index:3;overflow:hidden;border-radius:999px;opacity:.011}.ar-a img{width:100%;height:100%;object-fit:cover}.bg-l{display:block;margin:4px auto 0;min-height:44px;background:none;border:none;color:#CFC6FF;font-size:14px;font-weight:600}.bg-k{justify-content:center;font-size:14px;color:#fff}.bg-n{width:min(340px,86vw);border:none;margin:0;padding:0}.bg-n .rb{background:rgba(255,255,255,.14);color:#fff}
 .sk-g{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr)}.sk-g button{background:none;border:none;border-radius:14px;color:#A9A5C8;font-size:12px;font-weight:600;display:flex;align-items:flex-end;justify-content:center;padding:0 0 5px;touch-action:manipulation}.sk-g button:disabled{opacity:.45}.sk-s,.pu-ar{margin-top:14px;width:100%;min-height:46px;border:none;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:15px;font-weight:600;touch-action:manipulation}.trip canvas,.sky canvas{display:block}
+.ov-r{padding:12px 0;border-top:1px solid var(--sep)}.ov-r:first-of-type{border-top:none}
+.ov-u{display:flex;align-items:center;justify-content:flex-start;gap:9px;margin-bottom:9px;text-align:left}.ov-u .pic{margin:0;flex:none}.ov-u b{font-size:15px}.ov-u em{font-style:normal;margin-left:auto;font-size:12.5px;color:var(--muted)}
+.ov-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.ov-g>div{padding:7px 2px 6px;border-radius:10px;text-align:center;min-width:0}
+.ov-g b{display:block;font-size:14.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}.ov-g span{display:block;font-size:10.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-g .top{background:color-mix(in srgb,var(--uc) 16%,transparent)}.ov-g .top b{color:var(--uc)}
+.ovc .du-n{margin-top:8px}
+.rc-l{display:flex;flex-direction:column;gap:9px;margin-top:10px}.rc-l>div{display:flex;align-items:center;gap:10px;font-size:14px}.rc-l i{width:10px;height:10px;border-radius:50%;flex:none}.rc-l>div>div{min-width:0}.rc-l b{display:block}.rc-l small{display:block;font-size:12px;color:var(--muted)}.rc-l span{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmp.ovm{margin:4px 0 0}
+
 .po-v.ci{background:linear-gradient(150deg,#1C1440,#7A2B6B 60%,#F0735A);align-items:center;justify-content:center;text-align:center;min-height:170px}.po-v.ci .po-n{font-size:46px}.many .po-v.ci{min-height:124px}.many .po-v.ci .po-n{font-size:36px}
 @media(min-width:820px){.sk-g button,.sk-s,.pu-ar,.po-v.ci{cursor:pointer}.sk-g button:not(:disabled):hover{background:rgba(255,255,255,.06)}}
 .an3{display:flex;gap:8px;margin-top:12px}.an3>div{flex:1;min-width:0;background:var(--soft);border-radius:14px;padding:9px 11px}.an3 span{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap}.an3 b{font-size:19px;letter-spacing:-.03em;white-space:nowrap}
@@ -280,7 +289,7 @@ section.grow .wins{flex:1;align-content:space-evenly}section.grow .wins .pic,sec
 <script>
 // ═══ State ═══════════════════════════════════════════════════
 let W=[],R=[],G=[],C=[],ST=[],EV=[];   // Gewicht, Kardio, Gym, Kalorien-Phasen, Schritte, Auszeiten und Körpermaße
-const APP_VERSION='29';
+const APP_VERSION='30';
 let curTab='ub',trTab='run';
 let fY='all',fC='all',fD=0,gfY='all',gfC='all',wfP='90';
 const CH={};
@@ -1649,8 +1658,10 @@ const INFO={
 'Kilometer im Jahr':{g:'Laufen und Rad',w:'Alle deine Laufkilometer seit dem 1. Januar, Lauf für Lauf zusammengezählt.',l:'Mit jedem Lauf geht die Linie ein Stück hoch. Die graue Linie ist das Jahr davor. Liegst du darüber, bist du weiter als damals. Rad zählt nicht mit.'},
 'Längster Lauf pro Monat':{g:'Laufen und Rad',w:'Dein weitester Lauf in jedem der letzten 12 Monate.',l:'Der kräftige Balken ist der weiteste von allen. Tipp auf einen Balken, um den Lauf zu öffnen.'},
 'Monatssiege':{g:'Duell',w:'Wer in welchem Monat mehr Kilometer oder Gym-Einheiten hatte.',l:'Das Bild zeigt, wer vorn lag. Tipp auf einen Monat, dann siehst du die Zahlen. Der laufende Monat ist blasser und zählt erst, wenn er vorbei ist. Rad zählt nicht mit.'},
-'Eure Weltreise':{g:'Duell',w:'Alle eure Laufkilometer zusammen bringen euch von München aus um die Welt.',l:'Die leuchtende Linie habt ihr schon geschafft. In jeder neuen Stadt gibt es einen Beitrag im Feed. Nach Istanbul geht es weiter nach Baku und bis Tokio.',r:'Die Strecke ist die Luftlinie von Stadt zu Stadt. Rad zählt nicht mit.'},
+'Eure Weltreise':{g:'Duell',w:'Alle eure Laufkilometer zusammen bringen euch von München aus um die Welt.',l:'Die leuchtende Linie habt ihr schon geschafft. Nach Istanbul geht es weiter nach Baku und bis Tokio.',r:'Die Strecke ist die Luftlinie von Stadt zu Stadt. Rad zählt nicht mit.'},
 'Euer Sternenhimmel':{g:'Duell',w:'Jedes Training ist ein Stern, Gym und Kardio. Alle Sterne einer Person in einem Monat bilden ein Sternbild.',l:'Große Sterne sind lange Läufe. Tipp auf einen Monat und dann auf einen Stern, um zu sehen, welches Training es war.',r:'Wo ein Stern steht, ist Zufall, bleibt aber immer gleich, solange ihr in dem Monat nichts ändert.'},
+'Woche und Monat':{g:'Duell',w:'Was jede Person in der Woche oder im Monat geschafft hat: Gym, gelaufene Kilometer, Läufe, Rad-Kilometer und Schritte pro Tag.',l:'Oben steht, wer die meisten Einheiten hat. Der beste Wert jeder Spalte ist in der Farbe dieser Person markiert. Mit den Pfeilen blätterst du zurück.',r:'Schritte sind der Schnitt der fertigen Tage, heute zählt erst morgen mit. Rad zählt nicht als Laufen.'},
+'Rennen':{g:'Duell',w:'Jede Person startet am 1. Januar in Friedrichshafen und kommt mit den eigenen Lauf-Kilometern weiter, über München und Belgrad Richtung Osten.',l:'Jeder Punkt ist eine Person. Die Liste darunter zeigt Kilometer und Ort.',r:'Nur Laufen zählt, Rad nicht. Die Strecke ist die Luftlinie zwischen den Städten. Jedes Jahr startet ein neues Rennen.'},
 'Monatsduell':{g:'Duell',w:'Ihr zwei im selben Monat: Kilometer, Läufe und Gym.',l:'Die große Zahl zeigt, wer in wie vielen der drei Disziplinen vorn liegt. Der Balken teilt sich danach auf, wer wie viel beigetragen hat. Mit den Pfeilen wechselst du den Monat.',r:'Läufe und Kilometer zählen ohne Radfahren. Bei Gleichstand bekommt niemand den Punkt.'},
 'Rangliste':{g:'Duell',w:'Ab drei Personen: Wer hat in diesem Monat am meisten geschafft?',l:'Oben wählst du Kilometer, Läufe oder Gym, unten den Monat. Die ersten drei stehen auf dem Podest, alle anderen darunter. Wer gleich viel hat, teilt sich den Platz.',r:'Läufe und Kilometer zählen ohne Radfahren.'},
 'Gemeinsame Meilensteine':{g:'Duell',w:'Alles, was ihr zusammen bisher eingetragen habt. Ist ein Meilenstein geschafft, kommt automatisch der nächste.',l:'Der Balken zeigt, wer wie viel beigetragen hat. Wem welche Farbe gehört, steht über den Balken.',r:'Eure Werte werden addiert. Läufe und Kilometer zählen ohne Radfahren.'},
@@ -2323,7 +2334,7 @@ function winCard(D){
 // ═══ DUELL ALS FEED ══════════════════════════════════════════
 // Alles hier entsteht aus vorhandenen Einträgen und Grüßen, es wird nichts zusätzlich gespeichert
 const _WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
-let duV='feed',feedN=8,_tp=null;
+let duV='ov',feedN=8,_tp=null;
 const dNice=d=>dayDiff(d,ISO())<7?relDate(d):+d.slice(8)+'. '+_ML[+d.slice(5,7)-1]+(d.slice(0,4)===ISO().slice(0,4)?'':' '+d.slice(0,4));
 const lastMon=D=>{const t=ISO(),a=D.flatMap(d=>[...d.R,...d.G].map(x=>x.date)).filter(d=>d<=t).sort().pop();return(a||t).slice(0,7);};
 // Wer liegt in wie vielen der drei Disziplinen vorn?
@@ -2397,7 +2408,7 @@ function stSeen(){try{return JSON.parse(localStorage.getItem('nf4:st:'+MY_USER)|
 function storyBar(D){
   const s=stSeen(),y=storyYear(),L=[...D].sort((a,b)=>(b.u===MY_USER)-(a.u===MY_USER)).filter(d=>d.R.length+d.G.length);
   if(!L.length)return'';
-  return`<div class="sto">${L.map(d=>`<button type="button" class="${s[d.u]===stKey(d)?'seen':''}" onclick="openMonth('${d.u}')" aria-label="Story von ${esc(d.u)} ansehen"><span>${ava(d.u,64)}</span>${d.u===MY_USER?'Du':esc(d.u)}</button>`).join('')}${y&&yearHas(y)?`<button type="button" class="yr" onclick="openStory('${y}')" aria-label="Jahresrückblick ${y}"><span><b>${y}</b></span>Rückblick</button>`:''}</div>`;
+  return`<div class="sto">${L.map(d=>`<button type="button" class="${s[d.u]===stKey(d)?'seen':''}" onclick="openMonth('${d.u}')" aria-label="Story von ${esc(d.u)} ansehen"><span>${ava(d.u,45)}</span>${d.u===MY_USER?'Du':esc(d.u)}</button>`).join('')}${y&&yearHas(y)?`<button type="button" class="yr" onclick="openStory('${y}')" aria-label="Jahresrückblick ${y}"><span><b>${y}</b></span>Rückblick</button>`:''}</div>`;
 }
 function openMonth(u){
   const d={u,...userData(u)},m=lastMon([d]),p=mShift(m,-1),f=x=>x.date.slice(0,7)===m&&x.date<=ISO(),run=d.R.filter(x=>f(x)&&!isCyc(x.cat)),cy=d.R.filter(x=>f(x)&&isCyc(x.cat)),gy=d.G.filter(f),all=[...run,...cy,...gy];
@@ -2431,17 +2442,14 @@ function vsCard(D){
 }
 function rDu(){
   const D=duD(),el=document.getElementById('p-du'),wide=innerWidth>=820,O=MY_USER?others(MY_USER):[];let h='',more=0;
-  if(duV==='feed'){
-    if(D.length<3||!USERS.includes(feP))feP='';const L=feedItems(D).filter(x=>!feP||x.us&&x.us.includes(feP));more=L.length-feedN;
-    h=(O.length?`<div class="cmp">${ava(MY_USER,38)}<button type="button" onclick="openMsg()">${O.length===1?esc(O[0])+' etwas schreiben …':'Freunden etwas schreiben …'}</button>${O.length===1?`<button type="button" class="pk" aria-label="${esc(O[0])} anstupsen" ${pokedToday(O[0])?'disabled':''} onclick="poke(this,'${O[0]}')">👉</button>`:`<button type="button" class="pk" aria-label="Jemanden anstupsen" onclick="openMsg()">👉</button>`}</div>`:'')+feFilter(D)
-      +(L.length?`<div class="cols fd" data-fix="1"><div>${L.slice(0,feedN).map(x=>x.h()).join('')}</div>${wide?'<div></div>':''}</div>${more>0?`<button class="lbtn fd-m" onclick="feedN+=8;rDu()">Ältere Beiträge</button>`:''}`:empty('Noch nichts im Feed',(feP===MY_USER?'Sobald du trainierst':'Sobald '+(feP?esc(feP):'jemand')+' trainiert')+', erscheint hier der erste Beitrag.'));
+  if(duV==='ov'){h=`<div class="cols"><div>${ovCard(D)}</div><div>${raceCard(D)}</div></div>`+(O.length?`<div class="cmp ovm">${ava(MY_USER,38)}<button type="button" onclick="openMsg()">${O.length===1?esc(O[0])+' etwas schreiben …':'Freunden etwas schreiben …'}</button>${O.length===1?`<button type="button" class="pk" aria-label="${esc(O[0])} anstupsen" ${pokedToday(O[0])?'disabled':''} onclick="poke(this,'${O[0]}')">👉</button>`:`<button type="button" class="pk" aria-label="Jemanden anstupsen" onclick="openMsg()">👉</button>`}</div>`:'');
   }else if(duV==='duell')h=`<div class="cols"><div>${D.length===2?vsCard(D):D.length>2?rankCard(D):''}</div><div>${challCard()}${winCard(D)}</div></div>`;
   else{const k=mileCard(D);h=`<div class="cols"><div>${tripCard(D)}${skyCard(D)}</div><div>${k}</div></div>`;}
   el.classList.toggle('many',D.length>2);
-  el.innerHTML=head('Duell',ISO().slice(0,4))+storyBar(D)+`<div class="dtb" role="tablist">${[['feed','Feed'],['duell','Duell'],['ziele','Zusammen']].map(([k,l])=>`<button role="tab" aria-selected="${k===duV}" class="${k===duV?'on':''}" onclick="duV='${k}';rDu()">${l}</button>`).join('')}</div>`+h;
+  el.innerHTML=head('Duell',ISO().slice(0,4))+storyBar(D)+`<div class="dtb" role="tablist">${[['ov','Übersicht'],['duell','Duell'],['ziele','Zusammen']].map(([k,l])=>`<button role="tab" aria-selected="${k===duV}" class="${k===duV?'on':''}" onclick="duV='${k}';rDu()">${l}</button>`).join('')}</div>`+h;
   // Am Mac zwei Spalten: jeder Beitrag kommt der Reihe nach in die kürzere
   const f=el.querySelector('.fd');if(f&&f.children.length===2){const[a,b]=f.children,c=[...a.children],H=c.map(x=>x.offsetHeight+16);let p=0,q=0;c.forEach((x,i)=>{if(p<=q)p+=H[i];else{b.append(x);q+=H[i];}});}
-  balance('du');if(duV==='ziele'){drawTrip(D);drawSky(D);}
+  balance('du');if(duV==='ziele'){drawTrip(D);drawSky(D);}if(duV==='ov')drawRace(D);
 }
 
 // ── Ab drei Personen: Rangliste mit Podest statt Bild gegen Bild ──
@@ -2570,6 +2578,78 @@ function drawSculpt(cv){
 // Alle gemeinsamen Laufkilometer als Weg von Stadt zu Stadt, gemessen in Luftlinie
 const ROUTE=[['München',48.137,11.575,'b'],['Salzburg',47.8,13.045,'q'],['Graz',47.07,15.44,'r'],['Zagreb',45.815,15.98,'l'],['Belgrad',44.79,20.45,'q'],['Sofia',42.7,23.32,'l'],['Plovdiv',42.14,24.75,'q'],['Edirne',41.68,26.56,'b'],['Istanbul',41.01,28.98,'b'],['Ankara',39.93,32.86,'b'],['Kappadokien',38.64,34.83,'b'],['Tiflis',41.72,44.78,'t'],['Baku',40.41,49.87,'b'],['Samarkand',39.65,66.96,'b'],['Almaty',43.24,76.89,'t'],['Xi’an',34.34,108.94,'b'],['Peking',39.9,116.41,'t'],['Seoul',37.57,126.98,'t'],['Tokio',35.68,139.69,'b']],ZIELE=[8,12,18];
 const ROK=ROUTE.reduce((o,p,i)=>{if(!i)return[0];const q=ROUTE[i-1],r=Math.PI/180,h=Math.sin((p[1]-q[1])*r/2)**2+Math.cos(p[1]*r)*Math.cos(q[1]*r)*Math.sin((p[2]-q[2])*r/2)**2;o.push(o[i-1]+12742*Math.asin(Math.sqrt(h)));return o;},[]);
+// ═══ DUELL-ÜBERSICHT: Woche und Monat für alle, Rennen ab Friedrichshafen ═══
+let ovP='w',ovK=null;   // Zeitraum: w = Woche, m = Monat. ovK = gewählte KW (2026-W51) oder gewählter Monat (2026-12)
+const stOf=u=>(u===ACTIVE_USER?ST:_readLocal(u).S)||[],fdS=d=>+d.slice(8)+'.'+(+d.slice(5,7))+'.';
+function ovRange(){
+  const t=ISO();
+  if(ovP==='w'){const k=ovK&&ovK.includes('-W')?ovK:gw(t),r=_kwRange(k);return{k,a:r.from,b:r.to,now:k===gw(t),lab:'KW '+(+k.slice(6))+' · '+fdS(r.from)+' bis '+fdS(r.to)};}
+  const k=ovK&&!ovK.includes('-W')?ovK:t.slice(0,7);return{k,a:k+'-01',b:mEnd(k),now:k===t.slice(0,7),lab:mLong(k)};
+}
+function ovNav(n){const r=ovRange();ovK=ovP==='w'?wkShift(r.k,n):mShift(r.k,n);rDu();}
+function ovSet(p){ovP=p;ovK=null;rDu();}
+const OVC=[
+  {n:'Gym',f:(d,a,b)=>_gyms(d,a,b).length,t:v=>v+'×'},
+  {n:'Gelaufen',f:(d,a,b)=>r1(_runs(d,a,b).reduce((s,x)=>s+x.dist,0)),t:v=>num(v,v%1?1:0)+' km'},
+  {n:'Läufe',f:(d,a,b)=>_runs(d,a,b).length,t:v=>String(v)},
+  {n:'Rad',f:(d,a,b)=>r1(d.R.filter(x=>isCyc(x.cat)&&x.date>=a&&x.date<=b).reduce((s,x)=>s+x.dist,0)),t:v=>num(v,v%1?1:0)+' km'},
+  // Schritte: Schnitt der fertigen Tage im Zeitraum, heute zählt noch nicht
+  {n:'Schritte Ø',f:(d,a,b)=>{const y=addD(ISO(),-1),l=stOf(d.u).filter(x=>x.date>=a&&x.date<=b&&x.date<=y&&x.steps>0);return l.length?Math.round(l.reduce((s,x)=>s+x.steps,0)/l.length):null;},t:v=>v==null?'–':int(v)}
+];
+function ovCard(D){
+  const r=ovRange(),t=ISO(),first=D.flatMap(d=>[...d.R,...d.G].map(x=>x.date)).sort()[0]||t,many=D.length>1;
+  const L=[...D].sort((a,b)=>(b.u===MY_USER)-(a.u===MY_USER)).map(d=>({u:d.u,n:[...d.R,...d.G].filter(x=>x.date>=r.a&&x.date<=r.b).length,v:OVC.map(c=>c.f(d,r.a,r.b))}));
+  const best=OVC.map((c,j)=>{const m=Math.max(0,...L.map(x=>x.v[j]??0));return many&&m>0&&L.filter(x=>x.v[j]===m).length<L.length?m:null;});
+  const top=Math.max(...L.map(x=>x.n)),lead=L.filter(x=>x.n===top),wk=ovP==='w';
+  const tx=!top?(r.now?(wk?'Die Woche ist noch leer':'Der Monat ist noch leer'):'Nichts eingetragen'):!many?pl(top,'Einheit','Einheiten')+(r.now?' bisher':''):lead.length>1?(r.now?'Gleichauf':'Unentschieden'):esc(lead[0].u)+(r.now?' liegt vorn':' war am aktivsten');
+  const sub=many&&top?L.map(x=>`${esc(x.u===MY_USER?'Du':x.u)} ${x.n}`).join(' · ')+' Einheiten':(r.now?(wk?leftTxt(t,r.b):leftTxt(t,r.b)):'');
+  const prevOk=r.a>first;
+  return`<section class="card ovc"><div class="hd"><span class="ct" data-i="Woche und Monat">${wk?'Woche':'Monat'}</span><span>${r.now?(wk?'diese Woche':'dieser Monat'):'vorbei'}</span></div><div class="h2">${tx}</div>${sub?`<p class="sub" style="margin-top:3px">${sub}</p>`:''}
+  <div class="seg" style="margin:14px 0 6px" role="tablist">${[['w','Woche'],['m','Monat']].map(([k,l])=>`<button role="tab" aria-selected="${k===ovP}" class="${k===ovP?'on':''}" onclick="ovSet('${k}')">${l}</button>`).join('')}</div>
+  ${L.map(x=>`<div class="ov-r"><div class="ov-u">${ava(x.u,30)}<b>${esc(x.u===MY_USER&&many?x.u+' (du)':x.u)}</b><em>${pl(x.n,'Einheit','Einheiten')}</em></div><div class="ov-g">${OVC.map((c,j)=>{const v=x.v[j],on=best[j]!=null&&v===best[j];return`<div class="${on?'top':''}" ${on?`style="--uc:${UCOL[x.u]}"`:''}><b>${c.t(v)}</b><span>${c.n}</span></div>`;}).join('')}</div></div>`).join('')}
+  <div class="du-n"><button class="rb" aria-label="${wk?'Woche':'Monat'} zurück" onclick="ovNav(-1)" ${prevOk?'':'disabled'}>${icon('chv')}</button><b>${r.lab}</b><button class="rb" aria-label="${wk?'Woche':'Monat'} weiter" onclick="ovNav(1)" ${r.now?'disabled':''}>${icon('chv')}</button></div></section>`;
+}
+// ── Rennen: jede Person läuft ab dem 1. Januar mit den eigenen Lauf-Kilometern ab Friedrichshafen los. Rad zählt nicht ──
+// Dichter als die Weltreise: etwa alle 30 bis 80 km ein Ort, ab Ankara wie die Weltreise
+const RACE=[['Friedrichshafen',47.654,9.479,'b'],['Wangen',47.686,9.834,'b'],['Kempten',47.727,10.313,'b'],['Kaufbeuren',47.88,10.622,'b'],['Landsberg',48.048,10.883,'b'],['München',48.137,11.575,'b'],['Rosenheim',47.857,12.118,'b'],['Traunstein',47.868,12.643,'b'],['Salzburg',47.8,13.045,'b'],['Bischofshofen',47.417,13.219,'b'],['Radstadt',47.383,13.46,'b'],['Liezen',47.567,14.24,'b'],['Leoben',47.383,15.093,'b'],['Graz',47.07,15.44,'b'],['Maribor',46.554,15.646,'b'],['Varaždin',46.305,16.336,'b'],['Zagreb',45.815,15.982,'b'],['Novska',45.34,16.975,'b'],['Slavonski Brod',45.16,18.016,'b'],['Vinkovci',45.288,18.805,'b'],['Sremska Mitrovica',44.976,19.612,'b'],['Belgrad',44.787,20.457,'b'],['Jagodina',43.977,21.261,'b'],['Niš',43.321,21.896,'b'],['Pirot',43.153,22.586,'b'],['Sofia',42.698,23.322,'b'],['Pasardschik',42.193,24.333,'b'],['Plovdiv',42.136,24.745,'b'],['Haskovo',41.934,25.556,'b'],['Edirne',41.677,26.556,'b'],['Lüleburgaz',41.404,27.357,'b'],['Istanbul',41.008,28.978,'b'],...ROUTE.slice(ROUTE.findIndex(p=>p[0]==='Ankara'))];
+const RAK=RACE.reduce((o,p,i)=>{if(!i)return[0];const q=RACE[i-1],r=Math.PI/180,h=Math.sin((p[1]-q[1])*r/2)**2+Math.cos(p[1]*r)*Math.cos(q[1]*r)*Math.sin((p[2]-q[2])*r/2)**2;o.push(o[i-1]+12742*Math.asin(Math.sqrt(h)));return o;},[]);
+const ucolOf=u=>{const v=UCOL[u]||'#fff';return v.startsWith('var(')?(cssv(v.slice(4,-1))||'#fff'):v;};
+const raceY=()=>Math.max(2027,+ISO().slice(0,4));
+function raceData(D){
+  const y=raceY(),a=y+'-01-01',t=ISO(),on=t>=a,end=RAK[RAK.length-1];
+  const P=D.map(d=>{const km=on?Math.min(DM.km.f(d,a,t),end):0;let i=RAK.findIndex(x=>x>km);if(i<0)i=RAK.length;return{u:d.u,km,i};}).sort((p,q)=>q.km-p.km||(q.u===MY_USER)-(p.u===MY_USER));
+  return{y,on,left:dayDiff(t,a),P};
+}
+function racePlace(p){
+  if(p.i>=RACE.length)return'am Ziel in '+RACE[RACE.length-1][0];
+  const A=RACE[p.i-1][0],B=RACE[p.i][0],a=p.km-RAK[p.i-1],b=RAK[p.i]-p.km;
+  return a<1?'in '+A:b<=15?'kurz vor '+B:a<=15?'kurz hinter '+A:'zwischen '+A+' und '+B;
+}
+function raceCard(D){
+  const R=raceData(D),P=R.P,many=P.length>1,n1=P[0],n2=P[1],dk=many?r1(n1.km-n2.km):0;
+  const tx=!R.on?'Start am 1. Januar':!n1.km?'Noch niemand unterwegs':many&&!dk?'Kopf an Kopf':many?esc(n1.u)+' ist vorn':esc(n1.u)+' ist '+racePlace(n1);
+  const sub=!R.on?`In ${R.left===1?'einem Tag':R.left+' Tagen'} geht es in Friedrichshafen los. Jeder Laufkilometer ab dann bringt ${many?'euch':'dich'} weiter.`
+    :!n1.km?'Der erste Laufkilometer zählt.':many?(dk?`${esc(n1.u)} ist ${racePlace(n1)}, ${esc(n2.u)} ${num(dk,dk<10?1:0)} km dahinter.`:`Beide ${racePlace(n1)}.`):`${num(n1.km,0)} km seit dem 1. Januar.`;
+  return`<section class="card pu trip"><div class="hd"><span class="ct" data-i="Rennen">Rennen ${R.y}</span><span>ab Friedrichshafen</span></div><div class="h2">${tx}</div><p class="sub" style="margin-top:3px">${sub}</p>
+  <div class="cw" style="height:230px"><canvas id="rcC" role="img" aria-label="Karte: ${P.map(p=>esc(p.u)+' '+racePlace(p)).join(', ')}"></canvas></div>
+  <div class="rc-l">${P.map(p=>`<div><i style="background:${UCOL[p.u]}"></i><div><b>${R.on&&many&&p.km?(1+P.filter(q=>q.km>p.km).length)+'. ':''}${esc(p.u)}</b><small>${racePlace(p)}</small></div><span>${num(p.km,p.km%1&&p.km<100?1:0)} km</span></div>`).join('')}</div></section>`;
+}
+function drawRace(D){
+  const cv=document.getElementById('rcC');if(!cv)return;const w=cv.parentElement.clientWidth,h=cv.parentElement.clientHeight,c=fitCv(cv,w,h),R=raceData(D),P=R.P;
+  const lo=Math.max(0,Math.min(...P.map(p=>p.i-1))),hi=Math.min(RACE.length-1,Math.max(lo+2,...P.map(p=>p.i+1))),L=RACE.slice(lo,hi+1),mid=L.reduce((s,p)=>s+p[1],0)/L.length,kx=Math.cos(mid*Math.PI/180);
+  const X=L.map(p=>p[2]*kx),Y=L.map(p=>-p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),s=Math.min((w-90)/(x1-x0||1),(h-70)/(y1-y0||1)),Q=i=>[w/2+(X[i]-(x0+x1)/2)*s,h/2+(Y[i]-(y0+y1)/2)*s];
+  const at=km=>{let i=RAK.findIndex(x=>x>km);if(i<0)return Q(L.length-1);const f=(km-RAK[i-1])/(RAK[i]-RAK[i-1]),A=Q(i-1-lo),B=Q(i-lo);return[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f];};
+  dust(c,w,h,'rennen',60);c.lineCap=c.lineJoin='round';
+  c.setLineDash([2,7]);c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=2;c.beginPath();L.forEach((_,i)=>{const p=Q(i);i?c.lineTo(...p):c.moveTo(...p);});c.stroke();c.setLineDash([]);
+  L.forEach((p,i)=>{const q=Q(i),g=lo+i,ok=P.some(x=>x.km>=RAK[g]&&x.km>0);c.fillStyle=ok?'#FFD9A8':'#6E6A8A';c.beginPath();c.arc(q[0],q[1],3.5,0,7);c.fill();
+    c.font=(g===0?'700 12.5px':'500 11.5px')+' -apple-system,system-ui,sans-serif';c.fillStyle=ok?'#F5E6D3':'#A6A3BD';const tw=c.measureText(p[0]).width;let x=q[0],y=q[1]+4;if(p[3]==='l')x-=tw/2+11;else if(p[3]==='r')x+=tw/2+11;else if(p[3]==='q'){x+=tw/2;y=q[1]-11;}else y=q[1]+(p[3]==='t'?-12:20);x=Math.max(tw/2+2,Math.min(w-tw/2-2,x));c.textAlign='center';c.fillText(p[0],x,y);});
+  // Punkte am selben Ort nebeneinander, Namen versetzt, damit nichts übereinanderliegt
+  const pts=P.map(p=>({p,xy:at(p.km)}));pts.forEach((o,i)=>{const same=pts.filter((q,j)=>j<i&&Math.hypot(q.xy[0]-o.xy[0],q.xy[1]-o.xy[1])<14).length;o.off=same;});
+  [...pts].reverse().forEach(o=>{const[x,y]=[o.xy[0]+o.off*13,o.xy[1]],col=ucolOf(o.p.u),gl=c.createRadialGradient(x,y,1,x,y,16);gl.addColorStop(0,col);gl.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gl;c.beginPath();c.arc(x,y,16,0,7);c.fill();
+    c.fillStyle=col;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(x,y,6,0,7);c.fill();c.stroke();
+    c.font='700 12px -apple-system,system-ui,sans-serif';c.textAlign='center';const nm=o.p.u,tw=c.measureText(nm).width,ly=y-14-o.off*15,lx=Math.max(tw/2+6,Math.min(w-tw/2-6,x));c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.roundRect(lx-tw/2-6,ly-12,tw+12,17,8);c.fill();c.fillStyle='#fff';c.fillText(nm,lx,ly);});
+}
+
 function tripData(D){
   const v=D.map(d=>DM.km.f(d,'0000',ISO())),km=v.reduce((a,b)=>a+b,0),end=ROK[ROK.length-1],k=Math.min(km,end);
   let i=ROK.findIndex(x=>x>k);if(i<0)i=ROK.length;const z=ZIELE.find(x=>ROK[x]>k)??ZIELE[ZIELE.length-1],zi=ZIELE.indexOf(z),a=zi?ZIELE[zi-1]:0;
