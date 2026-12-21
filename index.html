@@ -280,7 +280,7 @@ section.grow .wins{flex:1;align-content:space-evenly}section.grow .wins .pic,sec
 <script>
 // ═══ State ═══════════════════════════════════════════════════
 let W=[],R=[],G=[],C=[],ST=[],EV=[];   // Gewicht, Kardio, Gym, Kalorien-Phasen, Schritte, Auszeiten und Körpermaße
-const APP_VERSION='28';
+const APP_VERSION='29';
 let curTab='ub',trTab='run';
 let fY='all',fC='all',fD=0,gfY='all',gfC='all',wfP='90';
 const CH={};
@@ -1240,7 +1240,7 @@ function setMeta(d){
     if(k.startsWith('photo_')&&okPhoto(d[k]))o.ph[k.slice(6)]=d[k];
   });
   if(JSON.stringify(o)===JSON.stringify(META))return;
-  META=o;saveLS('nf4:meta',META);rSync();
+  META=o;saveLS('nf4:meta',META);rSync();if(MY_USER)crSync(MY_USER,_readLocal(MY_USER));
 }
 async function pullMeta(){try{const x=await _db.collection('fitnessTracker').doc('appMeta').get();if(x.exists)setMeta(x.data());checkCheers();}catch(e){}}
 async function saveMeta(o){
@@ -1696,9 +1696,46 @@ const syncMini=()=>({ready:' · gesichert',syncing:' · wird gesichert',error:' 
 const syncTxt=()=>({off:'Nicht verbunden',ready:'Gesichert'+(_syncAt?' um '+_syncAt:''),syncing:'Wird gesichert…',error:'Nicht gesichert. Deine Einträge bleiben auf diesem Gerät.'}[_syncStatus]||'');
 function openSheet(){document.getElementById('moverlay').classList.add('open');const s=document.getElementById('msheet');s.classList.add('open');s.scrollTop=0;return document.getElementById('msheet-inner');}
 function setTheme(v){localStorage.setItem('nf4:theme',v);applyTheme();rAll();}
+// ═══ ZUGANG FÜR CLAUDE: Lesekopie nur der eigenen Daten unter einer geheimen Adresse ═
+// claudeRead/<geheim>: lesen darf, wer die Adresse kennt; schreiben und löschen nur die eigene App (firestore.rules)
+let _crDoc=null,_crErr=false;
+const crUrl=id=>`https://firestore.googleapis.com/v1/projects/${_DEFAULT_FB_CFG.projectId}/databases/(default)/documents/claudeRead/${id}`;
+async function pullCR(){
+  if(!_db||!MY_USER)return;
+  try{const q=await _db.collection('claudeRead').where('user','==',MY_USER).get();_crDoc=q.docs[0]||null;_crErr=false;if(_crDoc)crSync(MY_USER,_readLocal(MY_USER));}catch(e){_crErr=true;}
+}
+function crCopy(user,m){
+  const j=x=>JSON.stringify(x||[]);
+  return{user,app:'Pulsar '+APP_VERSION,W:j(m.W),R:j(m.R),G:j(m.G),C:j(m.C),S:j(m.S),E:j(m.E),settings:m.settings||'{}',
+    goals:JSON.stringify((META.gl||{})[user]||{}),plan:JSON.stringify((META.pl||{})[user]||{})};
+}
+function crSync(user,m){
+  if(!_db||!_crDoc||user!==MY_USER)return;
+  const c=crCopy(user,m),s=JSON.stringify(c),k='nf4:cr:'+user,id=_crDoc.id;if(localStorage.getItem(k)===id+s)return;
+  _db.collection('claudeRead').doc(id).set({...c,ts:new Date().toISOString()}).then(()=>localStorage.setItem(k,id+s)).catch(()=>{});
+}
+async function crOn(){
+  if(!_db)return showToast('Keine Verbindung');
+  const t=[...crypto.getRandomValues(new Uint8Array(24))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  try{await _db.collection('claudeRead').doc(t).set({...crCopy(MY_USER,_readLocal(MY_USER)),ts:new Date().toISOString()});await pullCR();openCR();}
+  catch(e){showToast('Das ist in Firebase noch nicht freigeschaltet');}
+}
+async function crOff(){
+  if(!_crDoc||!confirm('Zugang für Claude beenden? Die Kopie wird gelöscht und die Adresse funktioniert nicht mehr.'))return;
+  try{await _db.collection('claudeRead').doc(_crDoc.id).delete();_crDoc=null;localStorage.removeItem('nf4:cr:'+MY_USER);openCR();showToast('Zugang beendet');}
+  catch(e){showToast('Hat nicht geklappt, bitte nochmal');}
+}
+function openCR(){
+  openSheet().innerHTML=`<div class="mt">Zugang für Claude</div>
+  <p style="margin-bottom:10px">Die App legt bei jedem Speichern eine Kopie <b>nur deiner eigenen Daten</b> in ein geheimes Fach. Claude kann sie lesen, wenn du im Chat danach fragst, aber nichts ändern oder löschen. Daten anderer Personen und dein Profilbild sind nicht dabei.</p>
+  ${_crDoc?`<p class="sub" style="margin-bottom:6px">Eingeschaltet. Diese Adresse einmal in den Chat mit Claude kopieren:</p><code class="cp" id="cp3">${esc(crUrl(_crDoc.id))}</code><button class="tbtn" onclick="copyTxt('cp3')">Adresse kopieren</button>
+  <p class="sub" style="margin:12px 0">Die Adresse ist der Schlüssel zu deinen Daten. Nur Claude geben, sonst niemandem.</p><button class="cxl" style="color:var(--red)" onclick="crOff()">Zugang beenden</button>`
+  :`<p class="sub" style="margin-bottom:12px">${_crErr?'Gerade keine Verbindung zur Cloud.':'Ausgeschaltet.'}</p><button class="sbtn" onclick="crOn()">Zugang einschalten</button>`}
+  <button class="cxl" onclick="closeModal()">Schließen</button>`;
+}
 function openData(){
   const r=(i,t,s,fn)=>`<button class="row row-tap" onclick="${fn}"><span class="ic">${icon(i)}</span><span class="gr">${t}<span class="sub" style="display:block">${s}</span></span>${icon('chv','chv')}</button>`;
-  openSheet().innerHTML=`<div class="mt">Daten und Backup</div><div class="sec-card">${r('table','Excel-Export','Woche, Monat oder Jahr','openExcelModal()')}${r('down','Backup speichern','Alle Daten als Datei','exportData()')}${canEdit()?`<label class="row row-tap"><span class="ic">${icon('up')}</span><span class="gr">Datei importieren<span class="sub" style="display:block">Backup oder Schritte</span></span>${icon('chv','chv')}<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label>${r('back','Früheren Stand wiederherstellen','Automatische Kopien auf diesem Gerät','openBackupRestoreModal()')}`:''}</div><button class="cxl" onclick="closeModal()">Schließen</button>`;
+  openSheet().innerHTML=`<div class="mt">Daten und Backup</div><div class="sec-card">${r('table','Excel-Export','Woche, Monat oder Jahr','openExcelModal()')}${r('down','Backup speichern','Alle Daten als Datei','exportData()')}${canEdit()?`<label class="row row-tap"><span class="ic">${icon('up')}</span><span class="gr">Datei importieren<span class="sub" style="display:block">Backup oder Schritte</span></span>${icon('chv','chv')}<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label>${r('back','Früheren Stand wiederherstellen','Automatische Kopien auf diesem Gerät','openBackupRestoreModal()')}`:''}${MY_USER&&ACTIVE_USER===MY_USER?r('info','Zugang für Claude',_crDoc?'An: Claude kann deine Daten lesen':'Aus','openCR()'):''}</div><button class="cxl" onclick="closeModal()">Schließen</button>`;
 }
 function rPf(){
   const th=localStorage.getItem('nf4:theme')||'auto',S=getSettings(),E=effS(S),r=(i,t,s,fn)=>`<button class="row row-tap" onclick="${fn}"><span class="ic">${icon(i)}</span><span class="gr">${t}${s?`<span class="sub" style="display:block">${s}</span>`:''}</span>${icon('chv','chv')}</button>`;
@@ -2697,7 +2734,7 @@ async function _syncUser(user){
     }
     return m;
   });
-  bbStore(bb);shareSync(user,merged);
+  bbStore(bb);shareSync(user,merged);crSync(user,merged);
   // Während des Uploads kann schon wieder etwas eingetragen worden sein → behalten
   const now=_readLocal(user),res=_mergeState(snap,now,merged);res.C=ownC(user,res.C);
   const changed=JSON.stringify(res)!==JSON.stringify(now);
@@ -2758,7 +2795,7 @@ async function pullFromCloud(user){
 async function pullEverything(){
   let ok=await pullFromCloud(MY_USER);if(ok)ebikeMig();
   for(const u of USERS)if(u!==MY_USER)ok=await pullFromCloud(u)&&ok;
-  if(ok)pullSteps();
+  if(ok){pullSteps();pullCR();}
   await pullMeta();
   return ok;
 }
