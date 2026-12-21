@@ -299,7 +299,7 @@ section.grow .wins{flex:1;align-content:space-evenly}section.grow .wins .pic,sec
 <script>
 // ═══ State ═══════════════════════════════════════════════════
 let W=[],R=[],G=[],C=[],ST=[],EV=[];   // Gewicht, Kardio, Gym, Kalorien-Phasen, Schritte, Auszeiten und Körpermaße
-const APP_VERSION='32';
+const APP_VERSION='33';
 let curTab='ub',trTab='run';
 let fY='all',fC='all',fD=0,gfY='all',gfC='all',wfP='90';
 const CH={};
@@ -981,19 +981,19 @@ async function connectSteps(){
   catch(e){showToast('Das ist in Firebase noch nicht freigeschaltet');}
 }
 function copyTxt(id){navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>showToast('Kopiert')).catch(()=>showToast('Bitte von Hand markieren und kopieren'));}
+const SHORTCUT_URL='https://www.icloud.com/shortcuts/0dff4ca70d2447a28ddcfae289e37881';
 function openStepsModal(){
   const c=openSheet(),last=ST[ST.length-1];
-  const url=_stepsDoc?`https://firestore.googleapis.com/v1/projects/${_DEFAULT_FB_CFG.projectId}/databases/(default)/documents/stepsIn/${_stepsDoc.id}?updateMask.fieldPaths=dDATUM`:'';
+  const base=_stepsDoc?`https://firestore.googleapis.com/v1/projects/${_DEFAULT_FB_CFG.projectId}/databases/(default)/documents/stepsIn/${_stepsDoc.id}`:'';
   c.innerHTML=`<div class="mt">Schritte aus Apple Health</div>
   <p class="sub" style="margin-bottom:12px">${last?`${ST.length} Tage gespeichert, zuletzt ${fd(last.date)} mit ${int(last.steps)} Schritten.`:'Noch keine Schritte gespeichert.'}</p>
-  ${_stepsDoc?`<p style="margin-bottom:10px">Dein iPhone schickt die Schritte über die App „Kurzbefehle“. Einmal einrichten:</p>
-  <ol class="st"><li>Kurzbefehle öffnen, „Automation“, neue Automation. Auslöser: „App“ und dann die App wählen, die du morgens öffnest. „Sofort ausführen“ wählen.</li>
-  <li>Aktion „Datum anpassen“: 1 Tag vom aktuellen Datum abziehen. Danach „Datum formatieren“ mit eigenem Format <b>yyyyMMdd</b>.</li>
-  <li>Aktion „Health-Messungen suchen“: Typ Schritte, Startdatum ist gestern, gruppiert nach Tag. Danach „Zahl runden“.</li>
-  <li>Aktion „Text“ mit diesem Inhalt. DATUM und SCHRITTE durch die Variablen ersetzen:<code class="cp" id="cp1">{"fields":{"dDATUM":{"stringValue":"SCHRITTE"}}}</code><button class="tbtn" onclick="copyTxt('cp1')">Text kopieren</button></li>
-  <li>Aktion „Inhalte von URL abrufen“: Methode PATCH, Header Content-Type = application/json, Text als Datei im Anfrage-Body. DATUM am Ende ersetzen:<code class="cp" id="cp2">${esc(url)}</code><button class="tbtn" onclick="copyTxt('cp2')">Adresse kopieren</button></li></ol>
-  <p class="sub">Die Adresse ist dein privater Zugang. Nicht weitergeben.</p>`
-  :`<p>Eine Webseite darf Health nicht direkt lesen. Dein iPhone kann die Schritte aber jeden Tag automatisch schicken. Dafür richtest du einmal einen Kurzbefehl ein.</p>${canEdit()?'<button class="sbtn" onclick="connectSteps()">Verbindung vorbereiten</button>':''}`}
+  ${_stepsDoc?`<p style="margin-bottom:10px">Dein iPhone schickt jeden Tag die Schritte von gestern. Einmal einrichten, dauert 2 Minuten:</p>
+  <ol class="st"><li><b>Deine Adresse kopieren.</b> Sie ist dein privater Zugang, nicht weitergeben.<code class="cp" id="cp2">${esc(base)}</code><button class="tbtn" onclick="copyTxt('cp2')">Adresse kopieren</button></li>
+  <li><b>Kurzbefehl laden:</b> „Kurzbefehl hinzufügen“ tippen und bei der Frage die Adresse einfügen.<a class="sbtn" style="display:block;text-align:center;text-decoration:none;margin:8px 0 4px" href="${SHORTCUT_URL}" target="_blank" rel="noopener">Kurzbefehl „Pulsar Schritte“ laden</a></li>
+  <li><b>Einmal testen:</b> In Kurzbefehle „Pulsar Schritte“ antippen und alles erlauben (Health und Senden). Danach stehen die Schritte von gestern hier.</li>
+  <li><b>Automatisch machen:</b> Kurzbefehle → „Automation“ → „+“ → „App“. Eine App wählen, die du <b>einmal morgens</b> öffnest (z.&nbsp;B. Wetter oder Mail), „Geöffnet“ und <b>„Sofort ausführen“</b>, Benachrichtigung aus. Als Aktion „Pulsar Schritte“ wählen.</li></ol>
+  <p class="sub">Keine feste Uhrzeit nehmen: Solange das iPhone gesperrt ist, gibt Apple die Health-Daten nicht heraus.</p>`
+  :`<p>Eine Webseite darf Health nicht direkt lesen. Dein iPhone kann die Schritte aber jeden Tag automatisch schicken, mit einem fertigen Kurzbefehl.</p>${canEdit()?'<button class="sbtn" onclick="connectSteps()">Schritte verbinden</button>':''}`}
   <button class="cxl" onclick="closeModal()">Schließen</button>`;
 }
 
