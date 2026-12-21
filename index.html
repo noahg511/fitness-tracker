@@ -212,6 +212,15 @@ section.grow .wins{flex:1;align-content:space-evenly}section.grow .wins .pic,sec
 @media(min-width:820px){.fef{margin:0 0 16px;padding:0;flex-wrap:wrap}.fef button{cursor:pointer}}
 #big{position:fixed;inset:0;z-index:820;display:none;background:radial-gradient(120% 80% at 50% 45%,#1B1738 0,#0B0A14 60%,#050507 100%);color:#fff}#big.open{display:block}.bg-in{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(16px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom));overflow-y:auto}.bg-in canvas{touch-action:none;display:block;flex:none;cursor:grab}#skB{touch-action:manipulation;cursor:pointer}.bg-h{text-align:center;padding:0 56px}.bg-h b{display:block;font-size:27px;font-weight:800;letter-spacing:-.04em}.bg-h span,.bg-t{font-size:14px;color:#B9B6CC}.bg-t{text-align:center;max-width:340px;padding:0 20px;line-height:1.45}.bg-s.seg{width:240px;margin:0;background:rgba(255,255,255,.14);flex:none}.bg-s.seg button{color:#C9C6DA}.bg-s.seg button.on,:root[data-theme=dark] .bg-s.seg button.on{background:#fff;color:#111}.bg-b{position:relative}.bg-b .sl-s{margin:0}.ar-l{display:inline-flex;align-items:center;pointer-events:none}.ar-a{position:absolute;inset:0;z-index:3;overflow:hidden;border-radius:999px;opacity:.011}.ar-a img{width:100%;height:100%;object-fit:cover}.bg-l{display:block;margin:4px auto 0;min-height:44px;background:none;border:none;color:#CFC6FF;font-size:14px;font-weight:600}.bg-k{justify-content:center;font-size:14px;color:#fff}.bg-n{width:min(340px,86vw);border:none;margin:0;padding:0}.bg-n .rb{background:rgba(255,255,255,.14);color:#fff}
 .sk-g{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr)}.sk-g button{background:none;border:none;border-radius:14px;color:#A9A5C8;font-size:12px;font-weight:600;display:flex;align-items:flex-end;justify-content:center;padding:0 0 5px;touch-action:manipulation}.sk-g button:disabled{opacity:.45}.sk-s,.pu-ar{margin-top:14px;width:100%;min-height:46px;border:none;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:15px;font-weight:600;touch-action:manipulation}.trip canvas,.sky canvas{display:block}
+#tour{display:none;position:fixed;inset:0;z-index:950;background:radial-gradient(120% 80% at 50% 20%,#241D4A 0,#0B0A14 70%);color:#F5F5F7}#tour.open{display:flex}
+.tr-in{margin:auto;width:100%;max-width:480px;height:100%;max-height:820px;display:flex;flex-direction:column;padding:max(18px,env(safe-area-inset-top)) 24px max(22px,env(safe-area-inset-bottom))}
+.tr-s{align-self:flex-end;background:none;border:none;color:#A1A1A6;font-size:15px;min-height:40px;cursor:pointer}
+.tr-b{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:12px}.tr-e{font-size:64px;line-height:1.1}.tr-b h2{font-size:28px;font-weight:800;letter-spacing:-.03em;margin:0}.tr-b p{font-size:17px;line-height:1.45;color:#D6D3E8;margin:0}.tr-b b{color:#fff}
+.tr-x{align-self:center;margin-top:10px;min-height:46px;padding:0 24px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+.tr-d{display:flex;justify-content:center;gap:7px;margin:18px 0}.tr-d i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25)}.tr-d i.on{background:#fff;width:20px;border-radius:4px}
+.tr-n{display:flex;justify-content:space-between;align-items:center;gap:12px}.tr-z{background:none;border:none;color:#A1A1A6;font-size:16px;min-height:50px;padding:0 6px;cursor:pointer}.tr-w{min-height:52px;padding:0 34px;border-radius:999px;border:none;background:#fff;color:#0B0A14;font-size:17px;font-weight:700;cursor:pointer}
+.jn-tip{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--field);font-size:13.5px;line-height:1.45;color:var(--text)}
+
 .ov-r{padding:12px 0;border-top:1px solid var(--sep)}.ov-r:first-of-type{border-top:none}
 .ov-u{display:flex;align-items:center;justify-content:flex-start;gap:9px;margin-bottom:9px;text-align:left}.ov-u .pic{margin:0;flex:none}.ov-u b{font-size:15px}.ov-u em{font-style:normal;margin-left:auto;font-size:12.5px;color:var(--muted)}
 .ov-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.ov-g>div{padding:7px 2px 6px;border-radius:10px;text-align:center;min-width:0}
@@ -262,6 +271,7 @@ section.grow .wins{flex:1;align-content:space-evenly}section.grow .wins .pic,sec
 </main>
 <div class="toast" id="toast" role="status"></div>
 <nav class="mob-tabbar" aria-label="Hauptmenü" id="tabbar"></nav>
+<div id="tour"></div>
 <div id="login-screen" style="display:none;position:fixed;inset:0;z-index:900;background:var(--bg);align-items:center;justify-content:center;padding:24px">
   <form onsubmit="doLogin(event)" class="card" style="width:100%;max-width:360px;padding:26px 22px">
     <div class="logo-l" id="logo-login"></div>
@@ -289,7 +299,7 @@ section.grow .wins{flex:1;align-content:space-evenly}section.grow .wins .pic,sec
 <script>
 // ═══ State ═══════════════════════════════════════════════════
 let W=[],R=[],G=[],C=[],ST=[],EV=[];   // Gewicht, Kardio, Gym, Kalorien-Phasen, Schritte, Auszeiten und Körpermaße
-const APP_VERSION='31';
+const APP_VERSION='32';
 let curTab='ub',trTab='run';
 let fY='all',fC='all',fD=0,gfY='all',gfC='all',wfP='90';
 const CH={};
@@ -518,6 +528,7 @@ function delPhase(kind,id){
 // Firebase-Konto → Profil. Muss zu den Firestore-Regeln passen.
 const AUTH_UIDS={AtAsviMQFYYyWVjZXVX5ZNMrdHE3:'Noah',XJE4MbMZPDZBMpMLJBiCTcBaQwW2:'Lelia'};
 var USERS=['Noah','Lelia'];
+try{(JSON.parse(localStorage.getItem('nf4:mem'))||[]).forEach(m=>{if(m&&/^[A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]{1,19}$/.test(m.n)&&!AUTH_UIDS[m.id]&&!Object.values(AUTH_UIDS).includes(m.n)){AUTH_UIDS[m.id]=m.n;USERS.push(m.n);}});}catch(e){}
 var MY_USER=localStorage.getItem('nf4:me');if(!USERS.includes(MY_USER))MY_USER=null;
 var ACTIVE_USER=localStorage.getItem('nf4:activeUser');if(!USERS.includes(ACTIVE_USER))ACTIVE_USER=MY_USER||USERS[0];
 // Jeder ändert nur die eigenen Daten, die anderen sind reine Ansicht
@@ -1744,6 +1755,113 @@ function openCR(){
   :`<p class="sub" style="margin-bottom:12px">${_crErr?'Gerade keine Verbindung zur Cloud.':'Ausgeschaltet.'}</p><button class="sbtn" onclick="crOn()">Zugang einschalten</button>`}
   <button class="cxl" onclick="closeModal()">Schließen</button>`;
 }
+// ═══ EINLADUNGEN: Link senden, Name und Passwort wählen, fertig ═══
+// Cloud: invites/<code> (einmal benutzbar, 14 Tage gültig), names/<Name> (jeder Name nur einmal), members/<uid> (Name zum Konto)
+const NAME_RE=/^[A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]{1,19}$/,INV_DAYS=14;
+// Name → interne Anmeldeadresse. Niemand braucht eine echte Mailadresse
+const mailOf=n=>n.trim().toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9-]/g,'')+'@fitness.example';
+const capName=s=>{s=s.trim().replace(/\s+/g,'');return s.charAt(0).toUpperCase()+s.slice(1);};
+function addMembers(l){
+  let ch=false;(l||[]).forEach(m=>{if(!m||!NAME_RE.test(m.n)||AUTH_UIDS[m.id])return;if(Object.values(AUTH_UIDS).includes(m.n))return;AUTH_UIDS[m.id]=m.n;ch=true;});
+  USERS.splice(0,USERS.length,...new Set(Object.values(AUTH_UIDS)));return ch;
+}
+async function pullMembers(){
+  if(!_db)return;
+  try{const q=await _db.collection('members').get(),l=q.docs.map(d=>({id:d.id,n:d.data().name,at:d.data().at?.seconds||0})).sort((a,b)=>a.at-b.at).map(({id,n})=>({id,n}));
+    saveLS('nf4:mem',l);if(addMembers(l))rAll();}catch(e){}
+}
+async function memberOf(uid){
+  try{const d=await _db.collection('members').doc(uid).get();if(!d.exists)return null;const n=d.data().name;if(!NAME_RE.test(n))return null;addMembers([{id:uid,n}]);return n;}catch(e){return null;}
+}
+async function invite(){
+  if(!_db||!MY_USER)return showToast('Einladen geht nur mit Internetverbindung');
+  const code=[...crypto.getRandomValues(new Uint8Array(24))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  try{await _db.collection('invites').doc(code).set({by:MY_USER,at:firebase.firestore.FieldValue.serverTimestamp(),used:false});}
+  catch(e){return showToast('Das ist in Firebase noch nicht freigeschaltet');}
+  const url=location.origin+location.pathname+'?invite='+code,txt=`${MY_USER} lädt dich zu Pulsar ein. Link öffnen, Namen und Passwort wählen, fertig:`;
+  openSheet().innerHTML=`<div class="mt">Freund einladen</div><p style="margin-bottom:10px">Schick diesen Link an eine Person. Er funktioniert einmal und ist ${INV_DAYS} Tage gültig.</p><code class="cp" id="cpI">${esc(url)}</code>
+  <button class="sbtn" onclick="shareInv()">Link senden</button><button class="tbtn" onclick="copyTxt('cpI')">Link kopieren</button>
+  <p class="sub" style="margin-top:12px">Neue Leute sehen von dir erst mal nur deine Trainings. Unter „Freunde“ kannst du sie zum Best Buddy machen.</p><button class="cxl" onclick="closeModal()">Fertig</button>`;
+  window._inv={url,txt};
+}
+function shareInv(){const i=window._inv;if(!i)return;if(navigator.share)navigator.share({title:'Pulsar',text:i.txt,url:i.url}).catch(()=>{});else copyTxt('cpI');}
+
+// ── Beitreten über den Link ──
+let _joining=false,_invCode=new URLSearchParams(location.search).get('invite');
+if(_invCode&&!/^[a-f0-9]{48}$/.test(_invCode))_invCode=null;
+async function waitDb(){for(let i=0;i<60&&!_db;i++)await new Promise(r=>setTimeout(r,250));return _db;}
+async function showJoin(){
+  const box=document.querySelector('#login-screen form');if(!box)return;
+  document.getElementById('login-screen').style.display='flex';
+  box.setAttribute('onsubmit','doJoin(event)');
+  box.innerHTML=`<div class="logo-l">${logoSvg(64)}<b>${APP_NAME}</b></div><p class="sub" id="jn-h" style="margin-bottom:16px">Einladung wird geladen …</p>`;
+  if(!await waitDb()){document.getElementById('jn-h').textContent='Keine Verbindung. Bitte später nochmal öffnen.';return;}
+  let d=null;try{const x=await _db.collection('invites').doc(_invCode).get();d=x.exists?x.data():null;}catch(e){}
+  const old=d&&d.at&&Date.now()-d.at.seconds*1000>INV_DAYS*864e5;
+  if(!d||d.used||old){box.innerHTML+=`<p style="margin-bottom:8px">Dieser Link ist schon benutzt oder abgelaufen.</p><p class="sub">Frag ${d?esc(d.by):'die Person, die dich eingeladen hat,'} nach einem neuen Link. Hast du schon ein Konto? Dann <a href="${location.pathname}">hier anmelden</a>.</p>`;document.getElementById('jn-h').remove();return;}
+  window._invBy=d.by;
+  document.getElementById('jn-h').outerHTML=`<p style="font-size:19px;font-weight:700;margin-bottom:4px">${esc(d.by)} lädt dich ein</p><p class="sub" style="margin-bottom:16px">Wähl einen Namen und ein Passwort, dann bist du drin.</p>`;
+  box.insertAdjacentHTML('beforeend',`<label class="fl" for="jn-n">Name</label><input id="jn-n" type="text" autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="20">
+  <label class="fl" for="jn-p">Passwort</label><input id="jn-p" type="password" autocomplete="new-password" minlength="6">
+  <div class="jn-tip"><b>Name:</b> bitte deinen Vornamen.<br><b>Passwort:</b> irgendein einfaches, mindestens 6 Zeichen. Bitte <b>nicht</b> eins von deinen echten Passwörtern.</div>
+  <div id="jn-msg" role="alert" style="min-height:20px;font-size:14px;color:var(--red);margin:10px 0 0"></div><button id="jn-b" type="submit" class="sbtn">Los geht’s</button>`);
+}
+async function doJoin(ev){
+  ev.preventDefault();const m=t=>document.getElementById('jn-msg').textContent=t,N=capName(document.getElementById('jn-n').value),pw=document.getElementById('jn-p').value,b=document.getElementById('jn-b');
+  if(!NAME_RE.test(N))return m('Bitte nur deinen Vornamen, mindestens 2 Buchstaben.');
+  if(USERS.includes(N)||['Noah','Lelia'].includes(N))return m(`„${N}“ gibt es schon. Häng den ersten Buchstaben deines Nachnamens an, z. B. ${N}B.`);
+  if(pw.length<6)return m('Das Passwort braucht mindestens 6 Zeichen.');
+  b.disabled=true;m('');_joining=true;let cred=null;
+  try{
+    cred=await firebase.auth().createUserWithEmailAndPassword(mailOf(N),pw);
+    const uid=cred.user.uid,w=_db.batch();
+    w.update(_db.collection('invites').doc(_invCode),{used:true,usedBy:uid,name:N});
+    w.set(_db.collection('names').doc(N),{uid});
+    w.set(_db.collection('members').doc(uid),{name:N,by:window._invBy,at:firebase.firestore.FieldValue.serverTimestamp(),inv:_invCode});
+    await w.commit();
+  }catch(e){
+    const c=e.code||'';if(cred)try{await cred.user.delete();}catch(x){}
+    _joining=false;b.disabled=false;
+    return m(c==='auth/email-already-in-use'?`„${N}“ gibt es schon. Häng den ersten Buchstaben deines Nachnamens an, z. B. ${N}B.`:c==='auth/network-request-failed'?'Keine Internetverbindung.':c==='auth/weak-password'?'Das Passwort braucht mindestens 6 Zeichen.':'Hat nicht geklappt. Ist der Link vielleicht schon benutzt?');
+  }
+  _joining=false;_invCode=null;history.replaceState(null,'',location.pathname);
+  localStorage.setItem('nf4:tourNow','1');
+  const f=document.querySelector('#login-screen form');f.setAttribute('onsubmit','doLogin(event)');
+  await _onAuth(cred.user);
+}
+
+// ═══ EINFÜHRUNG beim ersten Öffnen ═══
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,isStand=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function tourSlides(){
+  const n=MY_USER||'',S=[
+    ['👋',`Hi ${esc(n)}!`,'Pulsar ist euer gemeinsamer Fitness-Tracker. In einer Minute zeige ich dir, wo was ist.'],
+    ['🏠','Heute','Dein Gewicht von heute, deine Woche als Kalender mit Plan, deine Kacheln für Laufen, Gym und Schritte und ganz unten dein Jahr als Song.'],
+    ['➕','Eintragen','Mit dem runden Plus unten rechts trägst du Läufe, Radfahren, Gym, Gewicht und Auszeiten ein. Du kannst auch einfach reinsprechen.'],
+    ['⚖️','Gewicht und Training','Unten in der Leiste: dein Gewichtsverlauf mit Monaten, und alle Läufe mit Pace und Puls, Gym und Schritte.'],
+    ['📊','Analyse','Wirst du fitter? Wann warst du in Bestform? Und wie steht dieses Jahr gegen das letzte?'],
+    ['🏆','Duell','Wer hat diese Woche und diesen Monat mehr geschafft? Dazu das Rennen ab Friedrichshafen, bei dem eure Lauf-Kilometer zählen, und gemeinsame Ziele.'],
+    ['👤','Profil','Oben rechts auf dein Bild: Ziele fürs Jahr, wer was von dir sieht, Aussehen hell oder dunkel und deine Daten.'],
+    ['📲','Als App auf den Home-Bildschirm',isStand()?'Erledigt, du nutzt Pulsar schon als App. ✓':isIOS?'In Safari unten auf <b>Teilen</b> tippen (Quadrat mit Pfeil), dann <b>„Zum Home-Bildschirm“</b> und <b>„Hinzufügen“</b>. Danach Pulsar nur noch über das neue Symbol öffnen und einmal anmelden.':'Im Browser-Menü (⋮) auf <b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b> tippen. Danach Pulsar über das neue Symbol öffnen.'],
+  ];
+  if(isIOS)S.push(['👣','Schritte aus Apple Health','Deine Schritte kommen jeden Tag von selbst in die App. Das richtest du einmal ein, am besten <b>nachdem</b> Pulsar auf dem Home-Bildschirm ist.',`<button class="tr-x" onclick="tourEnd();connectStepsTour()">Jetzt verbinden</button>`]);
+  S.push(['🚀','Los geht’s','Trag als Erstes dein Gewicht ein. Die Einführung findest du jederzeit wieder im Profil.']);
+  return S;
+}
+let _tr=0;
+function openTour(){_tr=0;const e=document.getElementById('tour');e.classList.add('open');document.body.style.overflow='hidden';drawTour();}
+function drawTour(){
+  const S=tourSlides(),s=S[_tr],last=_tr===S.length-1,e=document.getElementById('tour');
+  e.innerHTML=`<div class="tr-in" role="dialog" aria-modal="true" aria-label="Einführung"><button class="tr-s" onclick="tourEnd()">${last?'':'Überspringen'}</button>
+  <div class="tr-b"><div class="tr-e" aria-hidden="true">${s[0]}</div><h2>${s[1]}</h2><p>${s[2]}</p>${s[3]||''}</div>
+  <div class="tr-d" aria-hidden="true">${S.map((_,i)=>`<i class="${i===_tr?'on':''}"></i>`).join('')}</div>
+  <div class="tr-n">${_tr?`<button class="tr-z" onclick="_tr--;drawTour()">Zurück</button>`:'<span></span>'}<button class="tr-w" onclick="${last?'tourEnd()':'_tr++;drawTour()'}">${last?'Starten':'Weiter'}</button></div></div>`;
+}
+function tourEnd(){const e=document.getElementById('tour');e.classList.remove('open');e.innerHTML='';document.body.style.overflow='';if(MY_USER)localStorage.setItem('nf4:tour:'+MY_USER,'1');localStorage.removeItem('nf4:tourNow');_askSetup();}
+async function connectStepsTour(){if(_stepsDoc)return openStepsModal();await pullSteps();if(_stepsDoc)return openStepsModal();await connectSteps();}
+// Neue Leute sehen die Einführung beim ersten Öffnen auf jedem Gerät, Noah und Lelia nur auf Wunsch im Profil
+let _tourOn=false;
+function maybeTour(){if(!MY_USER||_tourOn||localStorage.getItem('nf4:tour:'+MY_USER))return false;if(['Noah','Lelia'].includes(MY_USER)&&!localStorage.getItem('nf4:tourNow'))return false;_tourOn=true;setTimeout(openTour,400);return true;}
+
 function openData(){
   const r=(i,t,s,fn)=>`<button class="row row-tap" onclick="${fn}"><span class="ic">${icon(i)}</span><span class="gr">${t}<span class="sub" style="display:block">${s}</span></span>${icon('chv','chv')}</button>`;
   openSheet().innerHTML=`<div class="mt">Daten und Backup</div><div class="sec-card">${r('table','Excel-Export','Woche, Monat oder Jahr','openExcelModal()')}${r('down','Backup speichern','Alle Daten als Datei','exportData()')}${canEdit()?`<label class="row row-tap"><span class="ic">${icon('up')}</span><span class="gr">Datei importieren<span class="sub" style="display:block">Backup oder Schritte</span></span>${icon('chv','chv')}<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label>${r('back','Früheren Stand wiederherstellen','Automatische Kopien auf diesem Gerät','openBackupRestoreModal()')}`:''}${MY_USER&&ACTIVE_USER===MY_USER?r('info','Zugang für Claude',_crDoc?'An: Claude kann deine Daten lesen':'Aus','openCR()'):''}</div><button class="cxl" onclick="closeModal()">Schließen</button>`;
@@ -1754,7 +1872,7 @@ function rPf(){
   <section class="card" style="display:flex;flex-direction:row;align-items:center;justify-content:flex-start!important;gap:16px">${ava(ACTIVE_USER,76)}<div style="min-width:0"><div class="h2" style="margin:0">${ACTIVE_USER}</div>${canEdit()?`<label class="tbtn" style="display:inline-flex;align-items:center;cursor:pointer">${META.ph[MY_USER]?'Bild ändern':'Profilbild hinzufügen'}<input type="file" accept="image/*" style="display:none" onchange="pickPhoto(this)"></label>${META.ph[MY_USER]?'<button class="tbtn" style="color:var(--red);margin-left:18px" onclick="delPhoto()">Entfernen</button>':''}`:`<p class="sub" style="margin-top:3px">${isLim()?EF+' Teilt Trainings mit dir':EB+' Teilt alles mit dir'}</p>`}</div></section>
   <div><p class="sub" style="margin:0 2px 6px">Wessen Daten ansehen?</p><div class="seg" style="margin:0${USERS.length>3?';flex-wrap:wrap;border-radius:22px':''}">${USERS.map(u=>`<button style="${USERS.length>3?'flex:1 0 30%':''}" class="${u===ACTIVE_USER?'on':''}" onclick="switchUser('${u}')">${u}${u===MY_USER?' (ich)':''}</button>`).join('')}</div></div>
   ${innerWidth<820?ygCard():''}
-  <div class="sec-card">${canEdit()&&others(MY_USER).length?r('ppl','Freunde',bbTxt(),'openFriends()'):''}${isLim()?'':r('goal','Ziele und Phasen',E.goalDir==='maintain'?`Gewicht halten bei ${kg0(E.goalWeight)} kg`:`Ziel ${kg0(E.goalWeight)} kg · ${S.runGoal}× Kardio · ${S.gymGoal}× Gym${S.stepGoal?` · ${int(S.stepGoal)} Schritte`:''}`,'openSettingsModal(false)')+r('foot','Schritte aus Apple Health',ST.length?`${ST.length} Tage, zuletzt ${fd(ST[ST.length-1].date)}`:'Noch nicht eingerichtet','openStepsModal()')}${scHas(ACTIVE_USER)?r('star',`${canEdit()?'Dein':poss(ACTIVE_USER)} Jahr in 3D`,'Als Skulptur im Raum ansehen','openSculpt()'):''}${r('info','Begriffe erklärt','Was die Werte und Diagramme bedeuten','openGlossary()')}</div>
+  <div class="sec-card">${canEdit()&&others(MY_USER).length?r('ppl','Freunde',bbTxt(),'openFriends()'):''}${isLim()?'':r('goal','Ziele und Phasen',E.goalDir==='maintain'?`Gewicht halten bei ${kg0(E.goalWeight)} kg`:`Ziel ${kg0(E.goalWeight)} kg · ${S.runGoal}× Kardio · ${S.gymGoal}× Gym${S.stepGoal?` · ${int(S.stepGoal)} Schritte`:''}`,'openSettingsModal(false)')+r('foot','Schritte aus Apple Health',ST.length?`${ST.length} Tage, zuletzt ${fd(ST[ST.length-1].date)}`:'Noch nicht eingerichtet','openStepsModal()')}${scHas(ACTIVE_USER)?r('star',`${canEdit()?'Dein':poss(ACTIVE_USER)} Jahr in 3D`,'Als Skulptur im Raum ansehen','openSculpt()'):''}${r('star','Einführung','Alle Bereiche in einer Minute','openTour()')}${r('info','Begriffe erklärt','Was die Werte und Diagramme bedeuten','openGlossary()')}</div>
   </div><div>${innerWidth<820?'':ygCard()}
   <div><p class="sub" style="margin:0 2px 6px">Aussehen</p><div class="seg" style="margin:0">${[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v,l])=>`<button class="${th===v?'on':''}" onclick="setTheme('${v}')">${l}</button>`).join('')}</div></div>
   <div class="sec-card">${r('down','Daten und Backup','Export, Backup, Import und Wiederherstellen','openData()')}</div>
@@ -1802,7 +1920,7 @@ function shareSync(user,m){
   _db.collection('fitnessTracker').doc(user+'_t').set({...c,v:1}).then(()=>{if(MY_USER===user)localStorage.setItem(k,s);}).catch(()=>{});
 }
 function openFriends(){
-  openSheet().innerHTML=`<div class="mt">Wer sieht was von dir?</div><div class="sec-card">${others(MY_USER).map(u=>{const b=isBB(u);return`<div style="padding:14px 16px;border-top:1px solid var(--sep)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">${ava(u,36)}<b>${u}</b></div><div class="seg" style="margin:0" role="group" aria-label="Was ${u} sieht"><button class="${b?'on':''}" aria-pressed="${b}" onclick="setBuddy('${u}',true)">${EB} Best Buddy</button><button class="${b?'':'on'}" aria-pressed="${!b}" onclick="setBuddy('${u}',false)">${EF} Freund</button></div></div>`;}).join('')}</div>
+  openSheet().innerHTML=`<div class="mt">Wer sieht was von dir?</div><button class="sbtn" style="margin:0 0 14px" onclick="invite()">Freund einladen</button><div class="sec-card">${others(MY_USER).map(u=>{const b=isBB(u);return`<div style="padding:14px 16px;border-top:1px solid var(--sep)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">${ava(u,36)}<b>${u}</b></div><div class="seg" style="margin:0" role="group" aria-label="Was ${u} sieht"><button class="${b?'on':''}" aria-pressed="${b}" onclick="setBuddy('${u}',true)">${EB} Best Buddy</button><button class="${b?'':'on'}" aria-pressed="${!b}" onclick="setBuddy('${u}',false)">${EF} Freund</button></div></div>`;}).join('')}</div>
   <p class="sub" style="margin:14px 2px 0"><b>${EB} Best Buddy</b> sieht alles, auch Gewicht, Schritte, Körpermaße und Notizen.</p><p class="sub" style="margin:8px 2px 0"><b>${EF} Freund</b> sieht Läufe, Gym, Wochenziele und wann du Auszeit hast, aber nicht warum.</p><p class="sub" style="margin:8px 2px 0">Das gilt nur für deine Daten. Was du von anderen siehst, stellen sie selbst ein.</p><button class="cxl" onclick="closeModal()">Fertig</button>`;
 }
 let _bbBusy=false;
@@ -2925,7 +3043,10 @@ function initFirebase(){
 function _loginMsg(m){const e=document.getElementById('login-msg');if(e)e.textContent=m||'';}
 function _showLogin(on){document.getElementById('login-screen').style.display=on?'flex':'none';}
 async function _onAuth(u){
-  const name=u&&AUTH_UIDS[u.uid];
+  if(_joining)return;
+  let name=u&&AUTH_UIDS[u.uid];
+  if(u&&!name&&!u.isAnonymous)name=await memberOf(u.uid);
+  if(!name&&_invCode){_fbReady=false;MY_USER=null;showJoin();return;}
   if(!name){
     _fbReady=false;MY_USER=null;localStorage.removeItem('nf4:me');setSyncDot('off');_showLogin(true);
     if(u){if(!u.isAnonymous)_loginMsg('Dieses Konto hat keinen Zugriff.');await firebase.auth().signOut();}
@@ -2933,16 +3054,18 @@ async function _onAuth(u){
   }
   const first=MY_USER!==name;
   MY_USER=name;localStorage.setItem('nf4:me',name);_fbReady=true;_showLogin(false);_loginMsg('');
+  if(_invCode){_invCode=null;history.replaceState(null,'',location.pathname);showToast('Du bist schon angemeldet');}
+  await pullMembers();
   if(first){ACTIVE_USER=name;localStorage.setItem('nf4:activeUser',name);loadData();rAll();}
-  if(!await pullEverything())showToast('Keine Verbindung. Einträge bleiben auf dem Gerät gespeichert');
-  else if(first)_askSetup();
+  const ok=await pullEverything();if(!ok)showToast('Keine Verbindung. Einträge bleiben auf dem Gerät gespeichert');
+  if(!maybeTour()&&ok&&first)_askSetup();
   _checkAppVersion();
 }
 async function doLogin(ev){
   ev.preventDefault();
   let mail=document.getElementById('login-mail').value.trim();const pw=document.getElementById('login-pw').value;
   if(!mail||!pw)return;
-  if(!mail.includes('@'))mail=mail.toLowerCase()+'@fitness.example';
+  if(!mail.includes('@'))mail=mailOf(mail);
   if(!window.firebase||!firebase.apps||!firebase.apps.length){_loginMsg('Verbindung wird noch aufgebaut, gleich nochmal versuchen.');return;}
   const btn=document.getElementById('login-btn');btn.disabled=true;_loginMsg('');
   try{await firebase.auth().signInWithEmailAndPassword(mail,pw);document.getElementById('login-pw').value='';}
@@ -3004,7 +3127,7 @@ document.getElementById('tabbar').innerHTML=[['ub','home','Heute'],['wt','scale'
 document.getElementById('logo-login').innerHTML=logoSvg(64)+`<b>${APP_NAME}</b>`;
 applyTheme();loadData();nav('ub');
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{applyTheme();rSync();});
-if(!MY_USER)_showLogin(true);
+if(_invCode&&!MY_USER)showJoin();else if(!MY_USER)_showLogin(true);else maybeTour();
 setTimeout(initFirebase,MY_USER?300:0);
 setTimeout(()=>{if(!window.Chart)loadLib(LIB_CHART).catch(()=>{});},1500);
 
