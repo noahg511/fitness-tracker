@@ -301,7 +301,7 @@ section.grow .wins{flex:1;align-content:space-evenly}section.grow .wins .pic,sec
 <script>
 // ═══ State ═══════════════════════════════════════════════════
 let W=[],R=[],G=[],C=[],ST=[],EV=[];   // Gewicht, Kardio, Gym, Kalorien-Phasen, Schritte, Auszeiten und Körpermaße
-const APP_VERSION='34';
+const APP_VERSION='35';
 let curTab='ub',trTab='run';
 let fY='all',fC='all',fD=0,gfY='all',gfC='all',wfP='90';
 const CH={};
@@ -544,7 +544,7 @@ function calcPeople(){
 }
 calcPeople();
 // Feste Nummer je Person, damit die Farbe in jeder Gruppe gleich bleibt
-const pIdx=u=>{const i=FIRST2.indexOf(u);return i>=0?i:2+Math.max(0,PEOPLE.filter(x=>!FIRST2.includes(x)).indexOf(u))%4;};
+const pIdx=u=>{const i=FIRST2.indexOf(u);if(i>=0)return i;const p=PEOPLE.filter(x=>!FIRST2.includes(x));if(typeof WG!=='undefined')WG.forEach(g=>g.m.forEach(x=>{if(!FIRST2.includes(x.n)&&!p.includes(x.n))p.push(x.n);}));return 2+Math.max(0,p.indexOf(u))%4;};
 var ACTIVE_USER=localStorage.getItem('nf4:activeUser');if(!PEOPLE.includes(ACTIVE_USER))ACTIVE_USER=PEOPLE.includes(MY_USER)?MY_USER:PEOPLE[0];
 
 // Eingeschränkter Zugang „Nur Gewicht“: members/<uid>.w. Endet, sobald die Person in einer Gruppe ist
@@ -1067,7 +1067,7 @@ function wmCard(){const d=wmData();if(d.length<2)return'';const a=mean(d.map(x=>
 function drawWm(){dc('wtM');const cv=document.getElementById('wtM');if(!cv||!needChart())return;const d=wmData(),ax={color:tc(),font:{size:11}};CH.wtM=new Chart(cv,{type:'bar',data:{labels:d.map(x=>_MN[+x.m.slice(5)-1]),datasets:[{data:d.map(x=>x.v),backgroundColor:cssv('--c-kg'),borderRadius:4,maxBarThickness:34}]},options:chOpt({plugins:{legend:{display:false},tooltip:{displayColors:false,callbacks:{title:i=>i.length?fMonth(d[i[0].dataIndex].m):'',label:c=>sgn(c.parsed.y,2)+' kg'}}},scales:{x:{ticks:{...ax,maxRotation:0},grid:{display:false}},y:{beginAtZero:true,ticks:{...ax,maxTicksLimit:5,callback:v=>num(v).replace('-','−')},grid:{color:gc()}}}})});}
 function rWt(){
   const el=document.getElementById('p-wt'),q=lite()?quickCard():'';if(q)window._qDirty=false;
-  if(!W.length){el.innerHTML=head('Gewicht','Verlauf')+(q?`<div class="narrow">${q}</div>`:isLim()?limBox():empty('Noch keine Messung','Trag dein Gewicht auf der Startseite ein.'));return;}
+  if(!W.length){el.innerHTML=head('Gewicht','Verlauf')+(q?`<div class="narrow">${q}<div style="height:12px"></div>${wgCards()}</div>`:isLim()?limBox():empty('Noch keine Messung','Trag dein Gewicht auf der Startseite ein.'));return;}
   const S=effS(getSettings()),lW=W[W.length-1],t=ISO(),goal=S.goalWeight,start=S.startWeight??W[0].weight;
   const roll=weightSeries(),cur=roll[roll.length-1],end=lW.date;
   const avgAt=d=>mean(W.filter(x=>x.date>addD(d,-7)&&x.date<=d).map(x=>x.weight)),a0=avgAt(end),a28=avgAt(addD(end,-28));
@@ -1080,7 +1080,7 @@ function rWt(){
   <section class="card"><div class="ct">Aktuell</div><div class="now-r"><div><div class="big" style="margin-top:10px">${num(lW.weight)} <small>kg</small></div><p class="sub" style="margin-top:4px">${relDate(end)==='Heute'?'heute':fd(end)}, Ø 7 Tage ${num(cur)} kg</p></div>${rate!==null?`<div class="m"><div class="ml">Tempo</div><div class="mv">${sgn(rate,2)} <small>kg</small></div><div class="ms">pro Woche</div></div>`:''}</div>
   <div class="cw" style="height:230px">${data.length>1?'<canvas id="wtC" role="img" aria-label="Gewichtsverlauf"></canvas>':'<p class="sub" style="padding-top:80px;text-align:center">In diesem Zeitraum gibt es zu wenige Messungen.</p>'}</div>
   <div class="chips" style="margin-top:12px">${[['30','30 Tage'],['90','90 Tage'],['all','Alles']].map(([v,l])=>`<button class="chip ${wfP===v?'on':''}" onclick="setWP('${v}')">${l}</button>`).join('')}${hasK?`<button class="chip ${showK?'on':''}" aria-pressed="${showK}" onclick="showK=!showK;rWt()">Kalorien</button>`:''}</div></section>
-  ${massCard()}</div><div>
+  ${wgCards()}${massCard()}</div><div>
   <section class="card k-cal"><div class="hd"><span class="ct">Kalorien-Phase</span>${canEdit()?'<button class="tbtn" style="padding:0" onclick="openSettingsModal(false)">Verwalten</button>':''}</div>${ph?`<div class="h2">${int(ph.kcal)} kcal</div><p class="sub" style="margin-top:3px">am Tag, seit ${fd(ph.from)}, Ende ${phEndDisp(ph.to)}</p>`:'<p class="sub" style="margin-top:6px">Gerade keine aktive Phase.</p>'}</section>
   ${wmCard()}<details class="card"><summary>Monate ${icon('chv','chv')}</summary>${months.map((x,i)=>`<div class="row"><div class="gr"><b>${fMonth(x.m)}</b>${x.m===t.slice(0,7)?' <span class="bz up">läuft</span>':''}<div class="sub">${x.n?x.n+(x.n===1?' Messung':' Messungen'):'noch nicht gewogen'}${x.st?`<br>Ø ${int(x.st)} Schritte`:''}</div></div>${x.n?`<b>${num(x.a)} kg</b><div style="text-align:right;min-width:84px">${diff(x.a,months.slice(0,i).filter(y=>y.n).pop()?.a)}</div>`:'<span class="sub">–</span>'}</div>`).reverse().join('')}</details>
   <details class="card"><summary>Alle ${W.length} Einträge ${icon('chv','chv')}</summary>${listMore('wMore',W.map(x=>`<div class="row row-tap" onclick="openEntry('weight','${esc(x.id)}')"><div class="gr"><b>${num(x.weight)} kg</b>${x.note?`<div class="note-txt">${esc(x.note)}</div>`:''}</div><span class="sub">${fd(x.date)}</span>${icon('chv','chv')}</div>`).reverse(),20,'Einträge')}</details>
@@ -1835,8 +1835,9 @@ async function pullGroups(){
   const f2=g=>g.m.length===2&&g.m.every(x=>FIRST2.includes(x.n))?1:0;   // Noah und Lelia zuerst
   let l;try{   // nur vom Server: offline käme sonst eine leere Liste zurück
     const q=await _db.collection('groups').where('members','array-contains',MY_UID).get(SRV);
-    l=q.docs.map(d=>{const x=d.data(),nm=x.names||{};return{id:d.id,n:x.name||'',o:x.owner,at:x.at&&x.at.seconds||0,m:x.members.map(u=>({id:u,n:nm[u]})).filter(y=>NAME_RE.test(y.n||''))};}).filter(okGrp).sort((a,b)=>f2(b)-f2(a)||a.at-b.at||a.id.localeCompare(b.id));
+    l=q.docs.map(d=>{const x=d.data(),nm=x.names||{};return{id:d.id,...(x.w===true?{w:1}:{}),n:x.name||'',o:x.owner,at:x.at&&x.at.seconds||0,m:x.members.map(u=>({id:u,n:nm[u]})).filter(y=>NAME_RE.test(y.n||''))};}).filter(okGrp).sort((a,b)=>f2(b)-f2(a)||a.at-b.at||a.id.localeCompare(b.id));
   }catch(e){return false;}
+  const wg=l.filter(g=>g.w);l=l.filter(g=>!g.w);if(JSON.stringify(wg)!==JSON.stringify(WG)){WG=wg;saveLS('nf4:wg',wg);if(curTab==='wt')rSync();}
   const ids=a=>new Set(a.flatMap(g=>g.m.map(x=>x.id))),now=ids(l),had=GRP.length,lost=[...ids(GRP)].filter(x=>!now.has(x)&&x!==MY_UID),ch=JSON.stringify(l)!==JSON.stringify(GRP);
   if(lost.length&&bbList().some(x=>lost.includes(x))){const b=bbList().filter(x=>!lost.includes(x));try{await _db.collection('fitnessTracker').doc(MY_USER).set({bb:b},{merge:true});bbStore(b);}catch(e){return false;}}   // keine gemeinsame Gruppe mehr: auch kein Best Buddy
   if(ch){GRP=l;saveLS('nf4:grp',l);calcPeople();}
@@ -1846,6 +1847,72 @@ async function pullGroups(){
 }
 // Daten von Leuten, mit denen ich keine Gruppe mehr teile, von diesem Gerät entfernen
 function forget(){Object.keys(localStorage).forEach(k=>{const m=/^nf4:(?:fw|fr|fg|fs|fe|c|cs|tc|settings|base|backup|localTs|lvl):(.+)$/.exec(k);if(m&&m[1]!==MY_USER&&!PEOPLE.includes(m[1]))localStorage.removeItem(k);});localStorage.removeItem('nf4:mem');localStorage.removeItem('nf4:users');}
+// ═══ GEWICHTSGRUPPE: alle sehen gegenseitig nur Datum und Gewicht, nichts sonst ═
+// groups/<id>.w = true. p/<konto> = {v,W:[[Datum,kg]]} oder {v,off:true}. Erst nach eigener Zustimmung wird etwas geteilt
+var WG=[],WD={};try{WG=(JSON.parse(localStorage.getItem('nf4:wg'))||[]).filter(okGrp);WD=JSON.parse(localStorage.getItem('nf4:wd'))||{};}catch(e){WG=[];WD={};}
+let _wOk='',_wAsked='';
+const gBy=id=>GRP.find(g=>g.id===id)||WG.find(g=>g.id===id);
+const wList=(g,uid)=>{const d=(WD[g]||{})[uid];if(!d||d.off)return null;let a=[];try{a=JSON.parse(d.W||'[]');}catch(e){}return(Array.isArray(a)?a:[]).filter(x=>Array.isArray(x)&&/^\d{4}-\d\d-\d\d$/.test(x[0])&&x[1]>=30&&x[1]<=300).map(x=>({date:x[0],weight:+x[1]})).sort(byDate);};
+const wMine=()=>JSON.stringify((_readLocal(MY_USER).W||[]).map(x=>[x.date,x.weight]));
+const wOpen=g=>!((WD[g.id]||{})[MY_UID]);   // noch nicht entschieden
+const wSet=async(id,o)=>{await gRef(id).collection('p').doc(MY_UID).set(o);(WD[id]=WD[id]||{})[MY_UID]=o;saveLS('nf4:wd',WD);};
+async function pullW(){
+  if(!_db||!MY_UID)return;const n={},old=JSON.stringify(WD);
+  await Promise.all(WG.map(async g=>{try{const q=await gRef(g.id).collection('p').get(SRV);n[g.id]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));}catch(e){if(WD[g.id])n[g.id]=WD[g.id];}}));
+  WD=n;if(JSON.stringify(n)!==old)saveLS('nf4:wd',n);await pubW();
+  if(JSON.stringify(WD)!==old&&curTab==='wt')rSync();
+  const g=WG.find(g=>wOpen(g)&&WD[g.id]&&g.id!==_wAsked);
+  if(g&&!document.getElementById('moverlay').classList.contains('open')&&!document.getElementById('tour').classList.contains('open')){_wAsked=g.id;askW(g.id);}
+}
+async function pubW(){
+  if(!_synced||!_db||!MY_UID)return;
+  for(const g of [...WG]){
+    if(!WD[g.id])continue;const c=WD[g.id][MY_UID];
+    try{
+      if(!c){if(g.id===_wOk)await wSet(g.id,{v:1,W:wMine()});else if(g.o===MY_UID)await wSet(g.id,{v:1,off:true});}
+      else if(!c.off){const w=wMine();if(c.W!==w)await wSet(g.id,{v:1,W:w});}
+    }catch(e){}
+  }
+}
+function askW(id){
+  const g=gBy(id);if(!g)return;const o=g.m.find(x=>x.id===g.o)?.n||'';
+  openSheet().innerHTML=`<div class="mt">${esc(gLabel(g))}</div><p style="margin-bottom:12px">${esc(o)} hat euch in eine Gewichtsgruppe eingeladen: <b>${esc(g.m.map(x=>x.n).join(', '))}</b>.</p><p style="margin-bottom:12px">Wenn du mitmachst, sehen alle in der Gruppe <b>jedes Gewicht, das du eingetragen hast, mit Datum</b>. Notizen, Ziele und Körpermaße bleiben privat. Du kannst das jederzeit wieder ausschalten.</p><button class="sbtn" onclick="wShare('${id}',true)">Mitmachen</button><button class="cxl" onclick="wShare('${id}',false)">Mein Gewicht nicht zeigen</button>`;
+}
+async function wShare(id,on){
+  if(!_db||!_fbReady||!navigator.onLine)return showToast('Dafür brauchst du gerade Internet');
+  try{await wSet(id,on?{v:1,W:wMine()}:{v:1,off:true});closeModal();if(PANES[curTab])rAll();showToast(on?'Die Gruppe sieht jetzt dein Gewicht':'Dein Gewicht bleibt privat');}catch(e){showToast('Hat nicht geklappt. Versuch es gleich noch mal');}
+}
+const wDiff=a=>{const l=a[a.length-1],b=a.filter(x=>x.date<=addD(l.date,-25)&&x.date>=addD(l.date,-45)).pop();return b?`${sgn(l.weight-b.weight,1)} kg in ${dayDiff(b.date,l.date)} Tagen`:a.length>1?`${sgn(l.weight-a[0].weight,1)} kg seit ${fd(a[0].date)}`:'erste Messung';};
+function wgCards(){
+  if(!canEdit()||!MY_UID&&!WG.length)return'';
+  return WG.map(g=>{const me=(WD[g.id]||{})[MY_UID],on=me&&!me.off;
+    return`<section class="card k-kg"><div class="hd"><span class="ct">${esc(gLabel(g))}</span><button class="tbtn" style="padding:0" onclick="openGroup('${g.id}')">Verwalten</button></div><div style="margin:8px -14px 0">${g.m.filter(x=>x.id!==MY_UID).map(x=>{const a=wList(g.id,x.id),l=a&&a[a.length-1];
+      return`<button class="msr" style="width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;color:inherit;font:inherit;font-size:16px;min-height:62px" ${l?`onclick="openW('${g.id}','${x.id}')"`:'disabled'}>${ava(x.n,38)}<b>${esc(x.n)}<span class="sub" style="display:block;font-weight:400">${l?wDiff(a):a?'noch nichts eingetragen':'zeigt gerade kein Gewicht'}</span></b>${l?`<span style="text-align:right"><b>${num(l.weight)} kg</b><span class="sub" style="display:block">${relDate(l.date)}</span></span>`:''}</button>`;}).join('')||'<p class="sub" style="padding:10px 14px">Noch niemand dabei.</p>'}</div>
+    <p class="sub" style="margin-top:10px">${on?'Die Gruppe sieht dein Gewicht.':'Die Gruppe sieht dein Gewicht nicht.'} <button class="tbtn" style="padding:0;min-height:32px" onclick="${on?`wShare('${g.id}',false)`:`askW('${g.id}')`}">${on?'Ausschalten':'Zeigen'}</button></p></section>`;}).join('');
+}
+function openW(id,uid){
+  const g=gBy(id),p=g&&g.m.find(x=>x.id===uid),a=p&&wList(id,uid);if(!a||!a.length)return;const l=a[a.length-1];
+  openSheet().innerHTML=`<div class="mt">${esc(p.n)}</div><div class="big">${num(l.weight)} <small>kg</small></div><p class="sub" style="margin-top:4px">${relDate(l.date)}, ${wDiff(a)}</p>${a.length>1?'<div class="cw" style="height:220px;margin-top:12px"><canvas id="wgC" role="img" aria-label="Gewichtsverlauf"></canvas></div>':''}
+  <div class="sec-card" style="margin-top:14px">${a.slice(-10).reverse().map(x=>`<div class="row"><b class="gr">${num(x.weight)} kg</b><span class="sub">${fd(x.date)}</span></div>`).join('')}</div><button class="cxl" onclick="closeModal()">Schließen</button>`;
+  dc('wgC');const cv=document.getElementById('wgC');if(!cv||!needChart())return;const ax={color:tc(),font:{size:11}},T=d=>Date.parse(d+'T12:00:00Z'),day=v=>new Date(v).toISOString().slice(0,10);
+  CH.wgC=new Chart(cv,{type:'line',data:{datasets:[{data:a.slice(-180).map(x=>({x:T(x.date),y:x.weight})),borderColor:cssv('--c-kg'),borderWidth:2.5,pointRadius:a.length<15?3:0,pointBackgroundColor:cssv('--c-kg'),tension:.25}]},options:chOpt({plugins:{legend:{display:false},tooltip:{displayColors:false,callbacks:{title:i=>i.length?fd(day(i[0].parsed.x)):'',label:c=>num(c.parsed.y)+' kg'}}},scales:{x:{type:'linear',min:T(a.slice(-180)[0].date),max:T(l.date),ticks:{...ax,maxTicksLimit:4,maxRotation:0,callback:v=>fd(day(v)).slice(0,6)},grid:{display:false}},y:{ticks:{...ax,maxTicksLimit:5,callback:v=>num(v)},grid:{color:gc()}}}})});
+}
+// Neue Gewichtsgruppe: Noah wählt aus, wer schon ein Konto hat. Alle anderen kommen per Link dazu
+let _wM=[];
+async function openNewW(){
+  if(!_db||!_fbReady||!MY_UID)return showToast('Dafür brauchst du gerade Internet');
+  try{_wM=(await _db.collection('members').get(SRV)).docs.map(d=>({id:d.id,n:d.data().name,w:d.data().w===true})).filter(x=>NAME_RE.test(x.n||'')&&x.id!==MY_UID).sort((a,b)=>b.w-a.w||a.n.localeCompare(b.n));}catch(e){return showToast('Hat nicht geklappt. Versuch es gleich noch mal');}
+  openSheet().innerHTML=`<div class="mt">Gewichtsgruppe</div><p class="sub" style="margin-bottom:12px">Alle in der Gruppe sehen gegenseitig nur ihr Gewicht. Jede Person wird vorher gefragt.</p><label class="fl" for="wN">Name der Gruppe</label><input type="text" id="wN" maxlength="24" placeholder="z. B. Schäfchengruppe" autocomplete="off">
+  ${_wM.length?`<p class="sub" style="margin:16px 2px 6px">Wer ist dabei?</p><div class="sec-card">${_wM.map((x,i)=>`<label class="msr" style="min-height:52px">${ava(x.n,34)}<b>${esc(x.n)}</b><input type="checkbox" class="wM" value="${i}" ${x.w?'checked':''} style="width:22px;height:22px;min-height:0"></label>`).join('')}</div>`:''}
+  <button class="sbtn" id="wB" onclick="newW()">Gruppe anlegen</button><button class="cxl" onclick="openInvite()">Zurück</button>`;
+}
+async function newW(){
+  const n=document.getElementById('wN').value.trim(),b=document.getElementById('wB');if(!n)return showToast('Gib der Gruppe einen Namen');b.disabled=true;
+  const m=[...document.querySelectorAll('.wM:checked')].map(x=>_wM[+x.value]),id=rnd(12);
+  try{await gRef(id).set({name:n,owner:MY_UID,members:[MY_UID,...m.map(x=>x.id)],names:Object.fromEntries([[MY_UID,MY_USER],...m.map(x=>[x.id,x.n])]),at:firebase.firestore.FieldValue.serverTimestamp(),w:true});}
+  catch(e){b.disabled=false;return showToast('Hat nicht geklappt. Versuch es gleich noch mal');}
+  await pullGroups();await pullW();showToast('Gruppe angelegt');openGroup(id);
+}
 async function memberOf(uid){
   try{const d=await _db.collection('members').doc(uid).get();if(!d.exists)return null;const n=d.data().name;if(!NAME_RE.test(n)||FIRST2.includes(n))return null;setLite(d.data().w===true);return n;}catch(e){return null;}
 }
@@ -1875,10 +1942,10 @@ const gSwitch=()=>GRP.length<2?'':`<div class="gsw" role="group" aria-label="Gru
 // ── Einladen: erst die Gruppe, dann der Link ──
 function openInvite(){
   if(!_db||!_fbReady||!MY_UID)return showToast('Einladen geht nur mit Internetverbindung');
-  const own=GRP.filter(g=>g.o===MY_UID);
+  const own=[...GRP,...WG].filter(g=>g.o===MY_UID);
   openSheet().innerHTML=`<div class="mt">In welche Gruppe?</div><p class="sub" style="margin-bottom:12px">In einer Gruppe sehen sich alle gegenseitig. Andere Gruppen bleiben unsichtbar.</p>
   ${own.length?`<div class="sec-card" style="margin-bottom:16px">${own.map(g=>`<button class="row row-tap" onclick="invite('${g.id}')"><span class="ic">${icon('ppl')}</span><span class="gr">${esc(gLabel(g))}<span class="sub" style="display:block">${gOther(g).length?'Du, '+gOther(g).join(', '):'Noch niemand dabei'}</span></span>${icon('chv','chv')}</button>`).join('')}</div>`:''}
-  <label class="fl" for="gN">Neue Gruppe</label><input type="text" id="gN" maxlength="24" placeholder="Name, z. B. Sportcrew" autocomplete="off"><button class="sbtn" id="gB" onclick="newGroup()">Gruppe anlegen und einladen</button>${MY_USER==='Noah'?`<p class="sub" style="margin:22px 2px 6px">Ohne Gruppe</p><div class="sec-card"><button class="row row-tap" onclick="inviteW()"><span class="ic">${icon('scale')}</span><span class="gr">Nur Gewicht<span class="sub" style="display:block">Die Person bekommt nur die Gewichtsseite. In der App sieht niemand ihre Daten, und sie sieht niemanden</span></span>${icon('chv','chv')}</button></div>`:''}<button class="cxl" onclick="closeModal()">Abbrechen</button>`;
+  <label class="fl" for="gN">Neue Gruppe</label><input type="text" id="gN" maxlength="24" placeholder="Name, z. B. Sportcrew" autocomplete="off"><button class="sbtn" id="gB" onclick="newGroup()">Gruppe anlegen und einladen</button>${MY_USER==='Noah'?`<p class="sub" style="margin:22px 2px 6px">Nur Gewicht</p><div class="sec-card"><button class="row row-tap" onclick="inviteW()"><span class="ic">${icon('scale')}</span><span class="gr">Eine Person allein<span class="sub" style="display:block">Die Person bekommt nur die Gewichtsseite. In der App sieht niemand ihre Daten, und sie sieht niemanden</span></span>${icon('chv','chv')}</button><button class="row row-tap" onclick="openNewW()"><span class="ic">${icon('ppl')}</span><span class="gr">Neue Gewichtsgruppe<span class="sub" style="display:block">Alle sehen gegenseitig nur ihr Gewicht, sonst nichts</span></span>${icon('chv','chv')}</button></div>`:''}<button class="cxl" onclick="closeModal()">Abbrechen</button>`;
 }
 // Einladung nur für die Gewichtsseite: keine Gruppe, jede Person sieht nur sich selbst
 async function inviteW(){
@@ -1899,26 +1966,26 @@ async function newGroup(){
   await pullGroups();pullMeta();await invite(id);
 }
 async function invite(gid){
-  const g=GRP.find(x=>x.id===gid);if(!g||!_db)return showToast('Einladen geht nur mit Internetverbindung');
+  const g=gBy(gid);if(!g||!_db)return showToast('Einladen geht nur mit Internetverbindung');
   const code=rnd(24);
-  try{await _db.collection('invites').doc(code).set({by:MY_USER,at:firebase.firestore.FieldValue.serverTimestamp(),used:false,gid,gn:g.n});}
+  try{await _db.collection('invites').doc(code).set({by:MY_USER,at:firebase.firestore.FieldValue.serverTimestamp(),used:false,gid,gn:g.n,...(g.w?{w:true}:{})});}
   catch(e){return showToast('Hat nicht geklappt. Versuch es gleich noch mal');}
   const url=location.origin+location.pathname+'?invite='+code,txt=`${MY_USER} lädt dich zu Pulsar ein. Link öffnen, Namen und Passwort wählen, fertig:`;
   openSheet().innerHTML=`<div class="mt">Einladung für „${esc(gLabel(g))}“</div><p style="margin-bottom:10px">Schick diesen Link an <b>eine</b> Person. Er funktioniert einmal und ist ${INV_DAYS} Tage gültig.</p><code class="cp" id="cpI">${esc(url)}</code>
   <button class="sbtn" onclick="shareInv()">Link senden</button><button class="tbtn" onclick="copyTxt('cpI')">Link kopieren</button><button class="lbtn" style="margin-top:12px" onclick="invite('${gid}')">Nächsten Link für diese Gruppe</button>
-  <p class="sub" style="margin-top:12px">Wer beitritt, sieht nur Leute aus dieser Gruppe: Trainings, Jahresziele, Wochenplan und Profilbild. Gewicht und Schritte sieht nur, wer Best Buddy ist.</p><button class="cxl" onclick="closeModal()">Fertig</button>`;
+  <p class="sub" style="margin-top:12px">${g.w?'Wer beitritt, sieht nur das Gewicht der anderen aus dieser Gruppe und zeigt seins. Neue Leute bekommen nur die Gewichtsseite.':'Wer beitritt, sieht nur Leute aus dieser Gruppe: Trainings, Jahresziele, Wochenplan und Profilbild. Gewicht und Schritte sieht nur, wer Best Buddy ist.'}</p><button class="cxl" onclick="closeModal()">Fertig</button>`;
   window._inv={url,txt};
 }
 // Wer schon ein Konto hat, tritt über denselben Link nur der Gruppe bei
 async function askJoin(code){
   let d=null;try{const x=await _db.collection('invites').doc(code).get();d=x.exists?x.data():null;}catch(e){}
-  if(d&&d.w)return showToast('Dieser Link ist für neue Konten, du hast schon eins');
+  if(d&&d.w&&!d.gid)return showToast('Dieser Link ist für neue Konten, du hast schon eins');
   if(!d||d.used||!d.gid||d.at&&Date.now()-d.at.seconds*1000>INV_DAYS*864e5)return showToast('Dieser Link ist schon benutzt oder abgelaufen');
-  if(GRP.some(g=>g.id===d.gid))return showToast('Du bist schon in dieser Gruppe');
-  openSheet().innerHTML=`<div class="mt">${esc(d.by)} lädt dich ein</div><p style="margin-bottom:12px">${d.gn?`Gruppe <b>„${esc(d.gn)}“</b>. `:''}Alle in der Gruppe sehen dann deine Trainings, Jahresziele, deinen Wochenplan und dein Profilbild, und du ihre.</p><button class="sbtn" id="ajB">Beitreten</button><button class="cxl" onclick="closeModal()">Nicht beitreten</button>`;
+  if(gBy(d.gid))return showToast('Du bist schon in dieser Gruppe');
+  openSheet().innerHTML=`<div class="mt">${esc(d.by)} lädt dich ein</div><p style="margin-bottom:12px">${d.gn?`Gruppe <b>„${esc(d.gn)}“</b>. `:''}${d.w?'Alle in der Gruppe sehen dann jedes Gewicht, das du eingetragen hast, mit Datum, und du ihre. Alles andere bleibt privat.':'Alle in der Gruppe sehen dann deine Trainings, Jahresziele, deinen Wochenplan und dein Profilbild, und du ihre.'}</p><button class="sbtn" id="ajB">Beitreten</button><button class="cxl" onclick="closeModal()">Nicht beitreten</button>`;
   document.getElementById('ajB').onclick=async e=>{
     e.target.disabled=true;const w=_db.batch();joinOps(w,code,d.gid,MY_UID,MY_USER);
-    try{await w.commit();GID=d.gid;localStorage.setItem('nf4:gid',GID);await pullEverything();closeModal();rAll();showToast('Du bist dabei');}catch(x){e.target.disabled=false;showToast('Hat nicht geklappt. Versuch es gleich noch mal');}
+    try{await w.commit();if(d.w)_wOk=d.gid;else{GID=d.gid;localStorage.setItem('nf4:gid',GID);}await pullEverything();closeModal();rAll();showToast('Du bist dabei');}catch(x){e.target.disabled=false;showToast('Hat nicht geklappt. Versuch es gleich noch mal');}
   };
 }
 function joinOps(w,code,gid,uid,n){
@@ -1928,21 +1995,21 @@ function joinOps(w,code,gid,uid,n){
 }
 // ── Gruppe verwalten ──
 function openGroup(id){
-  const g=GRP.find(x=>x.id===id);if(!g)return openFriends();const own=g.o===MY_UID;
+  const g=gBy(id);if(!g)return lite()?closeModal():openFriends();const own=g.o===MY_UID;
   openSheet().innerHTML=`<div class="mt">${esc(gLabel(g))}</div>${own?`<label class="fl" for="gR">Name der Gruppe</label><input type="text" id="gR" maxlength="24" value="${esc(g.n)}" placeholder="${esc(gLabel(g))}" autocomplete="off"><button class="tbtn" onclick="renGroup('${id}')">Namen speichern</button>`:''}
   <div class="sec-card" style="margin-top:10px">${g.m.map(x=>`<div class="msr">${ava(x.n,38)}<b>${x.n}${x.n===MY_USER?' (ich)':''}</b>${own&&x.id!==MY_UID?`<button type="button" style="color:var(--red);font-size:14px" onclick="rmMember('${id}','${x.id}')">Entfernen</button>`:''}</div>`).join('')}</div>
-  ${own?`<button class="sbtn" onclick="invite('${id}')">Jemanden in diese Gruppe einladen</button>${g.m.length===1?`<button class="cxl" style="color:var(--red)" onclick="delGroup('${id}')">Gruppe löschen</button>`:''}`:`<button class="cxl" style="color:var(--red)" onclick="rmMember('${id}','${MY_UID}')">Gruppe verlassen</button>`}<button class="cxl" onclick="openFriends()">Zurück</button>`;
+  ${own?`<button class="sbtn" onclick="invite('${id}')">Jemanden in diese Gruppe einladen</button>${g.m.length===1?`<button class="cxl" style="color:var(--red)" onclick="delGroup('${id}')">Gruppe löschen</button>`:''}`:`<button class="cxl" style="color:var(--red)" onclick="rmMember('${id}','${MY_UID}')">Gruppe verlassen</button>`}<button class="cxl" onclick="${lite()?'closeModal()':'openFriends()'}">${lite()?'Schließen':'Zurück'}</button>`;
 }
 async function grpDo(f,msg,back){
   if(!_db||!_fbReady||!navigator.onLine)return showToast('Dafür brauchst du gerade Internet');
-  try{await f();await pullGroups();await pullMeta();back();showToast(msg);}catch(e){showToast('Hat nicht geklappt. Versuch es gleich noch mal');}
+  try{await f();await pullGroups();await pullMeta();await pullW();back();showToast(msg);}catch(e){showToast('Hat nicht geklappt. Versuch es gleich noch mal');}
 }
 const renGroup=id=>grpDo(()=>gRef(id).update({name:document.getElementById('gR').value.trim()}),'Gespeichert',()=>openGroup(id));
 function rmMember(id,uid){
-  const g=GRP.find(x=>x.id===id),me=uid===MY_UID,n=g&&g.m.find(x=>x.id===uid)?.n;if(!n)return;
+  const g=gBy(id),me=uid===MY_UID,n=g&&g.m.find(x=>x.id===uid)?.n;if(!n)return;
   if(!confirm(me?'Gruppe verlassen? Ihr seht euch dann nicht mehr. Deine eigenen Daten bleiben.':`${n} aus der Gruppe entfernen? ${n} sieht dann niemanden aus dieser Gruppe mehr, behält aber alle eigenen Daten.`))return;
   const F=firebase.firestore.FieldValue,w=_db.batch();w.delete(gRef(id).collection('p').doc(uid));w.update(gRef(id),{members:F.arrayRemove(uid),['names.'+uid]:F.delete()});
-  return grpDo(()=>w.commit(),me?'Du bist nicht mehr in der Gruppe':n+' ist nicht mehr in der Gruppe',()=>me?openFriends():openGroup(id));
+  return grpDo(()=>w.commit(),me?'Du bist nicht mehr in der Gruppe':n+' ist nicht mehr in der Gruppe',()=>me?(lite()?(closeModal(),rAll()):openFriends()):openGroup(id));
 }
 function delGroup(id){
   if(!confirm('Diese leere Gruppe löschen? Gemeinsame Ziele der Gruppe sind dann weg.'))return;
@@ -1970,7 +2037,7 @@ async function showJoin(){
   box.insertAdjacentHTML('beforeend',`<label class="fl" for="jn-n">Name</label><input id="jn-n" type="text" autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="20">
   <label class="fl" for="jn-p">Passwort</label><input id="jn-p" type="password" autocomplete="new-password" minlength="6">
   <div class="jn-tip"><b>Name:</b> bitte deinen Vornamen.<br><b>Passwort:</b> irgendein einfaches, mindestens 6 Zeichen. Bitte <b>nicht</b> eins von deinen echten Passwörtern.</div>
-  <div id="jn-msg" role="alert" style="min-height:20px;font-size:14px;color:var(--red);margin:10px 0 0"></div><button id="jn-b" type="submit" class="sbtn">Los geht’s</button><p class="sub" style="margin-top:14px">${d.w?'Du bekommst deinen eigenen Gewichtstracker. In der App siehst nur du deine Werte.':'Alle in der Gruppe sehen sich gegenseitig: Trainings, Jahresziele, Wochenplan und Profilbild. Gewicht und Schritte bleiben privat.'}</p>${d.w?`<a class="tbtn" href="${location.pathname}">Ich habe schon ein Konto</a>`:'<button type="button" class="tbtn" onclick="invKeep()">Ich habe schon ein Konto</button>'}`);
+  <div id="jn-msg" role="alert" style="min-height:20px;font-size:14px;color:var(--red);margin:10px 0 0"></div><button id="jn-b" type="submit" class="sbtn">Los geht’s</button><p class="sub" style="margin-top:14px">${d.w&&d.gid?'Alle in der Gruppe sehen gegenseitig jedes eingetragene Gewicht mit Datum. Ziele, Notizen und Körpermaße bleiben privat.':d.w?'Du bekommst deinen eigenen Gewichtstracker. In der App siehst nur du deine Werte.':'Alle in der Gruppe sehen sich gegenseitig: Trainings, Jahresziele, Wochenplan und Profilbild. Gewicht und Schritte bleiben privat.'}</p>${d.w&&!d.gid?`<a class="tbtn" href="${location.pathname}">Ich habe schon ein Konto</a>`:'<button type="button" class="tbtn" onclick="invKeep()">Ich habe schon ein Konto</button>'}`);
 }
 async function doJoin(ev){
   ev.preventDefault();const m=t=>document.getElementById('jn-msg').textContent=t,N=capName(document.getElementById('jn-n').value),pw=document.getElementById('jn-p').value,b=document.getElementById('jn-b');
@@ -1984,7 +2051,7 @@ async function doJoin(ev){
     joinOps(w,_invCode,window._invG,uid,N);
     w.set(_db.collection('names').doc(N),{uid});
     w.set(_db.collection('members').doc(uid),{name:N,by:window._invBy,at:firebase.firestore.FieldValue.serverTimestamp(),inv:_invCode,...(window._invW?{w:true}:{})});
-    await w.commit();
+    await w.commit();if(window._invW&&window._invG)_wOk=window._invG;
   }catch(e){
     const c=e.code||'';if(cred)try{await cred.user.delete();}catch(x){}
     _joining=false;b.disabled=false;
@@ -2009,7 +2076,7 @@ function tourSlides(){
     ['👤','Profil','Oben rechts auf dein Bild: Ziele fürs Jahr, wer was von dir sieht, Aussehen hell oder dunkel und deine Daten.'],
     ['📲','Als App auf den Home-Bildschirm',isStand()?'Erledigt, du nutzt Pulsar schon als App. ✓':isIOS?'In Safari unten auf <b>Teilen</b> tippen (Quadrat mit Pfeil), dann <b>„Zum Home-Bildschirm“</b> und <b>„Hinzufügen“</b>. Danach Pulsar nur noch über das neue Symbol öffnen und einmal anmelden.':'Im Browser-Menü (⋮) auf <b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b> tippen. Danach Pulsar über das neue Symbol öffnen.'],
   ];
-  if(L)S=[['👋',`Hi ${esc(n)}!`,'Pulsar ist dein Gewichtstracker. In der App siehst nur du deine Werte.'],['⚖️','Gewicht','Oben trägst du dein Gewicht von heute ein. Darunter siehst du deinen Verlauf, dein Tempo und jeden Monat im Vergleich.'],['👤','Profil','Hier stehen dein Zielgewicht, Aussehen hell oder dunkel und deine Daten.'],S[S.length-1]];
+  if(L)S=[['👋',`Hi ${esc(n)}!`,'Pulsar ist dein Gewichtstracker. '+(WG.length?'Deine Gruppe sieht dein Gewicht nur, wenn du zustimmst.':'In der App siehst nur du deine Werte.')],['⚖️','Gewicht','Oben trägst du dein Gewicht von heute ein. Darunter siehst du deinen Verlauf, dein Tempo und jeden Monat im Vergleich.'],['👤','Profil','Hier stehen dein Zielgewicht, Aussehen hell oder dunkel und deine Daten.'],S[S.length-1]];
   if(isIOS&&!L)S.push(['👣','Schritte aus Apple Health','Deine Schritte kommen jeden Tag von selbst in die App. Das richtest du einmal ein, am besten <b>nachdem</b> Pulsar auf dem Home-Bildschirm ist.',`<button class="tr-x" onclick="tourEnd();connectStepsTour()">Jetzt verbinden</button>`]);
   S.push(['🚀','Los geht’s','Trag als Erstes dein Gewicht ein. Die Einführung findest du jederzeit wieder im Profil.']);
   return S;
@@ -2084,7 +2151,7 @@ const shareCopy=m=>({R:JSON.stringify(m.R.map(x=>({id:x.id,date:x.date,dist:x.di
 function openFriends(){
   const O=others(MY_USER);
   openSheet().innerHTML=`<div class="mt">Freunde und Gruppen</div><button class="sbtn" style="margin:0 0 18px" onclick="openInvite()">Freund einladen</button>
-  ${GRP.length?`<p class="sub" style="margin:0 2px 6px">Deine Gruppen</p><div class="sec-card" style="margin-bottom:18px">${GRP.map(g=>`<button class="row row-tap" onclick="openGroup('${g.id}')"><span class="ic">${icon('ppl')}</span><span class="gr">${esc(gLabel(g))}<span class="sub" style="display:block">${gOther(g).length?'Du, '+gOther(g).join(', '):'Noch niemand dabei'}</span></span>${icon('chv','chv')}</button>`).join('')}</div>`:''}
+  ${GRP.length+WG.length?`<p class="sub" style="margin:0 2px 6px">Deine Gruppen</p><div class="sec-card" style="margin-bottom:18px">${[...GRP,...WG].map(g=>`<button class="row row-tap" onclick="openGroup('${g.id}')"><span class="ic">${icon('ppl')}</span><span class="gr">${esc(gLabel(g))}<span class="sub" style="display:block">${gOther(g).length?'Du, '+gOther(g).join(', '):'Noch niemand dabei'}${g.w?' · nur Gewicht':''}</span></span>${icon('chv','chv')}</button>`).join('')}</div>`:''}
   ${O.length?`<p class="sub" style="margin:0 2px 6px">Wer sieht was von dir?</p><div class="sec-card">${O.map(u=>{const b=isBB(u);return`<div style="padding:14px 16px;border-top:1px solid var(--sep)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">${ava(u,36)}<b>${u}</b></div><div class="seg" style="margin:0" role="group" aria-label="Was ${u} sieht"><button class="${b?'on':''}" aria-pressed="${b}" onclick="setBuddy('${u}',true)">${EB} Best Buddy</button><button class="${b?'':'on'}" aria-pressed="${!b}" onclick="setBuddy('${u}',false)">${EF} Freund</button></div></div>`;}).join('')}</div>`:''}
   <p class="sub" style="margin:14px 2px 0">Nur Leute aus derselben Gruppe sehen sich. Deine Gruppen wissen nichts voneinander.</p><p class="sub" style="margin:8px 2px 0"><b>${EB} Best Buddy</b> sieht alles, auch Gewicht, Schritte, Körpermaße und Notizen.</p><p class="sub" style="margin:8px 2px 0"><b>${EF} Freund</b> sieht Läufe, Gym, Jahres- und Wochenziele, Wochenplan, Profilbild und wann du Auszeit hast, aber nicht warum.</p><p class="sub" style="margin:8px 2px 0">Das gilt nur für deine Daten. Was du von anderen siehst, stellen sie selbst ein.</p><button class="cxl" onclick="closeModal()">Fertig</button>`;
 }
@@ -3120,7 +3187,7 @@ async function _syncUser(user){
     localStorage.setItem('nf4:settings:'+user,res.settings);
   }
   try{localStorage.setItem('nf4:base:'+user,JSON.stringify(merged));}catch(e){localStorage.removeItem('nf4:base:'+user);}
-  _synced=true;pubAll();
+  _synced=true;pubAll();pubW();
   if(user===ACTIVE_USER){
     if(changed){
       rSync();
@@ -3175,7 +3242,7 @@ async function pullFromCloud(user){
 // Eigene Daten, dann die der anderen Person (nur lesen, für die Challenge), dann Schritte
 async function pullEverything(){
   let ok=await pullFromCloud(MY_USER);if(ok)ebikeMig();
-  await pullGroups();await pullMeta();
+  await pullGroups();await pullMeta();await pullW();
   for(const u of [...PEOPLE])if(u!==MY_USER)ok=await pullFromCloud(u)&&ok;
   if(ok){pullSteps();pullCR();}
   return ok;
@@ -3251,7 +3318,7 @@ async function doLogout(){
   try{await syncUser(MY_USER);}catch(e){showToast('Erst nach erfolgreichem Sync möglich, sonst gehen Einträge verloren');return;}
   if(_syncTimer){clearTimeout(_syncTimer);_syncTimer=null;}
   await firebase.auth().signOut();
-  Object.keys(localStorage).filter(k=>/^nf4:(fw|fr|fg|fs|fe|cs|bb|lvl|tc|c|settings|base|backup|localTs):/.test(k)||k==='nf4:me'||['nf4:activeUser','nf4:meta','nf4:grp','nf4:gid','nf4:mem','nf4:users','nf4:lite'].includes(k)).forEach(k=>localStorage.removeItem(k));
+  Object.keys(localStorage).filter(k=>/^nf4:(fw|fr|fg|fs|fe|cs|bb|lvl|tc|c|settings|base|backup|localTs):/.test(k)||k==='nf4:me'||['nf4:activeUser','nf4:meta','nf4:grp','nf4:gid','nf4:mem','nf4:users','nf4:lite','nf4:wg','nf4:wd'].includes(k)).forEach(k=>localStorage.removeItem(k));
   location.reload();
 }
 
