@@ -255,6 +255,8 @@ section.grow .wins{flex:1;align-content:space-evenly}section.grow .wins .pic,sec
 .ppn{font-size:15px;margin:0 0 5px;color:var(--text2)}.ppn b{color:var(--text)}.ppn span{color:var(--muted);display:inline-block;min-width:120px}.ppl{display:flex;align-items:center;gap:7px;margin-top:14px}.ppl i{width:10px;height:10px;border-radius:50%}
 .so{background:linear-gradient(160deg,#1D1533 0,#120F22 55%,#0B0A14 100%);color:#F5F5F7;--ct:#CFC6FF;--c:#A78BFF;--muted:#A1A1A6;--text:#F5F5F7}.so-h{display:flex;align-items:center;gap:14px;margin-top:14px}.so-h .h2{margin:0}.so-p{flex:none;width:60px;height:60px;border:none;border-radius:50%;background:#fff;color:#120F22;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}.so-p svg{width:30px;height:30px}.so canvas{display:block;width:100%;height:120px;margin-top:16px;cursor:pointer;touch-action:manipulation}.so-f{display:flex;justify-content:space-between;font-size:12px;color:#A1A1A6;font-variant-numeric:tabular-nums;margin-top:6px}
 .yo-g{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;margin-top:16px}.yo-t{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--muted)}.yo-t .yo-l{flex:1 0 100%;font-size:16px;color:var(--ct)}.yo-t span b{color:var(--text2);font-weight:600}.yo-t .now b{color:var(--text)}.yo-t i{display:inline-block;width:12px;height:3px;border-radius:3px;vertical-align:middle;margin-right:5px}@media(min-width:820px){.yo-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 32px}.so canvas{height:150px}#p-an>.yo{margin:16px 0}#p-an>.card{margin-top:16px}}@media(max-width:819px){#p-an>.yo{margin:12px 0}}
+.gsw{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:2px 16px;scrollbar-width:none}.gsw::-webkit-scrollbar{display:none}.gsw button{flex:none;max-width:78vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:44px;padding:0 18px;border:none;border-radius:999px;background:var(--track);color:var(--text);font-size:15px;font-weight:600}.gsw .on{background:var(--text);color:var(--bg)}
+#mbt-pf,.lite .mob-tab-btn{display:none}.lite #mbt-wt,.lite #mbt-pf{display:flex}
 </style>
 </head>
 <body>
@@ -299,7 +301,7 @@ section.grow .wins{flex:1;align-content:space-evenly}section.grow .wins .pic,sec
 <script>
 // ═══ State ═══════════════════════════════════════════════════
 let W=[],R=[],G=[],C=[],ST=[],EV=[];   // Gewicht, Kardio, Gym, Kalorien-Phasen, Schritte, Auszeiten und Körpermaße
-const APP_VERSION='33';
+const APP_VERSION='34';
 let curTab='ub',trTab='run';
 let fY='all',fC='all',fD=0,gfY='all',gfC='all',wfP='90';
 const CH={};
@@ -429,15 +431,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!closeInfo())closeM
 // ═══ Nav ═════════════════════════════════════════════════════
 const PANES={ub:()=>rUb(),wt:()=>rWt(),run:()=>rRun(),gym:()=>rGym(),st:()=>rSt(),an:()=>rAn(),du:()=>rDu(),pf:()=>rPf()};
 function nav(t){
+  document.body.classList.toggle('lite',lite());if(lite()&&!LT.includes(t))t='wt';
   if(t==='tr')t=trTab;
   const tr=['run','gym','st'].includes(t);if(tr)trTab=t;
   if(t==='ub')plO=0;else soStop();curTab=t;
   Object.keys(PANES).forEach(x=>document.getElementById('p-'+x).classList.toggle('on',x===t));
   const on=tr?'tr':t;
-  ['ub','wt','tr','an','du'].forEach(x=>{const b=document.getElementById('mbt-'+x);b.classList.toggle('on',x===on);if(x===on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  ['ub','wt','tr','an','du','pf'].forEach(x=>{const b=document.getElementById('mbt-'+x);b.classList.toggle('on',x===on);if(x===on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   window.scrollTo(0,0);PANES[t]();
 }
-function rAll(){PANES[curTab]();bestCheck();}
+function rAll(){if(lite()!==document.body.classList.contains('lite'))return nav(lite()?'wt':'ub');PANES[curTab]();bestCheck();}
 // Neu zeichnen nach einem Sync, ohne eine laufende Eingabe zu stören
 function rSync(){const a=document.activeElement;if(window._qDirty||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('.pane')))return;rAll();}
 
@@ -456,7 +459,7 @@ function effS(S){const ph=getActivePhase(S);if(!ph)return S;const o=Object.assig
 // delta color
 function dCls(delta,S){
   const ES=effS(S);
-  if(delta===0||delta===null||delta===undefined)return '';
+  if(delta===0||delta===null||delta===undefined||lite()&&!(getSettings().phases||[]).length)return '';
   if(ES.goalDir==='maintain') return Math.abs(delta)>0.5?'dn':'';
   return (ES.goalDir==='gain'?delta>0:delta<0)?'up':'dn';
 }
@@ -480,7 +483,7 @@ function openSettingsModal(isSetup){
   const list=(kind,a,txt)=>`<div class="sec-card" style="margin:8px 0">${a.length?[...a].reverse().map(p=>`<button class="row row-tap" ${ed?`onclick="openPhase('${kind}','${esc(p.id)}')"`:'disabled'}><span class="gr"><b>${txt(p)}</b>${p.from<=t&&t<=p.to?' <span class="bz up">aktiv</span>':''}<span class="sub" style="display:block">${fd(p.from)} bis ${phEndDisp(p.to)}${p.label?' · '+esc(p.label):''}</span></span>${ed?icon('chv','chv'):''}</button>`).join(''):'<div class="row sub">Noch keine Phase</div>'}${ed?`<button class="expand-btn" onclick="openPhase('${kind}')">Phase hinzufügen</button>`:''}</div>`;
   c.innerHTML=`<div class="mt">${isSetup?'Willkommen! Kurz einrichten':'Ziele und Phasen'}</div>
   <div class="two-col">${f('sStartW','Startgewicht in kg',S.startWeight??lW?.weight)}<div><label class="fl" style="margin-top:0" for="sStartD">Startdatum</label><input type="date" id="sStartD" value="${S.startDate??lW?.date??t}"${dis}></div>
-  ${f('sRunGoal','Kardio pro Woche',S.runGoal)}${f('sGymGoal','Gym pro Woche',S.gymGoal)}${f('sRunKmGoal','Lauf-km pro Woche',S.runKmGoal)}${f('sCycKmGoal','Rad-km, 0 = kein Ziel',S.cycKmGoal)}${f('sStepGoal','Schritte am Tag, 0 = kein Ziel',S.stepGoal)}</div>
+  ${lite()?'':f('sRunGoal','Kardio pro Woche',S.runGoal)+f('sGymGoal','Gym pro Woche',S.gymGoal)+f('sRunKmGoal','Lauf-km pro Woche',S.runKmGoal)+f('sCycKmGoal','Rad-km, 0 = kein Ziel',S.cycKmGoal)+f('sStepGoal','Schritte am Tag, 0 = kein Ziel',S.stepGoal)}</div>
   ${ed?`<button class="sbtn" onclick="doSaveSettings()">Speichern</button>`:''}
   <div class="sn" style="margin-top:24px">Gewichtsziel</div>${list('goal',S.phases||[],p=>`${dirName(p.goalDir)}, ${kg0(p.goalWeight)} kg`)}
   <div class="sn" style="margin-top:20px">Kalorien</div>${list('cal',C,p=>`${int(p.kcal)} kcal am Tag`)}
@@ -526,11 +529,26 @@ function delPhase(kind,id){
   openSettingsModal(false);rAll();
 }
 // Firebase-Konto → Profil. Muss zu den Firestore-Regeln passen.
-const AUTH_UIDS={AtAsviMQFYYyWVjZXVX5ZNMrdHE3:'Noah',XJE4MbMZPDZBMpMLJBiCTcBaQwW2:'Lelia'};
-var USERS=['Noah','Lelia'];
-try{(JSON.parse(localStorage.getItem('nf4:mem'))||[]).forEach(m=>{if(m&&/^[A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]{1,19}$/.test(m.n)&&!AUTH_UIDS[m.id]&&!Object.values(AUTH_UIDS).includes(m.n)){AUTH_UIDS[m.id]=m.n;USERS.push(m.n);}});}catch(e){}
-var MY_USER=localStorage.getItem('nf4:me');if(!USERS.includes(MY_USER))MY_USER=null;
-var ACTIVE_USER=localStorage.getItem('nf4:activeUser');if(!USERS.includes(ACTIVE_USER))ACTIVE_USER=MY_USER||USERS[0];
+const AUTH_UIDS={AtAsviMQFYYyWVjZXVX5ZNMrdHE3:'Noah',XJE4MbMZPDZBMpMLJBiCTcBaQwW2:'Lelia'},FIRST2=['Noah','Lelia'];
+const NAME_RE=/^[A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]{1,19}$/;
+var MY_USER=localStorage.getItem('nf4:me');if(!NAME_RE.test(MY_USER||''))MY_USER=null;
+// ═══ GRUPPEN: nur wer in derselben Gruppe ist, sieht sich ═════
+// GRP: meine Gruppen. PEOPLE: ich und alle aus meinen Gruppen. USERS: nur die Personen der Gruppe, die im Duell gewählt ist
+const okGrp=g=>!!g&&/^[\w-]{6,80}$/.test(g.id)&&typeof g.n==='string'&&g.n.length<=24&&/^\w{6,128}$/.test(g.o)&&Array.isArray(g.m)&&g.m.every(x=>x&&/^\w{6,128}$/.test(x.id)&&NAME_RE.test(x.n));
+var GRP=[];try{GRP=(JSON.parse(localStorage.getItem('nf4:grp'))||[]).filter(okGrp);}catch(e){GRP=[];}
+var GID=localStorage.getItem('nf4:gid')||'',PEOPLE=[],USERS=[];
+function calcPeople(){
+  const rk=n=>{const i=FIRST2.indexOf(n);return i<0?9:i;},set=(t,l)=>t.splice(0,t.length,...[...new Set(l)].sort((a,b)=>rk(a)-rk(b))),me=MY_USER||'Noah';
+  const g=GRP.find(x=>x.id===GID)||GRP.find(x=>x.m.length>1)||GRP[0];GID=g?g.id:'';
+  set(PEOPLE,[me,...GRP.flatMap(x=>x.m.map(y=>y.n))]);set(USERS,g?[me,...g.m.map(y=>y.n)]:[me]);
+}
+calcPeople();
+// Feste Nummer je Person, damit die Farbe in jeder Gruppe gleich bleibt
+const pIdx=u=>{const i=FIRST2.indexOf(u);return i>=0?i:2+Math.max(0,PEOPLE.filter(x=>!FIRST2.includes(x)).indexOf(u))%4;};
+var ACTIVE_USER=localStorage.getItem('nf4:activeUser');if(!PEOPLE.includes(ACTIVE_USER))ACTIVE_USER=PEOPLE.includes(MY_USER)?MY_USER:PEOPLE[0];
+
+// Eingeschränkter Zugang „Nur Gewicht“: members/<uid>.w. Endet, sobald die Person in einer Gruppe ist
+const LT=['wt','pf'],lite=()=>localStorage.getItem('nf4:lite')==='1'&&!GRP.length,setLite=b=>{if(b)localStorage.setItem('nf4:lite','1');else localStorage.removeItem('nf4:lite');};
 // Jeder ändert nur die eigenen Daten, die anderen sind reine Ansicht
 function canEdit(){return !!MY_USER&&ACTIVE_USER===MY_USER;}
 function _roStop(){
@@ -552,7 +570,7 @@ function saveST(){if(_roStop())return;saveLS(uk('nf4:fs'),ST);_touchLocalTs();fb
 
 function _askSetup(){if(canEdit()&&!getSettings().startWeight)setTimeout(()=>openSettingsModal(true),300);}
 function switchUser(name){
-  if(!USERS.includes(name)||!MY_USER)return;
+  if(!PEOPLE.includes(name)||!MY_USER)return;
   ACTIVE_USER=name;window._qEdit=window._qDirty=false;
   localStorage.setItem('nf4:activeUser',name);
   Object.keys(CH).forEach(dc);
@@ -1001,7 +1019,7 @@ function openStepsModal(){
 function quickCard(){
   if(!canEdit())return'';
   const t=W.filter(x=>x.date===ISO()).pop(),lW=W[W.length-1];
-  if(t&&!window._qEdit)return`<section class="card k-kg"><div class="hd"><span class="ct">Gewicht heute</span><button class="tbtn" style="padding:0" onclick="window._qEdit=true;rUb()">Ändern</button></div><div class="big" style="margin-top:8px">${num(t.weight)} <small>kg</small></div></section>`;
+  if(t&&!window._qEdit)return`<section class="card k-kg"><div class="hd"><span class="ct">Gewicht heute</span><button class="tbtn" style="padding:0" onclick="window._qEdit=true;rAll()">Ändern</button></div><div class="big" style="margin-top:8px">${num(t.weight)} <small>kg</small></div></section>`;
   return`<section class="card k-kg"><div class="hd"><label class="ct" for="qw">Gewicht heute</label><span>${lW&&!t?'zuletzt '+relDate(lW.date):''}</span></div>
   <div class="step"><button type="button" aria-label="0,1 kg weniger" onclick="qStep(-1)">${icon('minus')}</button><input id="qw" type="text" inputmode="decimal" autocomplete="off" value="${num((t||lW)?.weight??70)}" onfocus="this.select()" oninput="window._qDirty=true" onkeydown="if(event.key==='Enter')qSave()"><button type="button" aria-label="0,1 kg mehr" onclick="qStep(1)">${icon('plus')}</button></div>
   <button class="sbtn" style="margin-top:0" onclick="qSave()">Speichern</button><button class="cxl" style="margin-bottom:-10px" onclick="openLog('weight')">Anderes Datum</button></section>`;
@@ -1048,8 +1066,8 @@ function wmData(){const o={};W.forEach(x=>(o[x.date.slice(0,7)]=o[x.date.slice(0
 function wmCard(){const d=wmData();if(d.length<2)return'';const a=mean(d.map(x=>x.v)),b=d.reduce((p,q)=>Math.abs(q.v)>Math.abs(p.v)?q:p);return anCard('kg','Gewicht pro Monat',`Ø ${sgn(a,1)} kg im Monat`,`Jeder Balken vergleicht den Monatsschnitt mit dem davor. Stärkster Monat: ${fMonth(b.m)} mit ${sgn(b.v,1)} kg.`,'wtM',170);}
 function drawWm(){dc('wtM');const cv=document.getElementById('wtM');if(!cv||!needChart())return;const d=wmData(),ax={color:tc(),font:{size:11}};CH.wtM=new Chart(cv,{type:'bar',data:{labels:d.map(x=>_MN[+x.m.slice(5)-1]),datasets:[{data:d.map(x=>x.v),backgroundColor:cssv('--c-kg'),borderRadius:4,maxBarThickness:34}]},options:chOpt({plugins:{legend:{display:false},tooltip:{displayColors:false,callbacks:{title:i=>i.length?fMonth(d[i[0].dataIndex].m):'',label:c=>sgn(c.parsed.y,2)+' kg'}}},scales:{x:{ticks:{...ax,maxRotation:0},grid:{display:false}},y:{beginAtZero:true,ticks:{...ax,maxTicksLimit:5,callback:v=>num(v).replace('-','−')},grid:{color:gc()}}}})});}
 function rWt(){
-  const el=document.getElementById('p-wt');
-  if(!W.length){el.innerHTML=head('Gewicht','Verlauf')+(isLim()?limBox():empty('Noch keine Messung','Trag dein Gewicht auf der Startseite ein.'));return;}
+  const el=document.getElementById('p-wt'),q=lite()?quickCard():'';if(q)window._qDirty=false;
+  if(!W.length){el.innerHTML=head('Gewicht','Verlauf')+(q?`<div class="narrow">${q}</div>`:isLim()?limBox():empty('Noch keine Messung','Trag dein Gewicht auf der Startseite ein.'));return;}
   const S=effS(getSettings()),lW=W[W.length-1],t=ISO(),goal=S.goalWeight,start=S.startWeight??W[0].weight;
   const roll=weightSeries(),cur=roll[roll.length-1],end=lW.date;
   const avgAt=d=>mean(W.filter(x=>x.date>addD(d,-7)&&x.date<=d).map(x=>x.weight)),a0=avgAt(end),a28=avgAt(addD(end,-28));
@@ -1058,7 +1076,7 @@ function rWt(){
   const months=[...new Set([...W,...ST,...R.filter(x=>x.date>=W[0].date),...G.filter(x=>x.date>=W[0].date),{date:t}].map(x=>x.date.slice(0,7)).filter(m=>m>=W[0].date.slice(0,7)))].sort().map(m=>({m,a:mean(W.filter(x=>x.date.startsWith(m)).map(x=>x.weight)),n:W.filter(x=>x.date.startsWith(m)).length,st:mean(ST.filter(x=>x.date.startsWith(m)).map(x=>x.steps))}));
   const diff=(x,p)=>{if(!p)return'<span class="sub">erste Messung</span>';const d=Math.round((x-p)*100)/100;return`<span class="${dCls(d,S)}" style="font-weight:600">${sgn(d,2)} kg</span><br><span class="sub">${sgn((x-p)/p*100,2)} %</span>`;};
   const ph=C.find(c=>c.from<=t&&t<=c.to),data=fW_(),hasK=data.some(x=>calForDate(x.date));
-  el.innerHTML=head('Gewicht',sgn(lW.weight-start)+' kg',`seit ${fd(first)}`)+`<div class="cols"><div>
+  el.innerHTML=head('Gewicht',sgn(lW.weight-start)+' kg',`seit ${fd(first)}`)+`<div class="cols"><div>${q}
   <section class="card"><div class="ct">Aktuell</div><div class="now-r"><div><div class="big" style="margin-top:10px">${num(lW.weight)} <small>kg</small></div><p class="sub" style="margin-top:4px">${relDate(end)==='Heute'?'heute':fd(end)}, Ø 7 Tage ${num(cur)} kg</p></div>${rate!==null?`<div class="m"><div class="ml">Tempo</div><div class="mv">${sgn(rate,2)} <small>kg</small></div><div class="ms">pro Woche</div></div>`:''}</div>
   <div class="cw" style="height:230px">${data.length>1?'<canvas id="wtC" role="img" aria-label="Gewichtsverlauf"></canvas>':'<p class="sub" style="padding-top:80px;text-align:center">In diesem Zeitraum gibt es zu wenige Messungen.</p>'}</div>
   <div class="chips" style="margin-top:12px">${[['30','30 Tage'],['90','90 Tage'],['all','Alles']].map(([v,l])=>`<button class="chip ${wfP===v?'on':''}" onclick="setWP('${v}')">${l}</button>`).join('')}${hasK?`<button class="chip ${showK?'on':''}" aria-pressed="${showK}" onclick="showK=!showK;rWt()">Kalorien</button>`:''}</div></section>
@@ -1068,7 +1086,7 @@ function rWt(){
   <details class="card"><summary>Alle ${W.length} Einträge ${icon('chv','chv')}</summary>${listMore('wMore',W.map(x=>`<div class="row row-tap" onclick="openEntry('weight','${esc(x.id)}')"><div class="gr"><b>${num(x.weight)} kg</b>${x.note?`<div class="note-txt">${esc(x.note)}</div>`:''}</div><span class="sub">${fd(x.date)}</span>${icon('chv','chv')}</div>`).reverse(),20,'Einträge')}</details>
   </div></div>`;
   balance('wt');drawMass();drawWm();dc('wtC');const cv=document.getElementById('wtC');if(!cv||!needChart())return;
-  const i0=W.length-data.length,g=cssv('--c-kg'),vals=data.map(x=>x.weight),lo=Math.min(...vals),hi=Math.max(...vals),showGoal=goal>=lo-4&&goal<=hi+4&&S.goalDir!=='maintain'||S.goalDir==='maintain';
+  const i0=W.length-data.length,g=cssv('--c-kg'),vals=data.map(x=>x.weight),lo=Math.min(...vals),hi=Math.max(...vals),showGoal=!(lite()&&!(getSettings().phases||[]).length)&&(goal>=lo-4&&goal<=hi+4&&S.goalDir!=='maintain'||S.goalDir==='maintain');
   const xy=f=>data.map((x,i)=>({x:Date.parse(x.date+'T12:00:00Z'),y:f(x,i)}));
   const ds=[{data:xy(x=>x.weight),borderColor:g+'55',borderWidth:1,pointRadius:data.length<40?2:0,pointBackgroundColor:g+'77'},{label:'avg',data:xy((x,i)=>Math.round(roll[i0+i]*100)/100),borderColor:g,borderWidth:3,pointRadius:0,tension:.3}];
   if(showGoal)ds.push({label:'goal',data:[{x:ds[0].data[0].x,y:goal},{x:ds[0].data[data.length-1].x,y:goal}],borderColor:cssv('--muted'),borderWidth:1.5,borderDash:[5,5],pointRadius:0});
@@ -1246,27 +1264,76 @@ function rAn(){
 }
 
 // ═══ GEMEINSAMES: Challenges und Profilbilder ════════════════
-// Liegt in appMeta: beide dürfen dort lesen und schreiben. Je Challenge und Bild ein eigenes Feld, damit nichts überschrieben wird
 let META={ch:{},ph:{},cq:{}};try{META=Object.assign(META,JSON.parse(localStorage.getItem('nf4:meta')||'{}'));}catch(e){}
-const PCOL=['--c-noah','--c-lelia','--p3','--p4','--p5','--p6'],ucv=u=>PCOL[Math.max(0,USERS.indexOf(u))%PCOL.length],UCOL=new Proxy({},{get:(_,u)=>`var(${ucv(u)})`});
+const PCOL=['--c-noah','--c-lelia','--p3','--p4','--p5','--p6'],ucv=u=>PCOL[pIdx(u)],UCOL=new Proxy({},{get:(_,u)=>`var(${ucv(u)})`});
 const okPhoto=s=>typeof s==='string'&&s.length<200000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s);
 const ava=(u,n)=>okPhoto(META.ph[u])?`<img class="pic" src="${META.ph[u]}" alt="${esc(u)}" style="width:${n}px;height:${n}px">`:`<span class="pic" aria-hidden="true" style="width:${n}px;height:${n}px;font-size:${Math.round(n*.42)}px;background:${UCOL[u]}">${esc(u[0])}</span>`;
 const okDate=s=>/^\d{4}-\d\d-\d\d$/.test(s);
 function okChall(c){return c&&typeof c==='object'&&/^\w+$/.test(c.id)&&Object.keys(DM).includes(c.m)&&okDate(c.from)&&okDate(c.to)&&typeof c.n==='string'&&typeof c.goal==='number'&&c.goal>0;}
 function setMeta(d){
-  const o={ch:{},ph:{},cq:{},gl:{},pl:{}};USERS.forEach(u=>{if(d['plan_'+u])o.pl[u]=parsePlan(d['plan_'+u]);if(d['goals_'+u])o.gl[u]=parseGoals(d['goals_'+u]);if(d['cheers_'+u])o.cq[u]=parseCheers(d['cheers_'+u]);});
+  const o={g:GID,ch:{},ph:{},cq:{},gl:{},pl:{}};PEOPLE.forEach(u=>{if(d['plan_'+u])o.pl[u]=parsePlan(d['plan_'+u]);if(d['goals_'+u])o.gl[u]=parseGoals(d['goals_'+u]);if(d['cheers_'+u])o.cq[u]=parseCheers(d['cheers_'+u]);});
   Object.keys(d).forEach(k=>{
     if(k.startsWith('ch_')&&d[k]){try{const c=JSON.parse(d[k]);if(okChall(c)&&'ch_'+c.id===k)o.ch[c.id]=c;}catch(e){}}
-    if(k.startsWith('photo_')&&okPhoto(d[k]))o.ph[k.slice(6)]=d[k];
+    if(k.startsWith('photo_')&&PEOPLE.includes(k.slice(6))&&okPhoto(d[k]))o.ph[k.slice(6)]=d[k];
   });
   if(JSON.stringify(o)===JSON.stringify(META))return;
   META=o;saveLS('nf4:meta',META);rSync();if(MY_USER)crSync(MY_USER,_readLocal(MY_USER));
 }
-async function pullMeta(){try{const x=await _db.collection('fitnessTracker').doc('appMeta').get();if(x.exists)setMeta(x.data());checkCheers();}catch(e){}}
+// ── Cloud: eigenes Fach <Name>_m (nur für mich) und je Gruppe eine Kopie groups/<id>/p/<konto>, die nur diese Gruppe lesen kann
+let OWN=null,GD={},_synced=false;var MY_UID=null;
+const OWNK=['photo','goals','plan','cheers'],SRV={source:'server'};
+const metaRef=()=>_db.collection('fitnessTracker').doc(MY_USER+'_m'),gRef=id=>_db.collection('groups').doc(id);
+function buildMeta(){
+  const f={},put=(u,x)=>OWNK.forEach(k=>{if(typeof x[k]==='string'&&x[k])f[k+'_'+u]=x[k];});
+  if(OWN)put(MY_USER,OWN);
+  PEOPLE.forEach(u=>{
+    if(u===MY_USER&&OWN)return;
+    const a=u===MY_USER?[]:GRP.flatMap(g=>{const m=g.m.find(x=>x.n===u),d=m&&GD[g.id]&&GD[g.id].p[m.id];return d?[d]:[];});
+    if(!a.length){if(META.ph[u])f['photo_'+u]=META.ph[u];if((META.gl||{})[u])f['goals_'+u]=JSON.stringify(META.gl[u]);if((META.pl||{})[u])f['plan_'+u]=JSON.stringify(META.pl[u]);if(META.cq[u])f['cheers_'+u]=JSON.stringify(META.cq[u]);return;}
+    put(u,a[0]);const c=new Map();a.forEach(d=>parseCheers(d.cheers||'[]').forEach(x=>c.set(x.id,x)));f['cheers_'+u]=JSON.stringify([...c.values()].sort((x,y)=>x.at-y.at));
+  });
+  if(GD[GID]){for(const k in GD[GID].c)if(k.startsWith('ch_'))f[k]=GD[GID].c[k];}
+  else if(META.g===GID)Object.values(META.ch).forEach(c=>f['ch_'+c.id]=JSON.stringify(c));
+  setMeta(f);
+}
+async function pullMeta(){
+  if(!_db||!MY_USER||!MY_UID)return;
+  try{
+    const d=await metaRef().get(SRV);
+    if(d.exists)OWN=d.data();
+    else{   // erster Start mit Gruppen: eigenes Bild, Ziele, Plan und Grüße aus dem alten gemeinsamen Fach übernehmen
+      const a=await _db.collection('fitnessTracker').doc('appMeta').get(SRV),x=a.exists?a.data():{},o={v:1};
+      OWNK.forEach(k=>{const v=x[k+'_'+MY_USER];if(typeof v==='string'&&v)o[k]=v;});
+      await metaRef().set(o,{merge:true});OWN=(await metaRef().get(SRV)).data();
+    }
+    const n={};
+    await Promise.all(GRP.map(async g=>{try{
+      const [p,c]=await Promise.all([gRef(g.id).collection('p').get(SRV),gRef(g.id).collection('c').doc('ch').get(SRV)]);
+      n[g.id]={p:Object.fromEntries(p.docs.map(q=>[q.id,q.data()])),c:c.exists?c.data():{}};
+    }catch(e){if(GD[g.id])n[g.id]=GD[g.id];}}));
+    GD=n;buildMeta();await pubAll();checkCheers();
+  }catch(e){}
+}
+// Was eine Gruppe von mir bekommt: Trainings, Ziele, Plan, Bild und nur Grüße an Leute aus genau dieser Gruppe
+function pubOf(g){
+  const nm=g.m.map(x=>x.n),o={v:1,...shareCopy(_readLocal(MY_USER))};['photo','goals','plan'].forEach(k=>o[k]=OWN[k]||'');
+  o.cheers=JSON.stringify(parseCheers(OWN.cheers||'[]').filter(c=>nm.includes(chTo(MY_USER,c))));return o;
+}
+async function pubAll(){
+  if(!OWN||!_synced||!_db||!MY_UID)return;const uid=MY_UID;
+  for(const g of [...GRP]){
+    if(!GD[g.id])continue;const o=pubOf(g),c=GD[g.id].p[uid];if(c&&Object.keys(o).every(k=>c[k]===o[k]))continue;
+    try{await gRef(g.id).collection('p').doc(uid).set(o);if(GD[g.id])GD[g.id].p[uid]=o;}catch(e){}
+  }
+}
 async function saveMeta(o){
   if(!_db||!_fbReady||!navigator.onLine){showToast('Dafür brauchst du gerade Internet');return false;}
+  const own={},ch={};for(const k in o){if(k.startsWith('ch_'))ch[k]=o[k];else own[k.split('_')[0]]=o[k];}
   try{
-    await Promise.race([_db.collection('fitnessTracker').doc('appMeta').set(o,{merge:true}),new Promise((_,r)=>setTimeout(()=>r(Error('timeout')),12000))]);
+    if(!OWN)await pullMeta();if(!OWN)throw Error('offline');
+    const a=[];if(Object.keys(own).length)a.push(metaRef().set(own,{merge:true}));
+    if(Object.keys(ch).length){if(!GID){showToast('Dafür brauchst du eine Gruppe');return false;}a.push(gRef(GID).collection('c').doc('ch').set(ch,{merge:true}));}
+    await Promise.race([Promise.all(a),new Promise((_,r)=>setTimeout(()=>r(Error('timeout')),12000))]);
     await pullMeta();return true;
   }catch(e){showToast('Hat nicht geklappt. Versuch es gleich noch mal');return false;}
 }
@@ -1504,7 +1571,7 @@ async function saveChall(id){
 async function delChall(id){if(!confirm('Dieses Ziel für alle löschen?'))return;if(await saveMeta({['ch_'+id]:''})){closeModal();rAll();showToast('Ziel gelöscht');}}
 
 // ═══ JAHRESZIELE: jede Person setzt eigene, gemessen aus den Einträgen ═══
-// Liegt in appMeta als goals_<Name>: alle sehen sie, jede Person ändert nur ihre
+// Eigenes Fach, die Gruppen bekommen eine Kopie: alle dort sehen sie, jede Person ändert nur ihre
 const YG={km:{n:'Kilometer laufen',ph:'750',t:g=>num(g,0)+' km laufen'},gym:{n:'Krafteinheiten',ph:'180',t:g=>int(g)+' Krafteinheiten'},hm:{n:'Halbmarathon unter',ph:'2:00',d:[21,22.5],km:21.0975,t:g=>'Halbmarathon unter '+ygT(g,1)},k10:{n:'10 km unter',ph:'50:00',d:[10,10.8],km:10,t:g=>'10 km unter '+ygT(g)}};
 const ygT=(m,h)=>{const s=Math.round(m*60),H=Math.floor(s/3600),M=Math.floor(s%3600/60),S=s%60,p=x=>String(x).padStart(2,'0');return h||H?H+':'+p(M)+(S||!h?':'+p(S):''):M+':'+p(S);};
 const ygP=(s,k)=>{const a=String(s).trim().split(/[:.]/).map(Number);if(!s.trim()||a.some(x=>isNaN(x)||x<0)||a.slice(1).some(x=>x>59))return null;return k==='hm'?a.length<2?null:a[0]*60+a[1]+(a[2]||0)/60:a.length>2?a[0]*60+a[1]+a[2]/60:a[0]+(a[1]||0)/60;};
@@ -1531,7 +1598,7 @@ function ygCard(){
   return`<section class="card k-run ygc"><div class="hd"><span class="ct" data-i="Jahresziele">Jahresziele ${y}</span>${me&&g?'<button class="tbtn" style="padding:0" onclick="openGoals()">Ändern</button>':`<span>${on?leftTxt(ISO(),y+'-12-31'):'ab 1. Januar'}</span>`}</div>${g?Object.keys(YG).filter(k=>g[k]).map(k=>ygRow(d,k,g[k],y)).join('')+(on&&(g.km||g.gym)?'<p class="sub ygl">Der Strich zeigt, wie weit das Jahr schon ist.</p>':''):me?`<p class="sub" style="margin-top:8px">Was willst du ${y} schaffen?</p><button class="lbtn" style="margin-top:10px" onclick="openGoals()">Ziele festlegen</button>`:`<p class="sub" style="margin-top:8px">${esc(u)} hat noch keine Ziele festgelegt.</p>`}</section>`;
 }
 function openGoals(){
-  if(!MY_USER)return;const y=ygYear(MY_USER),g=ygOf(MY_USER,y),s=g||(MY_USER===USERS[0]&&y===2027?{km:750,gym:180,hm:120}:{}),c=openSheet(),v=k=>!s[k]?'':YG[k].d?ygT(s[k],k==='hm'):String(s[k]).replace('.',',');
+  if(!MY_USER)return;const y=ygYear(MY_USER),g=ygOf(MY_USER,y),s=g||(MY_USER==='Noah'&&y===2027?{km:750,gym:180,hm:120}:{}),c=openSheet(),v=k=>!s[k]?'':YG[k].d?ygT(s[k],k==='hm'):String(s[k]).replace('.',',');
   c.innerHTML=`<div class="mt">Deine Jahresziele ${y}</div><p class="sub">Was du leer lässt, zählt nicht. Gemessen wird automatisch aus deinen Einträgen.</p>${Object.keys(YG).map(k=>`<label class="fl" for="yg_${k}">${YG[k].n}${k==='hm'?' (Stunden:Minuten)':k==='k10'?' (Minuten:Sekunden)':''}</label><input type="text" inputmode="${YG[k].d?'text':'decimal'}" autocomplete="off" id="yg_${k}" placeholder="${YG[k].ph}" value="${v(k)}">`).join('')}<button class="sbtn" id="ygS" onclick="saveGoals(${y})">Speichern</button><button class="cxl" onclick="closeModal()">Abbrechen</button>`;
 }
 async function saveGoals(y){
@@ -1543,7 +1610,7 @@ async function saveGoals(y){
 
 const wdI=d=>(new Date(d+'T12:00:00Z').getUTCDay()+6)%7;
 // ═══ WOCHENPLAN: planen, abhaken, Woche für Woche ════════════
-// Liegt in appMeta als plan_<Name>: s = „jede Woche so“ ab einem Montag, w = einzelne Wochen.
+// Eigenes Fach, die Gruppen bekommen eine Kopie. s = „jede Woche so“ ab einem Montag, w = einzelne Wochen.
 // Geschafft ist, was eingetragen ist. Abhaken legt deshalb den Eintrag an, nichts wird doppelt geführt
 const WDS=['Mo','Di','Mi','Do','Fr','Sa','So'],WDF=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
 let plO=0;
@@ -1757,38 +1824,137 @@ function openCR(){
 }
 // ═══ EINLADUNGEN: Link senden, Name und Passwort wählen, fertig ═══
 // Cloud: invites/<code> (einmal benutzbar, 14 Tage gültig), names/<Name> (jeder Name nur einmal), members/<uid> (Name zum Konto)
-const NAME_RE=/^[A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]{1,19}$/,INV_DAYS=14;
+const INV_DAYS=14;
 // Name → interne Anmeldeadresse. Niemand braucht eine echte Mailadresse
 const mailOf=n=>n.trim().toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9-]/g,'')+'@fitness.example';
 const capName=s=>{s=s.trim().replace(/\s+/g,'');return s.charAt(0).toUpperCase()+s.slice(1);};
-function addMembers(l){
-  let ch=false;(l||[]).forEach(m=>{if(!m||!NAME_RE.test(m.n)||AUTH_UIDS[m.id])return;if(Object.values(AUTH_UIDS).includes(m.n))return;AUTH_UIDS[m.id]=m.n;ch=true;});
-  USERS.splice(0,USERS.length,...new Set(Object.values(AUTH_UIDS)));return ch;
+const gOther=g=>g.m.map(x=>x.n).filter(n=>n!==MY_USER),gLabel=g=>g.n||(gOther(g).length?gOther(g).join(', '):'Neue Gruppe');
+const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function pullGroups(){
+  if(!_db||!MY_UID)return false;
+  const f2=g=>g.m.length===2&&g.m.every(x=>FIRST2.includes(x.n))?1:0;   // Noah und Lelia zuerst
+  let l;try{   // nur vom Server: offline käme sonst eine leere Liste zurück
+    const q=await _db.collection('groups').where('members','array-contains',MY_UID).get(SRV);
+    l=q.docs.map(d=>{const x=d.data(),nm=x.names||{};return{id:d.id,n:x.name||'',o:x.owner,at:x.at&&x.at.seconds||0,m:x.members.map(u=>({id:u,n:nm[u]})).filter(y=>NAME_RE.test(y.n||''))};}).filter(okGrp).sort((a,b)=>f2(b)-f2(a)||a.at-b.at||a.id.localeCompare(b.id));
+  }catch(e){return false;}
+  const ids=a=>new Set(a.flatMap(g=>g.m.map(x=>x.id))),now=ids(l),had=GRP.length,lost=[...ids(GRP)].filter(x=>!now.has(x)&&x!==MY_UID),ch=JSON.stringify(l)!==JSON.stringify(GRP);
+  if(lost.length&&bbList().some(x=>lost.includes(x))){const b=bbList().filter(x=>!lost.includes(x));try{await _db.collection('fitnessTracker').doc(MY_USER).set({bb:b},{merge:true});bbStore(b);}catch(e){return false;}}   // keine gemeinsame Gruppe mehr: auch kein Best Buddy
+  if(ch){GRP=l;saveLS('nf4:grp',l);calcPeople();}
+  if(l.length||had)forget();
+  if(ch){if(!PEOPLE.includes(ACTIVE_USER)){ACTIVE_USER=MY_USER;localStorage.setItem('nf4:activeUser',MY_USER);loadData();}buildMeta();rAll();}
+  return true;
 }
-async function pullMembers(){
-  if(!_db)return;
-  try{const q=await _db.collection('members').get(),l=q.docs.map(d=>({id:d.id,n:d.data().name,at:d.data().at?.seconds||0})).sort((a,b)=>a.at-b.at).map(({id,n})=>({id,n}));
-    saveLS('nf4:mem',l);if(addMembers(l))rAll();}catch(e){}
-}
+// Daten von Leuten, mit denen ich keine Gruppe mehr teile, von diesem Gerät entfernen
+function forget(){Object.keys(localStorage).forEach(k=>{const m=/^nf4:(?:fw|fr|fg|fs|fe|c|cs|tc|settings|base|backup|localTs|lvl):(.+)$/.exec(k);if(m&&m[1]!==MY_USER&&!PEOPLE.includes(m[1]))localStorage.removeItem(k);});localStorage.removeItem('nf4:mem');localStorage.removeItem('nf4:users');}
 async function memberOf(uid){
-  try{const d=await _db.collection('members').doc(uid).get();if(!d.exists)return null;const n=d.data().name;if(!NAME_RE.test(n))return null;addMembers([{id:uid,n}]);return n;}catch(e){return null;}
+  try{const d=await _db.collection('members').doc(uid).get();if(!d.exists)return null;const n=d.data().name;if(!NAME_RE.test(n)||FIRST2.includes(n))return null;setLite(d.data().w===true);return n;}catch(e){return null;}
 }
-async function invite(){
-  if(!_db||!MY_USER)return showToast('Einladen geht nur mit Internetverbindung');
-  const code=[...crypto.getRandomValues(new Uint8Array(24))].map(b=>b.toString(16).padStart(2,'0')).join('');
-  try{await _db.collection('invites').doc(code).set({by:MY_USER,at:firebase.firestore.FieldValue.serverTimestamp(),used:false});}
-  catch(e){return showToast('Das ist in Firebase noch nicht freigeschaltet');}
+// Einmalige Umstellung, nur in Noahs App: jede bisherige Person bekommt eine eigene Gruppe mit Noah.
+// Reihenfolge: sichern, kopieren, prüfen, erst dann das alte gemeinsame Fach leeren
+async function migGroups(){
+  if(MY_USER!=='Noah')return;
+  const fT=_db.collection('fitnessTracker'),ar=fT.doc('appMeta'),a=await ar.get(SRV);if(!a.exists||a.data().grp)return;
+  const d=a.data(),ts=()=>firebase.firestore.FieldValue.serverTimestamp(),mine=async()=>(await _db.collection('groups').where('members','array-contains',MY_UID).get(SRV)).docs.map(x=>({id:x.id,...x.data()}));
+  const alt=fT.doc('appMeta_alt');if(!(await alt.get(SRV)).exists)await alt.set(d);
+  const lel=Object.keys(AUTH_UIDS).find(k=>AUTH_UIDS[k]==='Lelia'),ppl=[{id:lel,n:'Lelia'},...(await _db.collection('members').get(SRV)).docs.map(x=>({id:x.id,n:x.data().name})).filter(x=>NAME_RE.test(x.n))];
+  const have=await mine();
+  for(const p of ppl){
+    const o={v:1};OWNK.forEach(k=>{const v=d[k+'_'+p.n];if(typeof v==='string'&&v)o[k]=v;});
+    try{await fT.doc(p.n+'_m').set(o);}catch(e){if(e.code!=='permission-denied')throw e;}   // gibt es schon: die Person hat selbst übernommen
+    if(!have.some(g=>g.members.includes(p.id)))await gRef('mit_'+p.id).set({name:'',owner:MY_UID,members:[MY_UID,p.id],names:{[MY_UID]:MY_USER,[p.id]:p.n},at:ts()});
+  }
+  const own={v:1};OWNK.forEach(k=>{const v=d[k+'_Noah'];if(typeof v==='string'&&v)own[k]=v;});if(!(await metaRef().get(SRV)).exists)await metaRef().set(own);
+  const now=await mine(),lg=now.find(g=>g.members.includes(lel)),ch=Object.fromEntries(Object.entries(d).filter(([k,v])=>k.startsWith('ch_')&&v));
+  if(Object.keys(ch).length){const r=gRef(lg.id).collection('c').doc('ch');await r.set(ch,{merge:true});const b=(await r.get(SRV)).data();if(Object.keys(ch).some(k=>!b[k]))throw Error('Ziele fehlen');}
+  if(ppl.some(p=>!now.some(g=>g.members.includes(p.id)))||!(await alt.get(SRV)).exists)throw Error('Gruppen unvollständig');
+  await ar.set({version:d.version||APP_VERSION,updatedAt:new Date().toISOString(),grp:1});
+}
+function setGroup(id){if(!GRP.some(g=>g.id===id))return;GID=id;localStorage.setItem('nf4:gid',id);calcPeople();duM2='';duK='';buildMeta();rDu();}
+const gSwitch=()=>GRP.length<2?'':`<div class="gsw" role="group" aria-label="Gruppe wählen">${GRP.map(g=>`<button type="button" class="${g.id===GID?'on':''}" aria-pressed="${g.id===GID}" onclick="setGroup('${g.id}')">${esc(gLabel(g))}</button>`).join('')}</div>`;
+
+// ── Einladen: erst die Gruppe, dann der Link ──
+function openInvite(){
+  if(!_db||!_fbReady||!MY_UID)return showToast('Einladen geht nur mit Internetverbindung');
+  const own=GRP.filter(g=>g.o===MY_UID);
+  openSheet().innerHTML=`<div class="mt">In welche Gruppe?</div><p class="sub" style="margin-bottom:12px">In einer Gruppe sehen sich alle gegenseitig. Andere Gruppen bleiben unsichtbar.</p>
+  ${own.length?`<div class="sec-card" style="margin-bottom:16px">${own.map(g=>`<button class="row row-tap" onclick="invite('${g.id}')"><span class="ic">${icon('ppl')}</span><span class="gr">${esc(gLabel(g))}<span class="sub" style="display:block">${gOther(g).length?'Du, '+gOther(g).join(', '):'Noch niemand dabei'}</span></span>${icon('chv','chv')}</button>`).join('')}</div>`:''}
+  <label class="fl" for="gN">Neue Gruppe</label><input type="text" id="gN" maxlength="24" placeholder="Name, z. B. Sportcrew" autocomplete="off"><button class="sbtn" id="gB" onclick="newGroup()">Gruppe anlegen und einladen</button>${MY_USER==='Noah'?`<p class="sub" style="margin:22px 2px 6px">Ohne Gruppe</p><div class="sec-card"><button class="row row-tap" onclick="inviteW()"><span class="ic">${icon('scale')}</span><span class="gr">Nur Gewicht<span class="sub" style="display:block">Die Person bekommt nur die Gewichtsseite. In der App sieht niemand ihre Daten, und sie sieht niemanden</span></span>${icon('chv','chv')}</button></div>`:''}<button class="cxl" onclick="closeModal()">Abbrechen</button>`;
+}
+// Einladung nur für die Gewichtsseite: keine Gruppe, jede Person sieht nur sich selbst
+async function inviteW(){
+  if(!_db)return showToast('Einladen geht nur mit Internetverbindung');const code=rnd(24);
+  try{await _db.collection('invites').doc(code).set({by:MY_USER,at:firebase.firestore.FieldValue.serverTimestamp(),used:false,w:true});}
+  catch(e){return showToast('Hat nicht geklappt. Versuch es gleich noch mal');}
+  const url=location.origin+location.pathname+'?invite='+code;
+  openSheet().innerHTML=`<div class="mt">Einladung „Nur Gewicht“</div><p style="margin-bottom:10px">Schick diesen Link an <b>eine</b> Person. Er funktioniert einmal und ist ${INV_DAYS} Tage gültig.</p><code class="cp" id="cpI">${esc(url)}</code>
+  <button class="sbtn" onclick="shareInv()">Link senden</button><button class="tbtn" onclick="copyTxt('cpI')">Link kopieren</button><button class="lbtn" style="margin-top:12px" onclick="inviteW()">Nächsten Link „Nur Gewicht“</button>
+  <p class="sub" style="margin-top:12px">Die Person sieht nur ihre eigene Gewichtsseite. Ihre Daten sieht sonst niemand in der App, auch du nicht. Lädst du sie später in eine Gruppe ein, bekommt sie die ganze App.</p><button class="cxl" onclick="closeModal()">Fertig</button>`;
+  window._inv={url,txt:`${MY_USER} lädt dich zu Pulsar ein, einem einfachen Gewichtstracker. Link öffnen, Namen und Passwort wählen, fertig:`};
+}
+async function newGroup(){
+  const n=document.getElementById('gN').value.trim(),b=document.getElementById('gB');if(!n)return showToast('Gib der Gruppe einen Namen');b.disabled=true;
+  const id=rnd(12);
+  try{await gRef(id).set({name:n,owner:MY_UID,members:[MY_UID],names:{[MY_UID]:MY_USER},at:firebase.firestore.FieldValue.serverTimestamp()});}
+  catch(e){b.disabled=false;return showToast('Hat nicht geklappt. Versuch es gleich noch mal');}
+  await pullGroups();pullMeta();await invite(id);
+}
+async function invite(gid){
+  const g=GRP.find(x=>x.id===gid);if(!g||!_db)return showToast('Einladen geht nur mit Internetverbindung');
+  const code=rnd(24);
+  try{await _db.collection('invites').doc(code).set({by:MY_USER,at:firebase.firestore.FieldValue.serverTimestamp(),used:false,gid,gn:g.n});}
+  catch(e){return showToast('Hat nicht geklappt. Versuch es gleich noch mal');}
   const url=location.origin+location.pathname+'?invite='+code,txt=`${MY_USER} lädt dich zu Pulsar ein. Link öffnen, Namen und Passwort wählen, fertig:`;
-  openSheet().innerHTML=`<div class="mt">Freund einladen</div><p style="margin-bottom:10px">Schick diesen Link an eine Person. Er funktioniert einmal und ist ${INV_DAYS} Tage gültig.</p><code class="cp" id="cpI">${esc(url)}</code>
-  <button class="sbtn" onclick="shareInv()">Link senden</button><button class="tbtn" onclick="copyTxt('cpI')">Link kopieren</button>
-  <p class="sub" style="margin-top:12px">Neue Leute sehen von dir erst mal nur deine Trainings. Unter „Freunde“ kannst du sie zum Best Buddy machen.</p><button class="cxl" onclick="closeModal()">Fertig</button>`;
+  openSheet().innerHTML=`<div class="mt">Einladung für „${esc(gLabel(g))}“</div><p style="margin-bottom:10px">Schick diesen Link an <b>eine</b> Person. Er funktioniert einmal und ist ${INV_DAYS} Tage gültig.</p><code class="cp" id="cpI">${esc(url)}</code>
+  <button class="sbtn" onclick="shareInv()">Link senden</button><button class="tbtn" onclick="copyTxt('cpI')">Link kopieren</button><button class="lbtn" style="margin-top:12px" onclick="invite('${gid}')">Nächsten Link für diese Gruppe</button>
+  <p class="sub" style="margin-top:12px">Wer beitritt, sieht nur Leute aus dieser Gruppe: Trainings, Jahresziele, Wochenplan und Profilbild. Gewicht und Schritte sieht nur, wer Best Buddy ist.</p><button class="cxl" onclick="closeModal()">Fertig</button>`;
   window._inv={url,txt};
+}
+// Wer schon ein Konto hat, tritt über denselben Link nur der Gruppe bei
+async function askJoin(code){
+  let d=null;try{const x=await _db.collection('invites').doc(code).get();d=x.exists?x.data():null;}catch(e){}
+  if(d&&d.w)return showToast('Dieser Link ist für neue Konten, du hast schon eins');
+  if(!d||d.used||!d.gid||d.at&&Date.now()-d.at.seconds*1000>INV_DAYS*864e5)return showToast('Dieser Link ist schon benutzt oder abgelaufen');
+  if(GRP.some(g=>g.id===d.gid))return showToast('Du bist schon in dieser Gruppe');
+  openSheet().innerHTML=`<div class="mt">${esc(d.by)} lädt dich ein</div><p style="margin-bottom:12px">${d.gn?`Gruppe <b>„${esc(d.gn)}“</b>. `:''}Alle in der Gruppe sehen dann deine Trainings, Jahresziele, deinen Wochenplan und dein Profilbild, und du ihre.</p><button class="sbtn" id="ajB">Beitreten</button><button class="cxl" onclick="closeModal()">Nicht beitreten</button>`;
+  document.getElementById('ajB').onclick=async e=>{
+    e.target.disabled=true;const w=_db.batch();joinOps(w,code,d.gid,MY_UID,MY_USER);
+    try{await w.commit();GID=d.gid;localStorage.setItem('nf4:gid',GID);await pullEverything();closeModal();rAll();showToast('Du bist dabei');}catch(x){e.target.disabled=false;showToast('Hat nicht geklappt. Versuch es gleich noch mal');}
+  };
+}
+function joinOps(w,code,gid,uid,n){
+  const F=firebase.firestore.FieldValue;
+  w.update(_db.collection('invites').doc(code),{used:true,usedBy:uid,name:n});
+  if(gid)w.update(gRef(gid),{members:F.arrayUnion(uid),['names.'+uid]:n,inv:code});
+}
+// ── Gruppe verwalten ──
+function openGroup(id){
+  const g=GRP.find(x=>x.id===id);if(!g)return openFriends();const own=g.o===MY_UID;
+  openSheet().innerHTML=`<div class="mt">${esc(gLabel(g))}</div>${own?`<label class="fl" for="gR">Name der Gruppe</label><input type="text" id="gR" maxlength="24" value="${esc(g.n)}" placeholder="${esc(gLabel(g))}" autocomplete="off"><button class="tbtn" onclick="renGroup('${id}')">Namen speichern</button>`:''}
+  <div class="sec-card" style="margin-top:10px">${g.m.map(x=>`<div class="msr">${ava(x.n,38)}<b>${x.n}${x.n===MY_USER?' (ich)':''}</b>${own&&x.id!==MY_UID?`<button type="button" style="color:var(--red);font-size:14px" onclick="rmMember('${id}','${x.id}')">Entfernen</button>`:''}</div>`).join('')}</div>
+  ${own?`<button class="sbtn" onclick="invite('${id}')">Jemanden in diese Gruppe einladen</button>${g.m.length===1?`<button class="cxl" style="color:var(--red)" onclick="delGroup('${id}')">Gruppe löschen</button>`:''}`:`<button class="cxl" style="color:var(--red)" onclick="rmMember('${id}','${MY_UID}')">Gruppe verlassen</button>`}<button class="cxl" onclick="openFriends()">Zurück</button>`;
+}
+async function grpDo(f,msg,back){
+  if(!_db||!_fbReady||!navigator.onLine)return showToast('Dafür brauchst du gerade Internet');
+  try{await f();await pullGroups();await pullMeta();back();showToast(msg);}catch(e){showToast('Hat nicht geklappt. Versuch es gleich noch mal');}
+}
+const renGroup=id=>grpDo(()=>gRef(id).update({name:document.getElementById('gR').value.trim()}),'Gespeichert',()=>openGroup(id));
+function rmMember(id,uid){
+  const g=GRP.find(x=>x.id===id),me=uid===MY_UID,n=g&&g.m.find(x=>x.id===uid)?.n;if(!n)return;
+  if(!confirm(me?'Gruppe verlassen? Ihr seht euch dann nicht mehr. Deine eigenen Daten bleiben.':`${n} aus der Gruppe entfernen? ${n} sieht dann niemanden aus dieser Gruppe mehr, behält aber alle eigenen Daten.`))return;
+  const F=firebase.firestore.FieldValue,w=_db.batch();w.delete(gRef(id).collection('p').doc(uid));w.update(gRef(id),{members:F.arrayRemove(uid),['names.'+uid]:F.delete()});
+  return grpDo(()=>w.commit(),me?'Du bist nicht mehr in der Gruppe':n+' ist nicht mehr in der Gruppe',()=>me?openFriends():openGroup(id));
+}
+function delGroup(id){
+  if(!confirm('Diese leere Gruppe löschen? Gemeinsame Ziele der Gruppe sind dann weg.'))return;
+  const w=_db.batch();w.delete(gRef(id).collection('p').doc(MY_UID));w.delete(gRef(id).collection('c').doc('ch'));w.delete(gRef(id));
+  return grpDo(()=>w.commit(),'Gruppe gelöscht',openFriends);
 }
 function shareInv(){const i=window._inv;if(!i)return;if(navigator.share)navigator.share({title:'Pulsar',text:i.txt,url:i.url}).catch(()=>{});else copyTxt('cpI');}
 
 // ── Beitreten über den Link ──
 let _joining=false,_invCode=new URLSearchParams(location.search).get('invite');
 if(_invCode&&!/^[a-f0-9]{48}$/.test(_invCode))_invCode=null;
+const invKeep=()=>{try{sessionStorage.setItem('nf4:inv',_invCode);}catch(e){}location.href=location.pathname;};
 async function waitDb(){for(let i=0;i<60&&!_db;i++)await new Promise(r=>setTimeout(r,250));return _db;}
 async function showJoin(){
   const box=document.querySelector('#login-screen form');if(!box)return;
@@ -1798,26 +1964,26 @@ async function showJoin(){
   if(!await waitDb()){document.getElementById('jn-h').textContent='Keine Verbindung. Bitte später nochmal öffnen.';return;}
   let d=null;try{const x=await _db.collection('invites').doc(_invCode).get();d=x.exists?x.data():null;}catch(e){}
   const old=d&&d.at&&Date.now()-d.at.seconds*1000>INV_DAYS*864e5;
-  if(!d||d.used||old){box.innerHTML+=`<p style="margin-bottom:8px">Dieser Link ist schon benutzt oder abgelaufen.</p><p class="sub">Frag ${d?esc(d.by):'die Person, die dich eingeladen hat,'} nach einem neuen Link. Hast du schon ein Konto? Dann <a href="${location.pathname}">hier anmelden</a>.</p>`;document.getElementById('jn-h').remove();return;}
-  window._invBy=d.by;
-  document.getElementById('jn-h').outerHTML=`<p style="font-size:19px;font-weight:700;margin-bottom:4px">${esc(d.by)} lädt dich ein</p><p class="sub" style="margin-bottom:16px">Wähl einen Namen und ein Passwort, dann bist du drin.</p>`;
+  if(!d||d.used||old||!d.gid&&!d.w){box.innerHTML+=`<p style="margin-bottom:8px">Dieser Link ist schon benutzt oder abgelaufen.</p><p class="sub">Frag ${d?esc(d.by):'die Person, die dich eingeladen hat,'} nach einem neuen Link. Hast du schon ein Konto? Dann <a href="${location.pathname}">hier anmelden</a>.</p>`;document.getElementById('jn-h').remove();return;}
+  window._invBy=d.by;window._invG=d.gid;window._invW=d.w===true;
+  document.getElementById('jn-h').outerHTML=`<p style="font-size:19px;font-weight:700;margin-bottom:4px">${esc(d.by)} lädt dich ein</p><p class="sub" style="margin-bottom:16px">${d.gn?`Gruppe „${esc(d.gn)}“. `:''}Wähl einen Namen und ein Passwort, dann bist du drin.</p>`;
   box.insertAdjacentHTML('beforeend',`<label class="fl" for="jn-n">Name</label><input id="jn-n" type="text" autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="20">
   <label class="fl" for="jn-p">Passwort</label><input id="jn-p" type="password" autocomplete="new-password" minlength="6">
   <div class="jn-tip"><b>Name:</b> bitte deinen Vornamen.<br><b>Passwort:</b> irgendein einfaches, mindestens 6 Zeichen. Bitte <b>nicht</b> eins von deinen echten Passwörtern.</div>
-  <div id="jn-msg" role="alert" style="min-height:20px;font-size:14px;color:var(--red);margin:10px 0 0"></div><button id="jn-b" type="submit" class="sbtn">Los geht’s</button>`);
+  <div id="jn-msg" role="alert" style="min-height:20px;font-size:14px;color:var(--red);margin:10px 0 0"></div><button id="jn-b" type="submit" class="sbtn">Los geht’s</button><p class="sub" style="margin-top:14px">${d.w?'Du bekommst deinen eigenen Gewichtstracker. In der App siehst nur du deine Werte.':'Alle in der Gruppe sehen sich gegenseitig: Trainings, Jahresziele, Wochenplan und Profilbild. Gewicht und Schritte bleiben privat.'}</p>${d.w?`<a class="tbtn" href="${location.pathname}">Ich habe schon ein Konto</a>`:'<button type="button" class="tbtn" onclick="invKeep()">Ich habe schon ein Konto</button>'}`);
 }
 async function doJoin(ev){
   ev.preventDefault();const m=t=>document.getElementById('jn-msg').textContent=t,N=capName(document.getElementById('jn-n').value),pw=document.getElementById('jn-p').value,b=document.getElementById('jn-b');
   if(!NAME_RE.test(N))return m('Bitte nur deinen Vornamen, mindestens 2 Buchstaben.');
-  if(USERS.includes(N)||['Noah','Lelia'].includes(N))return m(`„${N}“ gibt es schon. Häng den ersten Buchstaben deines Nachnamens an, z. B. ${N}B.`);
+  if(FIRST2.includes(N))return m(`„${N}“ gibt es schon. Häng den ersten Buchstaben deines Nachnamens an, z. B. ${N}B.`);
   if(pw.length<6)return m('Das Passwort braucht mindestens 6 Zeichen.');
   b.disabled=true;m('');_joining=true;let cred=null;
   try{
     cred=await firebase.auth().createUserWithEmailAndPassword(mailOf(N),pw);
     const uid=cred.user.uid,w=_db.batch();
-    w.update(_db.collection('invites').doc(_invCode),{used:true,usedBy:uid,name:N});
+    joinOps(w,_invCode,window._invG,uid,N);
     w.set(_db.collection('names').doc(N),{uid});
-    w.set(_db.collection('members').doc(uid),{name:N,by:window._invBy,at:firebase.firestore.FieldValue.serverTimestamp(),inv:_invCode});
+    w.set(_db.collection('members').doc(uid),{name:N,by:window._invBy,at:firebase.firestore.FieldValue.serverTimestamp(),inv:_invCode,...(window._invW?{w:true}:{})});
     await w.commit();
   }catch(e){
     const c=e.code||'';if(cred)try{await cred.user.delete();}catch(x){}
@@ -1833,7 +1999,7 @@ async function doJoin(ev){
 // ═══ EINFÜHRUNG beim ersten Öffnen ═══
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,isStand=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function tourSlides(){
-  const n=MY_USER||'',S=[
+  const n=MY_USER||'',L=lite();let S=[
     ['👋',`Hi ${esc(n)}!`,'Pulsar ist euer gemeinsamer Fitness-Tracker. In einer Minute zeige ich dir, wo was ist.'],
     ['🏠','Heute','Dein Gewicht von heute, deine Woche als Kalender mit Plan, deine Kacheln für Laufen, Gym und Schritte und ganz unten dein Jahr als Song.'],
     ['➕','Eintragen','Mit dem runden Plus unten rechts trägst du Läufe, Radfahren, Gym, Gewicht und Auszeiten ein. Du kannst auch einfach reinsprechen.'],
@@ -1843,7 +2009,8 @@ function tourSlides(){
     ['👤','Profil','Oben rechts auf dein Bild: Ziele fürs Jahr, wer was von dir sieht, Aussehen hell oder dunkel und deine Daten.'],
     ['📲','Als App auf den Home-Bildschirm',isStand()?'Erledigt, du nutzt Pulsar schon als App. ✓':isIOS?'In Safari unten auf <b>Teilen</b> tippen (Quadrat mit Pfeil), dann <b>„Zum Home-Bildschirm“</b> und <b>„Hinzufügen“</b>. Danach Pulsar nur noch über das neue Symbol öffnen und einmal anmelden.':'Im Browser-Menü (⋮) auf <b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b> tippen. Danach Pulsar über das neue Symbol öffnen.'],
   ];
-  if(isIOS)S.push(['👣','Schritte aus Apple Health','Deine Schritte kommen jeden Tag von selbst in die App. Das richtest du einmal ein, am besten <b>nachdem</b> Pulsar auf dem Home-Bildschirm ist.',`<button class="tr-x" onclick="tourEnd();connectStepsTour()">Jetzt verbinden</button>`]);
+  if(L)S=[['👋',`Hi ${esc(n)}!`,'Pulsar ist dein Gewichtstracker. In der App siehst nur du deine Werte.'],['⚖️','Gewicht','Oben trägst du dein Gewicht von heute ein. Darunter siehst du deinen Verlauf, dein Tempo und jeden Monat im Vergleich.'],['👤','Profil','Hier stehen dein Zielgewicht, Aussehen hell oder dunkel und deine Daten.'],S[S.length-1]];
+  if(isIOS&&!L)S.push(['👣','Schritte aus Apple Health','Deine Schritte kommen jeden Tag von selbst in die App. Das richtest du einmal ein, am besten <b>nachdem</b> Pulsar auf dem Home-Bildschirm ist.',`<button class="tr-x" onclick="tourEnd();connectStepsTour()">Jetzt verbinden</button>`]);
   S.push(['🚀','Los geht’s','Trag als Erstes dein Gewicht ein. Die Einführung findest du jederzeit wieder im Profil.']);
   return S;
 }
@@ -1864,16 +2031,16 @@ function maybeTour(){if(!MY_USER||_tourOn||localStorage.getItem('nf4:tour:'+MY_U
 
 function openData(){
   const r=(i,t,s,fn)=>`<button class="row row-tap" onclick="${fn}"><span class="ic">${icon(i)}</span><span class="gr">${t}<span class="sub" style="display:block">${s}</span></span>${icon('chv','chv')}</button>`;
-  openSheet().innerHTML=`<div class="mt">Daten und Backup</div><div class="sec-card">${r('table','Excel-Export','Woche, Monat oder Jahr','openExcelModal()')}${r('down','Backup speichern','Alle Daten als Datei','exportData()')}${canEdit()?`<label class="row row-tap"><span class="ic">${icon('up')}</span><span class="gr">Datei importieren<span class="sub" style="display:block">Backup oder Schritte</span></span>${icon('chv','chv')}<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label>${r('back','Früheren Stand wiederherstellen','Automatische Kopien auf diesem Gerät','openBackupRestoreModal()')}`:''}${MY_USER&&ACTIVE_USER===MY_USER?r('info','Zugang für Claude',_crDoc?'An: Claude kann deine Daten lesen':'Aus','openCR()'):''}</div><button class="cxl" onclick="closeModal()">Schließen</button>`;
+  openSheet().innerHTML=`<div class="mt">Daten und Backup</div><div class="sec-card">${r('table','Excel-Export','Woche, Monat oder Jahr','openExcelModal()')}${r('down','Backup speichern','Alle Daten als Datei','exportData()')}${canEdit()?`<label class="row row-tap"><span class="ic">${icon('up')}</span><span class="gr">Datei importieren<span class="sub" style="display:block">Backup oder Schritte</span></span>${icon('chv','chv')}<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label>${r('back','Früheren Stand wiederherstellen','Automatische Kopien auf diesem Gerät','openBackupRestoreModal()')}`:''}${MY_USER&&ACTIVE_USER===MY_USER&&!lite()?r('info','Zugang für Claude',_crDoc?'An: Claude kann deine Daten lesen':'Aus','openCR()'):''}</div><button class="cxl" onclick="closeModal()">Schließen</button>`;
 }
 function rPf(){
   const th=localStorage.getItem('nf4:theme')||'auto',S=getSettings(),E=effS(S),r=(i,t,s,fn)=>`<button class="row row-tap" onclick="${fn}"><span class="ic">${icon(i)}</span><span class="gr">${t}${s?`<span class="sub" style="display:block">${s}</span>`:''}</span>${icon('chv','chv')}</button>`;
   document.getElementById('p-pf').innerHTML=head('Profil',MY_USER||'')+`<div class="cols" data-fix="1"><div>
   <section class="card" style="display:flex;flex-direction:row;align-items:center;justify-content:flex-start!important;gap:16px">${ava(ACTIVE_USER,76)}<div style="min-width:0"><div class="h2" style="margin:0">${ACTIVE_USER}</div>${canEdit()?`<label class="tbtn" style="display:inline-flex;align-items:center;cursor:pointer">${META.ph[MY_USER]?'Bild ändern':'Profilbild hinzufügen'}<input type="file" accept="image/*" style="display:none" onchange="pickPhoto(this)"></label>${META.ph[MY_USER]?'<button class="tbtn" style="color:var(--red);margin-left:18px" onclick="delPhoto()">Entfernen</button>':''}`:`<p class="sub" style="margin-top:3px">${isLim()?EF+' Teilt Trainings mit dir':EB+' Teilt alles mit dir'}</p>`}</div></section>
-  <div><p class="sub" style="margin:0 2px 6px">Wessen Daten ansehen?</p><div class="seg" style="margin:0${USERS.length>3?';flex-wrap:wrap;border-radius:22px':''}">${USERS.map(u=>`<button style="${USERS.length>3?'flex:1 0 30%':''}" class="${u===ACTIVE_USER?'on':''}" onclick="switchUser('${u}')">${u}${u===MY_USER?' (ich)':''}</button>`).join('')}</div></div>
-  ${innerWidth<820?ygCard():''}
-  <div class="sec-card">${canEdit()&&others(MY_USER).length?r('ppl','Freunde',bbTxt(),'openFriends()'):''}${isLim()?'':r('goal','Ziele und Phasen',E.goalDir==='maintain'?`Gewicht halten bei ${kg0(E.goalWeight)} kg`:`Ziel ${kg0(E.goalWeight)} kg · ${S.runGoal}× Kardio · ${S.gymGoal}× Gym${S.stepGoal?` · ${int(S.stepGoal)} Schritte`:''}`,'openSettingsModal(false)')+r('foot','Schritte aus Apple Health',ST.length?`${ST.length} Tage, zuletzt ${fd(ST[ST.length-1].date)}`:'Noch nicht eingerichtet','openStepsModal()')}${scHas(ACTIVE_USER)?r('star',`${canEdit()?'Dein':poss(ACTIVE_USER)} Jahr in 3D`,'Als Skulptur im Raum ansehen','openSculpt()'):''}${r('star','Einführung','Alle Bereiche in einer Minute','openTour()')}${r('info','Begriffe erklärt','Was die Werte und Diagramme bedeuten','openGlossary()')}</div>
-  </div><div>${innerWidth<820?'':ygCard()}
+  <div${PEOPLE.length<2?' hidden':''}><p class="sub" style="margin:0 2px 6px">Wessen Daten ansehen?</p><div class="seg" style="margin:0${PEOPLE.length>3?';flex-wrap:wrap;border-radius:22px':''}">${PEOPLE.map(u=>`<button style="${PEOPLE.length>3?'flex:1 0 30%':''}" class="${u===ACTIVE_USER?'on':''}" onclick="switchUser('${u}')">${u}${u===MY_USER?' (ich)':''}</button>`).join('')}</div></div>
+  ${innerWidth<820&&!lite()?ygCard():''}
+  <div class="sec-card">${canEdit()&&!lite()?r('ppl','Freunde und Gruppen',bbTxt(),'openFriends()'):''}${isLim()?'':r('goal','Ziele und Phasen',lite()&&!(getSettings().phases||[]).length?'Noch kein Ziel eingetragen':E.goalDir==='maintain'?`Gewicht halten bei ${kg0(E.goalWeight)} kg`:`Ziel ${kg0(E.goalWeight)} kg${lite()?'':` · ${S.runGoal}× Kardio · ${S.gymGoal}× Gym`}${S.stepGoal&&!lite()?` · ${int(S.stepGoal)} Schritte`:''}`,'openSettingsModal(false)')+(lite()?'':r('foot','Schritte aus Apple Health',ST.length?`${ST.length} Tage, zuletzt ${fd(ST[ST.length-1].date)}`:'Noch nicht eingerichtet','openStepsModal()'))}${scHas(ACTIVE_USER)&&!lite()?r('star',`${canEdit()?'Dein':poss(ACTIVE_USER)} Jahr in 3D`,'Als Skulptur im Raum ansehen','openSculpt()'):''}${r('star','Einführung','Alle Bereiche in einer Minute','openTour()')}${lite()?'':r('info','Begriffe erklärt','Was die Werte und Diagramme bedeuten','openGlossary()')}</div>
+  </div><div>${innerWidth<820||lite()?'':ygCard()}
   <div><p class="sub" style="margin:0 2px 6px">Aussehen</p><div class="seg" style="margin:0">${[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v,l])=>`<button class="${th===v?'on':''}" onclick="setTheme('${v}')">${l}</button>`).join('')}</div></div>
   <div class="sec-card">${r('down','Daten und Backup','Export, Backup, Import und Wiederherstellen','openData()')}</div>
   <div class="card"><div class="hd" style="align-items:center"><span id="sync-line" style="font-size:14px">${syncTxt()}</span><span style="display:inline-flex;align-items:center;gap:7px">${logoSvg(20)}${APP_NAME}</span></div><button id="sync-retry" class="tbtn" style="display:${_syncStatus==='error'?'block':'none'}" onclick="_manualSync()">Erneut versuchen</button></div>
@@ -1883,9 +2050,9 @@ function rPf(){
 
 // ═══ SCHNELL EINTRAGEN ═══════════════════════════════════════
 function openAdd(){
-  if(_roStop())return;
+  if(_roStop())return;const L=lite();
   const r=(i,k,t,s,fn)=>`<button class="row row-tap k-${k}" style="min-height:64px" onclick="${fn}"><span class="ic" style="color:var(--ct)">${icon(i)}</span><span class="gr"><b>${t}</b><span class="sub" style="display:block">${s}</span></span>${icon('chv','chv')}</button>`;
-  openSheet().innerHTML=`<div class="mt">Was willst du eintragen?</div><div class="sec-card">${r('scale','kg','Gewicht',W.length?`zuletzt ${num(W[W.length-1].weight)} kg`:'Deine erste Messung',"openLog('weight')")}${r('run','run','Laufen oder Rad','Distanz, Zeit und Puls',"openLog('run')")}${r('gym','gym','Gym','Welche Einheit du gemacht hast',"openLog('gym')")}${r('tape','kg','Körpermaße','Bauch, Brust, Arme und mehr','openMass()')}${r('cal','gr','Auszeit','Krank, Urlaub oder unterwegs','openBreak()')}${r('mic','gr','Einfach sagen','Die App füllt das Formular aus','openVoice()')}</div><button class="cxl" onclick="closeModal()">Abbrechen</button>`;
+  openSheet().innerHTML=`<div class="mt">Was willst du eintragen?</div><div class="sec-card">${r('scale','kg','Gewicht',W.length?`zuletzt ${num(W[W.length-1].weight)} kg`:'Deine erste Messung',"openLog('weight')")}${L?'':`${r('run','run','Laufen oder Rad','Distanz, Zeit und Puls',"openLog('run')")}${r('gym','gym','Gym','Welche Einheit du gemacht hast',"openLog('gym')")}`}${r('tape','kg','Körpermaße','Bauch, Brust, Arme und mehr','openMass()')}${L?'':`${r('cal','gr','Auszeit','Krank, Urlaub oder unterwegs','openBreak()')}${r('mic','gr','Einfach sagen','Die App füllt das Formular aus','openVoice()')}`}</div><button class="cxl" onclick="closeModal()">Abbrechen</button>`;
 }
 
 // ═══ PULSAR: Name, Logo und Spruch des Tages ════════════════
@@ -1898,30 +2065,28 @@ const logoSvg=px=>{
 };
 const SAY=["Godzilla hat dich gesehen und die Straßenseite gewechselt. Weiter so, lauf!", "der Asphalt hat dich vermisst. Geh hin und tritt ihn!", "dein Bizeps hat eine eigene Postleitzahl beantragt. Bau ihn aus!", "lauf so, dass Google Maps dich als Schnellzug anzeigt.", "die Hantelbank hat schon für dich vorgewärmt. Los, hinlegen und drücken!", "beweg deinen Hintern, sonst macht die Couch dich zum Möbelstück.", "heute überholst du alles. Auch Autos. Auch deine Ausreden.", "der Mount Everest hat Höhenangst vor dir. Hoch mit dir!", "dein Wecker ist stolz auf dich. Jetzt gib ihm einen Grund!", "mach heute so viele Kilometer, dass dein Schuh Vielfliegermeilen kriegt.", "die Laufstrecke hat einen roten Teppich bestellt. Komm raus!", "Chuck Norris hat nach deinem Trainingsplan gefragt. Zeig ihm, was du hast!", "Zeus schickt Blitze, weil er dein Tempo nicht mitgehen kann. Renn!", "deine Waden sind offiziell als Waffe gemeldet. Führ sie aus!", "trainier heute, als würde Morgan Freeman dein Leben erzählen.", "der Boss-Fight beginnt. Dein Gegner: die Haustür. Mach sie fertig!", "zieh durch, bis dein T-Shirt um Hilfe ruft!", "lauf los! Die Erde dreht sich nur, weil du sie anschiebst.", "selbst dein WLAN ist heute langsamer als du. Beweis es!", "hol dir den Tag, bevor er dich holt. Schuhe an!", "die Kniebeugen haben sich zusammengerottet. Geh hin und regel das!", "dein Fahrrad kann fliegen. Du musst nur fest genug treten.", "heute wird die Luft knapp. Für alle hinter dir. Los!", "die NASA hat angerufen. Sie will deinen Puls als Raketenantrieb. Ab geht’s!", "ein Wolf hätte schon drei Kilometer weg. Lauf, Rudelchef!", "dein Puls und der Bass haben ein Date. Bring sie zusammen!", "das Laufband hat Angst im Dunkeln. Geh hin und mach es an!", "wenn Schweiß Gold wäre, wärst du heute Milliardär. Fang an!", "Batman trainiert gerade. Willst du dir das bieten lassen?", "die Gewichte zittern schon. Geh hin und gib ihnen einen Grund.", "der Boden ist Lava! Und du bist noch nicht unterwegs?", "zeig der Klimmzugstange, dass oben dein Zuhause ist!", "pack dein Handtuch ein. Besser zwei. Heute wird’s nass!", "deine Trägheit hat Hausverbot. Wirf sie raus und lauf hinterher!", "die Pyramiden wurden auch nicht vom Sofa aus gebaut. Beweg dich!", "dein Schweinehund hat Asyl beantragt. Abgelehnt. Los, raus!", "dein Herz ist ein Motor. Lass ihn heute mal richtig aufheulen!", "heute schreibst du Geschichte. Kapitel eins: Socken anziehen.", "Wikinger hatten keine Laufschuhe. Du schon. Was ist deine Ausrede?", "mach so viel Wind, dass der Nachbar seine Wäsche trocknen kann.", "deine Muskeln haben Hunger. Füttere sie mit Eisen!", "schnür die Schuhe, Usain Bolt guckt schon nervös.", "die Ampel wird grün, weil sie dich respektiert. Durchlaufen!", "lauf so lange, bis dein Navi „Bitte wenden“ fleht.", "ich habe mit deinem Sofa geredet. Es braucht Abstand. Raus!", "du bist nur ein Workout davon entfernt, unerträglich cool zu sein.", "die Hanteln sind schwer. Aber du bist schlimmer. Zeig’s ihnen!", "heb heute was Schweres. Den Mond zum Beispiel.", "heute mal so trainieren, dass der Duschkopf salutiert!", "Einstein sagt: Zeit ist relativ. Also hast du welche. Los!", "dein Energielevel ist bei 100. Du hast nur den Knopf noch nicht gedrückt.", "jag den Puls hoch, bis deine Uhr fragt, ob alles okay ist!", "draußen laufen gerade Leute rum, die denken, sie wären schneller. Klär das!", "Regen? Der hat Angst vor dir. Raus da!", "hol den Hammer raus und bau dir den Tag!", "Löwen frühstücken keine Ausreden. Pack die Tasche!", "der Trainingsplan hat Sehnsucht. Geh und küss ihn wach!", "mach heute einen Lauf, von dem deine Enkel noch genervt sind.", "dein Körper ist ein Ferrari. Du parkst ihn seit Stunden. Motor an!", "renn so schnell, dass dein Schatten ein Taxi braucht.", "dreh die Musik auf, bis die Hanteln mitsingen!", "heute gibt es nur zwei Gänge: schnell und „Was war das?“", "wer braucht Flügel, wenn er solche Beine hat? Abheben!", "die Treppe hat gesagt, du nimmst eh den Aufzug. Lass das nicht auf dir sitzen!", "trainier so, dass der Bodenbelag Schmerzensgeld will.", "die Hantel hat dich beleidigt. Lass dir das nicht gefallen!", "mach’s wie ein Tornado: aufstehen, drehen, alles mitnehmen!", "deine Couch arbeitet heimlich für die Konkurrenz. Kündige ihr!", "sag deinem Handy Tschüss und deinen Muskeln Hallo!", "heute explodiert hier was. Am liebsten deine Bestzeit. Zünd sie!", "die Sonne geht nur auf, um dich laufen zu sehen. Enttäusch sie nicht!", "heute wird so geschwitzt, dass der Wetterdienst warnt. Los!", "auch der Mond dreht seine Runden. Und der hat nicht mal Beine!", "ein Bär hält Winterschlaf. Du bist kein Bär. Raus!", "heb das Ding, bis es aufgibt!", "geh trainieren, sonst erzähl ich deinem Trainingsplan alles.", "dein Schatten macht schon Dehnübungen. Hol ihn ein!", "trainier, als würde gleich Titelmusik einsetzen.", "wenn Faulheit klopft, sag, du bist laufen. Und dann geh wirklich!", "nimm dir heute die Straße, morgen die Stadt, Freitag die Welt!", "hüpf, renn, heb, fahr. Hauptsache, die Couch guckt blöd!", "dein Muskelkater von morgen hat schon Tickets gekauft. Liefer die Show!", "Rocky hatte eine Treppe. Du hast eine ganze Stadt. Los!", "Netflix fragt, ob du noch da bist. Sei es nicht. Geh trainieren!", "mach heute was, das deine Waschmaschine hasst!", "du brauchst keine Motivation. Du brauchst nur Schuhe und Wahnsinn.", "gib Gas, bis dein Deo kündigt!", "die Schwerkraft ist nur ein Vorschlag. Spring!", "heute ist dein Comeback. Egal wovon. Musik an, los!", "zeig der Treppe, wer hier der Boss ist. Zwei Stufen auf einmal!", "du bist der Sturm, vor dem die Wetter-App warnt. Zieh auf!", "selbst dein Kaffee fragt, worauf du wartest. Austrinken, abhauen!", "die Straße ist lang, aber du bist größer. Friss sie auf!", "drei Sätze. Zwölf Wiederholungen. Null Gnade. Ab!", "dein Rücken will breit werden. Sei kein Spielverderber!", "deine Laufschuhe haben eine Vermisstenanzeige aufgegeben. Hol sie ab!", "renn, als hättest du den Herd angelassen!", "fahr so schnell, dass deine Klingel Gänsehaut kriegt!", "das Gym macht erst richtig auf, wenn du reinkommst. Beeil dich!", "wer bremst, verliert. Wer sitzt, hat noch gar nicht angefangen!", "zeig dem Wochenende, wer hier durchdreht. Du, im Sprint!", "steh auf, Legende! Dein Denkmal baut sich nicht im Sitzen.", "heute bist du kein Mensch, heute bist du ein Güterzug. Tuuut!", "deine Ausrede hat gerade gekündigt. Nutz die Chance!", "klatsch dir zweimal auf die Schenkel und dann Attacke!", "nur Möbel bleiben stehen. Bist du ein Schrank? Dann trainier wie einer!", "lauf heute so leicht, dass Elfen nach deiner Technik fragen.", "Thor hat seinen Hammer verlegt. Geh ins Gym und sag, du hast ihn nicht.", "dein Spinat hat nicht umsonst gelitten. Spann die Arme an!", "der Berg kommt nicht zu dir. Er hat zu viel Respekt. Geh hin!", "mach zwanzig Hampelmänner. Ja, jetzt. Ja, auch wenn jemand guckt!", "wenn du gleich losrennst, werden die Tauben applaudieren.", "dein Sixpack ist im Lieferwagen. Geh ihm entgegen!", "mehr Wumms, weniger Mimimi! Abmarsch!", "heute trainierst du so, dass Arnold „I’ll be back“ absagt.", "Stühle sind eine Verschwörung. Steh auf und wehr dich!", "hau rein, als gäbe es am Ende Pizza. Gibt es vielleicht auch!", "die Formel 1 sucht Ersatz für den Motor. Zeig mal, was du kannst!", "auf die Plätze, fertig, warum sitzt du noch?", "lauf, als hätte jemand „Freibier“ gerufen.", "dein Lauf heute wird so gut, dass er eine Fortsetzung kriegt.", "lass die Hanteln fliegen! Also, im übertragenen Sinn. Aber hoch!", "geh raus und erschreck ein paar Jogger mit deinem Tempo!", "wach auf! Dein Potenzial steht nackt im Garten und ruft nach dir.", "zehn Minuten Vollgas, dann darfst du den ganzen Tag angeben.", "trainier heute so hart, dass dein Handy Muskelkater kriegt.", "die Banane in deiner Küche glaubt an dich. Enttäusch das Obst nicht!", "du bist der Grund, warum Laufstrecken Kurven haben. Reine Notwehr!", "heute wird nicht spaziert, heute wird erobert!", "trainier, bis dein Spiegel „Alter!“ sagt.", "dein Puls ist noch im Schlafanzug. Schmeiß ihn aus dem Bett!", "ein Kilometer noch, dann gehört dir die Straße. Hol sie dir!", "hast du das gehört? Das war dein Rekord. Er hat Angst. Hol ihn dir!", "Ninjas sind leise. Du darfst heute ruhig poltern. Ab ins Gym!", "lauf eine Runde. Und dann noch eine, weil du einfach krass bist.", "die Schuhe sind geschnürt? Nein? Dann aber zackig!", "wenn dir heute jemand entgegenkommt, hat er Glück gehabt. Gib Gas!", "Hulk wollte mit dir trainieren. Er hat Schiss gekriegt. Geh allein!", "heb Gewichte, bis die Erde ein bisschen schief hängt!", "dein innerer Gladiator gähnt schon. Gib ihm eine Arena!", "die Uhr tickt. Dein Puls sollte lauter sein. Los!", "fahr heute so weit, dass du eine neue Sprache brauchst!", "ein echter Champion stinkt manchmal. Heute bist du dran!", "mach zehn Kniebeugen. Jetzt. Ich zähle mit. Eins …", "das Universum hat 13 Milliarden Jahre gebraucht, um dich zu bauen. Beweg dich!", "Dornröschen hat hundert Jahre gepennt. Reicht für euch beide. Steh auf!", "mach die Musik an, bei der du im Auto den Star spielst. Und renn!", "schick deine Zweifel zum Bäcker. Bis sie zurück sind, bist du fertig.", "dein Körper hat über 600 Muskeln. Stell dich heute mal allen vor!", "du bist ein Vulkan mit Schnürsenkeln. Brich aus!", "fang an, bevor die Vernunft Schuhe anhat!", "wenn Beine lachen könnten, würden deine gleich brüllen. Los!", "der Regenschirm ist für Leute, die langsam sind. Lauf zwischendurch!", "dein Trainingsshirt will endlich wieder ins Rampenlicht!", "heute gehst du so hart ab, dass dein Schrittzähler Urlaub einreicht.", "die Schwerkraft hat dich lange genug geärgert. Schlag zurück!", "Känguru-Modus an! Hüpf raus und hol dir den Tag!", "deine Oberschenkel haben eine Band gegründet. Heute ist Konzert!", "sei heute die Person, vor der dein Wecker Angst hat!", "die Faulheit hat geklingelt. Mach nicht auf. Nimm den Hinterausgang und renn!", "du hast zwei Arme, zwei Beine und null Gegner. Abfahrt!", "raus aus dem Bett, rein in die Geschichtsbücher!", "trainier so, dass selbst dein Schweiß schwitzt!", "die Kettlebell nennt dich heimlich Papa Schlumpf. Geh hin und klär das!", "wer zuletzt lacht, hat vorher Intervalle gemacht. Los!", "pack den Tag bei den Hörnern und mach Bizepscurls damit!", "dein Kühlschrank hat gerade gesagt: „Nicht du schon wieder.“ Geh laufen!", "dein Puls hat Langeweile. Jag ihn hoch, bis er Danke sagt!", "heute brennt die Hütte. Und zwar unter deinen Sohlen!", "wer braucht Koffein, wenn er Kniebeugen hat? Zwanzig Stück, jetzt!", "geh raus und lass die Stadt mal kurz wackeln!", "der Wind kommt von vorn? Der will nur ein Autogramm. Durch da!", "mach Planks, bis der Teppich deinen Namen kennt!", "wenn du heute läufst, kriegt irgendwo ein Porsche Komplexe.", "dein Tag hat 1.440 Minuten. Klau dir dreißig und dreh durch!", "lauf los, bevor jemand „Meeting“ sagt!", "heute machst du Eisen zu Konfetti. Ab ins Gym!", "Superman braucht eine Telefonzelle. Du nur eine Umkleide. Los!", "die letzte Wiederholung zittert vor dir, nicht du vor ihr!", "die Couch lügt dich an. Vertrau ihr nicht. Lauf!", "dein Schweiß wird eines Tages im Museum stehen. Liefer Nachschub!", "auf der Couch hat noch nie jemand eine Medaille gekriegt. Raus!", "das Wetter ist egal. Du bist das Wetter!", "trainier jetzt, bereu nie, gib ewig damit an!", "deine Lunge will Cabrio fahren. Dach auf und Vollgas!", "heute ist Weltuntergang für Ausreden. Zünd den ersten Satz!", "mach heute einen Satz mehr als gestern. Und einen lauten Schrei!", "selbst der Duden sucht noch ein Wort für dein Tempo. Lauf!", "der Hund des Nachbarn war heute schon dreimal draußen. Und du?", "schmeiß die Beine an, der Film fängt an!", "in dir steckt ein Drache. Der will Auslauf!", "drück die Hantel so hoch, dass Flugzeuge ausweichen müssen.", "wer hat gesagt, dass du heute normal sein sollst? Dreh auf!", "die Hantel hat ein Bild von dir überm Bett. Besuch sie!", "geh laufen, bis deine Probleme Seitenstechen kriegen!", "du bist so heiß, die Feuerwehr läuft mit. Los geht’s!", "mach den Reißverschluss zu und das Biest auf!", "fünf Minuten! Das schafft sogar dein Toaster. Los!", "nicht denken. Schnüren. Rennen. Feiern.", "der Feierabend ist nur die Startlinie. Raus mit dir!", "heute wird aus „mal sehen“ ein „hast du das gesehen?!“", "die Zugspitze hat gefragt, ob du Zeit hast. Trainier schon mal!", "dein Fahrradsattel ist einsam. Setz dich, bevor er schreibt!", "mach den Boden nass. Mit Schweiß, nicht mit Tränen.", "wenn du heute zehn Kilometer läufst, nenn ich dich Majestät.", "hol dir den Muskelkater, den du verdienst!", "jede Wiederholung haut einer Ausrede eine rein. Zähl mit!", "dein Stoffwechsel macht schon La-Ola. Lass ihn nicht hängen!", "der Sensenmann hat dich joggen sehen und aufgegeben. Lauf weiter!", "wer hat den Stecker gezogen? Rein damit und Vollgas, du Maschine!", "erst wird geschwitzt, dann wird geglänzt. Reihenfolge einhalten!", "zieh die Schuhe an, als wäre es eine Ritterrüstung. Angriff!", "das Laufband dreht sich nicht um dich. Noch nicht. Ändere das!", "du bist kein Faultier. Und selbst das hängt den ganzen Tag im Klimmzug!", "mach heute so viel Alarm, dass die Feuerwache nervös wird!", "trainier, als würden alle zugucken, die mal gezweifelt haben.", "die nächste Runde geht auf dich. Zu Fuß!", "dein Handy lädt. Deine Uhr lädt. Du entlädst dich jetzt!", "brich heute keine Herzen, brich Rekorde!", "stell dich nicht so an. Stell dich ans Rack!", "Pippi Langstrumpf hebt ein Pferd. Und du? Nimm wenigstens die Hantel!", "der Aufzug ist für Koffer. Du bist eine Rakete. Treppe!", "gleich wird es laut, gleich wird es heiß, gleich bist du stolz!", "der frühe Vogel kann dich mal. Du bist der Adler. Abflug!", "lauf so, dass der Wind hinterher außer Atem ist!", "wer heute trainiert, darf morgen humpeln und dabei grinsen!", "mein Orakel sagt: Schweiß. Sehr viel Schweiß. Fang an!", "geh raus und mach den Wind neidisch.", "die Matte liegt schon. Leg dich nicht drauf. Doch, aber mach Sit-ups!", "deine Sportsachen riechen viel zu gut. Ändere das sofort!", "du schaffst das mit links. Rechts trainieren wir morgen!", "trainier heute wie ein Rockstar. Ohne Hotelzimmer zu zerlegen!", "die Erdanziehung hat einen Crush auf dich. Gib ihr einen Korb. Spring!", "die Avengers haben noch einen Platz frei. Bewerbungstraining ist jetzt!", "Attacke! Frag nicht, worauf. Einfach Attacke!", "dein inneres Kind will rennen. Dein Outfit auch. Überstimmt!", "heute spielst du auf Schwierigkeitsstufe Wahnsinn. Start drücken!", "die Laufrunde ist wie Pommes: Nach der ersten willst du mehr. Los!", "schieb die Couch zur Seite, hier wird jetzt geschwitzt!", "beweg dich! Sogar Schnecken posten gerade ihre Bestzeit.", "der Countdown läuft. Du auch? Na also!", "sogar Zombies legen Strecke zurück. Und die sind tot. Los!", "heute machst du den Fußboden zu deinem Trainingspartner. Runter, Liegestütze!", "dein Ego hat einen Parkplatz im Gym reserviert. Fahr es hin!", "mach Druck, bis Kohle zu Diamanten wird!", "heute knackst du was. Am besten gleich einen Rekord. Los!", "wenn du jetzt startest, überholst du noch dein eigenes Horoskop!", "trainier so, dass dein Schlaf heute Nacht eine Standing Ovation kriegt!", "der Ball liegt bei dir. Tritt ihn bis nach Australien!", "Pulsar an, Hirn aus, Beine los!", "nur noch kurz die Welt retten? Mach vorher zehn Burpees!", "dein Fahrrad weint leise im Keller. Rette es!", "irgendwo trainiert gerade jemand und denkt, du kommst nicht. Ha!", "deine Träume haben Laufschuhe an. Zieh nach!", "dein Atem soll heute klingen wie eine Dampflok. Tschu-tschu!", "das Glück ist mit den Verschwitzten. Los!", "kein Publikum? Egal, die Straßenlaternen sehen alles. Zeig’s ihnen!", "zieh die Schuhe an, bevor dein Kopf einen Anwalt anruft.", "heute wirst du zur Legende oder wenigstens richtig rot im Gesicht. Los!", "pack die Beine ein, wir fahren Achterbahn. Intervalle!", "der Trick ist: losrennen, bevor du merkst, dass du losrennst!", "deine Arme sind Kräne. Heute ist Baustelle!", "der Weltrekord im Sofasitzen ist vergeben. Such dir was mit Schweiß!", "mach heute so viel Dampf, dass die Bahn pünktlich wird.", "wer schwitzt, rostet nicht. Wer rennt, rockt!", "mach die Tür auf, atme ein und flipp kontrolliert aus!", "eine Gazelle würde dich jetzt auslachen. Zeig ihr den Geparden!", "dein Trainingsbuch hat eine leere Seite. Die schreit schon!", "heute keine halben Sachen. Außer Halbmarathon!", "Spartaner haben weniger Ausreden gehabt. Und weniger Hosen. Also los!", "gib alles! Den Rest holst du dir aus dem Kühlschrank.", "wenn Aufgeben eine Option wäre, stünde sie hier. Steht sie nicht. Los!", "spann die Waden, spann den Po, spann die Nachbarn auf die Folter!", "die Dusche ist nur für Gewinner. Verdien sie dir!", "du hast heute Vorfahrt. Überall. Immer. Renn!", "wenn du gleich losläufst, klatschen die Bäume. Probier’s aus!", "lass es krachen, bis der Putz von der Ausrede bröckelt!", "deine Schritte von heute wollen ins Fernsehen. Mach sie spektakulär!", "das wird kein Training, das wird eine Naturgewalt!", "ein Blitz schlägt nie zweimal ein. Du schon. Zweite Runde!", "zeig dem Hometrainer, dass man auch im Stehen Meister wird!", "brüll einmal laut und dann ab ins Gym, du Tier!", "keine Gnade für müde Beine! Aufwärmen und dann Abriss!", "die Muckis rufen an. Geh endlich ran!", "hol tief Luft und puste die Trägheit vom Planeten!", "wer hat Angst vorm bösen Workout? Du nicht. Hin da!", "lauf dem Alltag davon, der ist eh unsportlich!", "lauf los, der Kühlschrank kommt auch ohne dich klar.", "heute mal mit Soundtrack, Zeitlupe und Funkenregen trainieren. Action!", "dein Laufstil ist Kunst. Häng ihn heute an die frische Luft!", "Herkules hatte zwölf Aufgaben. Du hast eine. Reiß dich zusammen und los!", "den Titel „Beast des Tages“ gibt’s nicht online. Abholung im Gym!", "der Teufel trägt Prada, du trägst Laufschuhe. Rate, wer schneller ist!", "heute bist du der Endgegner. Geh und besieg jemanden. Dich!", "drück auf Start, nicht auf Snooze!", "deine Knochen sind kein Porzellan. Deine Ausreden schon. Zerdepper sie!", "mach aus dem Parkplatz eine Rennstrecke! Zu Fuß natürlich.", "Rennmäuse machen acht Kilometer pro Nacht. Lass dich nicht von Nagern abhängen!", "dein Körper ist eine Party, und du stehst noch in der Garderobe. Rein da!", "pack die Sporttasche, die Legende braucht ein neues Kapitel!", "wir zählen nicht die Kalorien, wir zählen die Schreie. Los geht’s!", "die Bordsteinkante hat Respekt. Der Berg wird es lernen. Auf geht’s!", "trainier, als wäre heute das Finale und gestern nur Werbung!", "ein Leben ohne Training ist möglich, aber warum so langweilig? Los!", "nicht die Welt ist zu schnell, du bist nur noch nicht losgerannt!", "jeder Schritt heute erschreckt eine Ausrede zu Tode. Mach zehntausend!", "heute schwitzt du ein ganzes Schwimmbad voll. Bahn frei!", "wenn Mut Muskeln hätte, hätte er deine Arme. Führ sie vor!", "die Schwimmhalle hat Wellenwarnung wegen dir. Arschbombe, dann Bahnen!", "Zähne zusammen, Hintern anspannen, Welt erobern!", "der innere Schweinehund braucht Gassi. Nimm die lange Runde!", "mach Liegestütze, bis der Boden um Gnade bittet.", "heute ist Tag der offenen Muskeln. Eintritt: ein Workout!", "mach’s wie die Rakete: laut, heiß und ohne Rückwärtsgang!", "der Horizont hat gesagt, du kriegst ihn eh nie. Lauf hin!", "dein Limit hat angerufen. Sag ihm, du bist schon vorbei!", "wer jetzt loslegt, darf später unverschämt gut schlafen. Los!", "die Dinos haben auch „morgen“ gesagt. Trainier heute!", "die Welt braucht heute mehr Helden in kurzen Hosen. Zieh dich um!", "rüttel an der Hantel, bis sie „Onkel“ sagt!", "das Bett vermisst dich? Gut. Sehnsucht hält frisch. Raus!", "drei Dinge hält niemand auf: Lawinen, Montage und dich. Los!", "tanz, renn oder tritt in die Pedale, aber mach dieser Couch ein Ende!", "deine Beine sind keine Deko. Benutz sie!", "trainier heute so frech, dass dein Muskelkater sich entschuldigt!", "alle guten Dinge sind drei: aufstehen, anziehen, abreißen!", "wenn der Weg das Ziel ist, bist du viel zu spät dran. Renn!", "dein Pulsgurt will endlich mal wieder was erleben!", "auf in den Kampf! Der Gegner ist dein Kissen, und es schläft schon!", "trainier so, dass dein Spiegel nach einem Autogramm fragt.", "die Evolution hat Millionen Jahre an deinen Füßen gebaut. Benutz sie!", "heute wirst du so schnell, dass deine Socken qualmen!", "der Trainingsgott hat dich ausgelost. Hauptgewinn: Schweiß!", "raus, rauf, runter, rasten später! Los!", "mach heute deinen Namen zum Verb. So richtig!", "die Waage hat nichts zu melden. Du schon. Ab aufs Rad!", "Frankensteins Monster lief nach einem Stromschlag los. Und worauf wartest du?", "ein Kaktus kommt ohne Pflege aus. Du brauchst Auslauf. Raus!", "dein Trainingsrückstand hat heute Geburtstag. Versau ihm die Party!", "bau dir einen Rücken, an dem man Drachen steigen lassen kann!", "deine Beine haben Vertrag bis 2080. Lass sie arbeiten!", "heute wird geballert, bis der Schweiß Feierabend macht!", "tu es für den Moment, in dem du grinsend auf dem Boden liegst!", "hopp, hopp, hopp! Nein, das ist kein Pferd, das bist du. Galopp!", "das ist keine Übung. Doch, ist es. Und zwar die erste von zehn!", "lauf so, dass Blätter wieder an die Bäume wollen, um zuzugucken!", "wer sagt, Wahnsinn ist schlecht, war nie mit dir trainieren. Los!", "schmeiß den Motor an! Das Universum wartet, und es hasst Warten.", "dein Laufweg ist frei, die Vögel sind informiert. Start!", "schwitz heute so, dass die Pflanzen um dich herum gießfrei haben!", "das Gym hat neue Spiegel bestellt, weil du so viel Show machst. Auf geht’s!", "leg los wie ein Kleinkind nach drei Gummibärchen!", "deine Fitnessuhr hat Tränen in den Augen. Mach Freudentränen draus!", "du hast noch genau eine Ausrede frei. Reicht nicht. Los!", "heute ist ein guter Tag, um Schwerkraft zu mobben. Klimmzüge!", "auf dem Mars läuft gerade niemand. Auf der Erde bitte du. Los!", "dein Trainingsplan ist kein Roman. Nicht lesen, machen!", "klau dem Tag die Show und dem Gym die schwerste Hantel!", "zieh los, bevor die Decke auf der Couch dich wieder kriegt!", "zünd den Pulsar! Drei, zwei, eins, RAUS!", "der Radweg hat einen Fanclub für dich gegründet. Winken und treten!", "heute wirst du so wach, dass dein Kaffee arbeitslos wird. Lauf!", "bei drei bist du draußen. Eins. Zwei. Na?!", "die nächste Ausrede kostet zehn Liegestütze. Die letzte übrigens auch!", "gib dem Boden Saures und deinen Beinen Feuer!", "mach aus „keine Lust“ ein „keine Gnade“!", "heute bist du Hauptgang, nicht Beilage. Ab an die Hantel!"];
 // Jeden Tag ein anderer, für jede Person ein eigener. Wiederholt sich erst, wenn alle dran waren. Nur wer krank ist, bekommt Genesungs-Sprüche, jede andere Auszeit zählt nicht
-function sayOf(u,d){const a=SAY,n=dayDiff('2026-01-01',d)*7+Math.max(0,USERS.indexOf(u))*61;return u+', '+a[((n%a.length)+a.length)%a.length];}
+function sayOf(u,d){const a=SAY,n=dayDiff('2026-01-01',d)*7+pIdx(u)*61;return u+', '+a[((n%a.length)+a.length)%a.length];}
 const sayLine=()=>canEdit()&&MY_USER?`<div class="say">${logoSvg(28)}<span>${sayOf(MY_USER,ISO())}</span></div>`:'';
 
 // ═══ FREUNDE: Best Buddy sieht alles, alle anderen nur Trainings ═
-// Die Datenbank-Regeln setzen das durch: bb im eigenen Dokument nennt, wer es lesen darf. Alle anderen lesen nur die Kopie <Name>_t
-const uidOf=u=>Object.keys(AUTH_UIDS).find(k=>AUTH_UIDS[k]===u),FIRST2=['Noah','Lelia'];
+// Die Datenbank-Regeln setzen das durch: bb im eigenen Dokument nennt, wer es lesen darf. Alle anderen aus der Gruppe lesen nur die Kopie dort
+const uidOf=u=>GRP.flatMap(g=>g.m).find(x=>x.n===u)?.id||Object.keys(AUTH_UIDS).find(k=>AUTH_UIDS[k]===u);
 const bbStore=b=>{if(Array.isArray(b))localStorage.setItem('nf4:bb:'+MY_USER,JSON.stringify(b));else localStorage.removeItem('nf4:bb:'+MY_USER);};
 // Ohne eigene Einstellung bleibt es wie bisher: Noah und Lelia sehen sich ganz, neue Freunde nur Trainings
 const bbList=()=>{try{const a=JSON.parse(localStorage.getItem('nf4:bb:'+MY_USER));if(Array.isArray(a))return a;}catch(e){}return FIRST2.includes(MY_USER)?FIRST2.filter(u=>u!==MY_USER).map(uidOf):[];};
 const isBB=u=>bbList().includes(uidOf(u));
 const isLim=()=>!canEdit()&&localStorage.getItem('nf4:lvl:'+ACTIVE_USER)==='t';
 const limBox=()=>empty('Nur Trainings',`${ACTIVE_USER} teilt Trainings mit dir. Gewicht, Schritte und Körpermaße bleiben privat.`);
-const bbTxt=()=>{const b=others(MY_USER).filter(isBB);return b.length?EB+(b.length>1?' Best Buddys: ':' Best Buddy: ')+b.join(', '):EF+' Alle sehen nur deine Trainings';};
+const bbTxt=()=>{const o=others(MY_USER),b=o.filter(isBB);if(!o.length)return'Noch niemand dabei, lade jemanden ein';return b.length?EB+(b.length>1?' Best Buddys: ':' Best Buddy: ')+b.join(', '):EF+' Gewicht und Schritte sieht niemand';};
 const shareCopy=m=>({R:JSON.stringify(m.R.map(x=>({id:x.id,date:x.date,dist:x.dist,dMin:x.dMin,pace:x.pace,hr:x.hr??null,cat:x.cat,note:''}))),G:JSON.stringify(m.G.map(x=>({id:x.id,date:x.date,cat:x.cat,note:''}))),
   E:JSON.stringify(brks(m).map(b=>({id:b.id,t:'brk',k:'rest',n:'',from:b.from,to:b.to,free:b.free}))),
   settings:(()=>{let s={};try{s=JSON.parse(m.settings)||{};}catch(e){}const o={};['runGoal','gymGoal','runKmGoal','cycKmGoal'].forEach(k=>{if(typeof s[k]==='number')o[k]=s[k];});return JSON.stringify(o);})()});
-// Eigener Schreibvorgang: klappt er nicht, sind die eigentlichen Daten trotzdem gesichert und er wird beim nächsten Mal wiederholt
-function shareSync(user,m){
-  const c=shareCopy(m),s=JSON.stringify(c),k='nf4:tc:'+user;if(localStorage.getItem(k)===s)return;
-  _db.collection('fitnessTracker').doc(user+'_t').set({...c,v:1}).then(()=>{if(MY_USER===user)localStorage.setItem(k,s);}).catch(()=>{});
-}
 function openFriends(){
-  openSheet().innerHTML=`<div class="mt">Wer sieht was von dir?</div><button class="sbtn" style="margin:0 0 14px" onclick="invite()">Freund einladen</button><div class="sec-card">${others(MY_USER).map(u=>{const b=isBB(u);return`<div style="padding:14px 16px;border-top:1px solid var(--sep)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">${ava(u,36)}<b>${u}</b></div><div class="seg" style="margin:0" role="group" aria-label="Was ${u} sieht"><button class="${b?'on':''}" aria-pressed="${b}" onclick="setBuddy('${u}',true)">${EB} Best Buddy</button><button class="${b?'':'on'}" aria-pressed="${!b}" onclick="setBuddy('${u}',false)">${EF} Freund</button></div></div>`;}).join('')}</div>
-  <p class="sub" style="margin:14px 2px 0"><b>${EB} Best Buddy</b> sieht alles, auch Gewicht, Schritte, Körpermaße und Notizen.</p><p class="sub" style="margin:8px 2px 0"><b>${EF} Freund</b> sieht Läufe, Gym, Wochenziele und wann du Auszeit hast, aber nicht warum.</p><p class="sub" style="margin:8px 2px 0">Das gilt nur für deine Daten. Was du von anderen siehst, stellen sie selbst ein.</p><button class="cxl" onclick="closeModal()">Fertig</button>`;
+  const O=others(MY_USER);
+  openSheet().innerHTML=`<div class="mt">Freunde und Gruppen</div><button class="sbtn" style="margin:0 0 18px" onclick="openInvite()">Freund einladen</button>
+  ${GRP.length?`<p class="sub" style="margin:0 2px 6px">Deine Gruppen</p><div class="sec-card" style="margin-bottom:18px">${GRP.map(g=>`<button class="row row-tap" onclick="openGroup('${g.id}')"><span class="ic">${icon('ppl')}</span><span class="gr">${esc(gLabel(g))}<span class="sub" style="display:block">${gOther(g).length?'Du, '+gOther(g).join(', '):'Noch niemand dabei'}</span></span>${icon('chv','chv')}</button>`).join('')}</div>`:''}
+  ${O.length?`<p class="sub" style="margin:0 2px 6px">Wer sieht was von dir?</p><div class="sec-card">${O.map(u=>{const b=isBB(u);return`<div style="padding:14px 16px;border-top:1px solid var(--sep)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">${ava(u,36)}<b>${u}</b></div><div class="seg" style="margin:0" role="group" aria-label="Was ${u} sieht"><button class="${b?'on':''}" aria-pressed="${b}" onclick="setBuddy('${u}',true)">${EB} Best Buddy</button><button class="${b?'':'on'}" aria-pressed="${!b}" onclick="setBuddy('${u}',false)">${EF} Freund</button></div></div>`;}).join('')}</div>`:''}
+  <p class="sub" style="margin:14px 2px 0">Nur Leute aus derselben Gruppe sehen sich. Deine Gruppen wissen nichts voneinander.</p><p class="sub" style="margin:8px 2px 0"><b>${EB} Best Buddy</b> sieht alles, auch Gewicht, Schritte, Körpermaße und Notizen.</p><p class="sub" style="margin:8px 2px 0"><b>${EF} Freund</b> sieht Läufe, Gym, Jahres- und Wochenziele, Wochenplan, Profilbild und wann du Auszeit hast, aber nicht warum.</p><p class="sub" style="margin:8px 2px 0">Das gilt nur für deine Daten. Was du von anderen siehst, stellen sie selbst ein.</p><button class="cxl" onclick="closeModal()">Fertig</button>`;
 }
 let _bbBusy=false;
 async function setBuddy(u,on){
@@ -2053,12 +2218,12 @@ function saveMass(id){
 }
 
 // ═══ ANFEUERN ════════════════════════════════════════════════
-// appMeta.cheers_<Absender>: Liste der letzten Grüße. Jeder schreibt nur in die eigene Liste
+// cheers im eigenen Fach: Liste der letzten Grüße. Jede Gruppe bekommt nur die Grüße an ihre Leute
 const EMO=['🔥','👏','💪','❤️','😂'],EMOL={'🔥':'Feuer','👏':'Applaus','💪':'Stark','❤️':'Herz','😂':'Lachen'},HAND='✋',STUPS='👉';
-const others=u=>USERS.filter(x=>x!==u);
+const others=u=>PEOPLE.filter(x=>x!==u),mates=()=>USERS.filter(x=>x!==MY_USER);
 const okCheer=c=>!!c&&/^\w+$/.test(c.id)&&[...EMO,HAND,STUPS].includes(c.e)&&['run','gym','poke','back'].includes(c.ty)&&typeof c.k==='string'&&Number.isInteger(c.n)&&c.n>0&&c.n<=99&&typeof c.m==='string'&&c.m.length<=100&&Number.isFinite(c.at)&&(c.to===undefined||typeof c.to==='string');
 // Grüße aus Version 15 haben noch keinen Empfänger, damals gab es nur zwei
-const chTo=(from,c)=>c.to||(from===USERS[0]?USERS[1]:USERS[0]);
+const chTo=(from,c)=>c.to||(from===FIRST2[0]?FIRST2[1]:FIRST2[0]);
 const parseCheers=s=>{try{const a=JSON.parse(s);return Array.isArray(a)?a.filter(okCheer).slice(-120):[];}catch(e){return[];}};
 const rxOf=(u,ty,id,by)=>(by?[by]:others(u)).flatMap(f=>(META.cq[f]||[]).filter(c=>c.ty===ty&&c.k===String(id)&&chTo(f,c)===u).map(c=>({...c,f})));
 const rxTxt=(u,ty,id,by)=>{const s={};rxOf(u,ty,id,by).forEach(c=>s[c.e]=(s[c.e]||0)+c.n);const a=Object.entries(s);return a.length?`<span class="rx">${a.map(([x,n])=>x+(n>1?' '+n:'')).join('  ')}</span>`:'';};
@@ -2084,7 +2249,7 @@ function sendCheer(e,ty,k,n,m,to){
     if(!MY_USER||!others(MY_USER).includes(to))return false;
     const key='cheers_'+MY_USER;let a;
     if(!_db||!_fbReady||!navigator.onLine){showToast('Dafür brauchst du gerade Internet');return false;}
-    try{const x=await Promise.race([_db.collection('fitnessTracker').doc('appMeta').get(),new Promise((_,r)=>setTimeout(()=>r(Error('timeout')),12000))]);a=parseCheers((x.exists&&x.data()[key])||'[]');}catch(er){showToast('Hat nicht geklappt. Versuch es gleich noch mal');return false;}
+    try{const x=await Promise.race([metaRef().get(SRV),new Promise((_,r)=>setTimeout(()=>r(Error('timeout')),12000))]);a=parseCheers((x.exists&&x.data().cheers)||'[]');}catch(er){showToast('Hat nicht geklappt. Versuch es gleich noch mal');return false;}
     const o=k&&a.find(c=>c.ty===ty&&c.k===k&&c.e===e&&chTo(MY_USER,c)===to);
     if(o){o.n=Math.min(99,o.n+n);if(m)o.m=m;o.at=Date.now();}else a.push({id:newId('c'),to,e,ty,k,n,m,at:Date.now()});
     const ok=await saveMeta({[key]:JSON.stringify(a.sort((x,y)=>x.at-y.at).slice(-120))});if(ok)rAll();return ok;
@@ -2516,7 +2681,7 @@ function tap2(el,ty,k,u){
   const b=el.parentElement.querySelector('.po-e button:nth-child(4)');if(b)cheerTap(b,'❤️',ty,k,u);
 }
 function openMsg(){
-  const O=others(MY_USER);if(O.length===1)return openCheerMsg('poke','',O[0]);
+  const O=mates();if(O.length===1)return openCheerMsg('poke','',O[0]);
   openSheet().innerHTML=`<div class="mt">Schreiben oder anstupsen</div><div class="sec-card">${O.map(u=>`<div class="msr">${ava(u,38)}<b>${esc(u)}</b><button type="button" onclick="openCheerMsg('poke','','${u}')">Schreiben</button><button type="button" aria-label="${esc(u)} anstupsen" ${pokedToday(u)?'disabled':''} onclick="poke(this,'${u}')">👉</button></div>`).join('')}</div><button class="cxl" onclick="closeModal()">Schließen</button>`;
 }
 
@@ -2559,12 +2724,13 @@ function vsCard(D){
   <div class="du-n"><button class="rb" aria-label="Monat zurück" onclick="duNav2(-1,'${m}')" ${m<=first.slice(0,7)?'disabled':''}>${icon('chv')}</button><b>${mLong(m)}</b><button class="rb" aria-label="Monat weiter" onclick="duNav2(1,'${m}')" ${now?'disabled':''}>${icon('chv')}</button></div></section>`;
 }
 function rDu(){
-  const D=duD(),el=document.getElementById('p-du'),wide=innerWidth>=820,O=MY_USER?others(MY_USER):[];let h='',more=0;
+  const D=duD(),el=document.getElementById('p-du'),wide=innerWidth>=820,O=MY_USER?mates():[];let h='',more=0;
+  if(!O.length){el.classList.remove('many');el.innerHTML=head('Duell',ISO().slice(0,4))+gSwitch()+empty(GID?'Noch niemand in dieser Gruppe':'Noch keine Gruppe','Lade jemanden ein, dann seht ihr hier, wer mehr geschafft hat.')+(MY_USER?`<button class="sbtn" onclick="openInvite()">Freund einladen</button>`:'');return;}
   if(duV==='ov'){h=`<div class="cols"><div>${ovCard(D)}</div><div>${raceCard(D)}</div></div>`+(O.length?`<div class="cmp ovm">${ava(MY_USER,38)}<button type="button" onclick="openMsg()">${O.length===1?esc(O[0])+' etwas schreiben …':'Freunden etwas schreiben …'}</button>${O.length===1?`<button type="button" class="pk" aria-label="${esc(O[0])} anstupsen" ${pokedToday(O[0])?'disabled':''} onclick="poke(this,'${O[0]}')">👉</button>`:`<button type="button" class="pk" aria-label="Jemanden anstupsen" onclick="openMsg()">👉</button>`}</div>`:'');
   }else if(duV==='duell')h=`<div class="cols"><div>${D.length===2?vsCard(D):D.length>2?rankCard(D):''}</div><div>${challCard()}${winCard(D)}</div></div>`;
   else{const k=mileCard(D);h=`<div class="cols"><div>${tripCard(D)}${skyCard(D)}</div><div>${k}</div></div>`;}
   el.classList.toggle('many',D.length>2);
-  el.innerHTML=head('Duell',ISO().slice(0,4))+storyBar(D)+`<div class="dtb" role="tablist">${[['ov','Übersicht'],['duell','Duell'],['ziele','Zusammen']].map(([k,l])=>`<button role="tab" aria-selected="${k===duV}" class="${k===duV?'on':''}" onclick="duV='${k}';rDu()">${l}</button>`).join('')}</div>`+h;
+  el.innerHTML=head('Duell',ISO().slice(0,4))+gSwitch()+storyBar(D)+`<div class="dtb" role="tablist">${[['ov','Übersicht'],['duell','Duell'],['ziele','Zusammen']].map(([k,l])=>`<button role="tab" aria-selected="${k===duV}" class="${k===duV?'on':''}" onclick="duV='${k}';rDu()">${l}</button>`).join('')}</div>`+h;
   // Am Mac zwei Spalten: jeder Beitrag kommt der Reihe nach in die kürzere
   const f=el.querySelector('.fd');if(f&&f.children.length===2){const[a,b]=f.children,c=[...a.children],H=c.map(x=>x.offsetHeight+16);let p=0,q=0;c.forEach((x,i)=>{if(p<=q)p+=H[i];else{b.append(x);q+=H[i];}});}
   balance('du');if(duV==='ziele'){drawTrip(D);drawSky(D);}if(duV==='ov')drawRace(D);
@@ -2623,7 +2789,7 @@ function usdzOf(us){
     const lathe=(o,pr,n,ce)=>{for(let i=0;i<n;i++){const a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n,c=(q,z)=>[ox+q[0]*Math.sin(z),q[1],q[0]*Math.cos(z)];for(let k=0;k+1<pr.length;k++){const z=(a+b)/2;quad(o,[c(pr[k],a),c(pr[k],b),c(pr[k+1],b),c(pr[k+1],a)],ce(z));}}};
     lathe(m('sockel'),[[.001,0],[13,0],[13.2,.2],[13.2,1.1],[12.9,1.4],[.001,1.4]],72,()=>[ox,.7,0]);
     lathe(m('ring'),[[8.3,1.4],[8.3,1.7],[8,1.7],[8,1.4]],72,z=>[ox+8.15*Math.sin(z),1.5,8.15*Math.cos(z)]);
-    lathe(m('k'+USERS.indexOf(u)),Array.from({length:21},(_,i)=>[3.6*Math.sin(Math.PI*i/20)+.0005,6.2-3.6*Math.cos(Math.PI*i/20)]),40,()=>[ox,6.2,0]);
+    lathe(m('k'+pIdx(u)),Array.from({length:21},(_,i)=>[3.6*Math.sin(Math.PI*i/20)+.0005,6.2-3.6*Math.cos(Math.PI*i/20)]),40,()=>[ox,6.2,0]);
   });
   const lin=h=>[1,3,5].map(i=>+Math.pow(parseInt(h.slice(i,i+2),16)/255,2.2).toFixed(3)),col=k=>k==='sockel'?[[.02,.02,.04],0,.3]:k==='ring'?[[.85,.68,.30],.1,1]:k[0]==='k'?[lin(cssv(PCOL[+k.slice(1)%PCOL.length])),.35,.2]:[SC[k].d,.12,0];
   const v=a=>'('+a.map(x=>x.toFixed(3)).join(', ')+')',L=a=>a.map(v).join(', ');let o='#usda 1.0\n(\n defaultPrim = "Root"\n metersPerUnit = 0.01\n upAxis = "Y"\n)\ndef Xform "Root" (kind = "component")\n{\n def Scope "Mat"\n {\n';
@@ -2719,7 +2885,7 @@ function ovCard(D){
   const L=[...D].sort((a,b)=>(b.u===MY_USER)-(a.u===MY_USER)).map(d=>({u:d.u,n:[...d.R,...d.G].filter(x=>x.date>=r.a&&x.date<=r.b).length,v:OVC.map(c=>c.f(d,r.a,r.b))}));
   const best=OVC.map((c,j)=>{const m=Math.max(0,...L.map(x=>x.v[j]??0));return many&&m>0&&L.filter(x=>x.v[j]===m).length<L.length?m:null;});
   const top=Math.max(...L.map(x=>x.n)),lead=L.filter(x=>x.n===top),wk=ovP==='w';
-  const tx=!top?(r.now?(wk?'Die Woche ist noch leer':'Der Monat ist noch leer'):'Nichts eingetragen'):!many?pl(top,'Einheit','Einheiten')+(r.now?' bisher':''):lead.length>1?(r.now?'Gleichauf':'Unentschieden'):esc(lead[0].u)+(r.now?' liegt vorn':' war am aktivsten');
+  const tx=!top?(r.now?(wk?'Die Woche ist noch leer':'Der Monat ist noch leer'):'Nichts eingetragen'):!many?pl(top,'Einheit','Einheiten')+(r.now?' bisher':''):lead.length>1?(lead.length<L.length?'Gleichstand an der Spitze':r.now?'Gleichauf':'Unentschieden'):esc(lead[0].u)+(r.now?' liegt vorn':' war am aktivsten');
   const sub=many&&top?L.map(x=>`${esc(x.u===MY_USER?'Du':x.u)} ${x.n}`).join(' · ')+' Einheiten':(r.now?(wk?leftTxt(t,r.b):leftTxt(t,r.b)):'');
   const prevOk=r.a>first;
   return`<section class="card ovc"><div class="hd"><span class="ct" data-i="Woche und Monat">${wk?'Woche':'Monat'}</span><span>${r.now?(wk?'diese Woche':'dieser Monat'):'vorbei'}</span></div><div class="h2">${tx}</div>${sub?`<p class="sub" style="margin-top:3px">${sub}</p>`:''}
@@ -2938,16 +3104,13 @@ async function _syncUser(user){
     const cloud={settings:d.settings||'{}'};
     for(const k in _SYNC_KEYS)cloud[k]=d[k]?JSON.parse(d[k]):k==='S'||k==='E'?undefined:[];
     const m=_mergeState(doc.exists?base:null,snap,cloud);m.C=ownC(user,m.C);
-    let users=[];try{users=JSON.parse(d.users||'[]');}catch(e){}
-    const known=users.length;
-    USERS.forEach(u=>{if(!users.includes(u))users.push(u);});
-    if(JSON.stringify(m)!==JSON.stringify({W:cloud.W,R:cloud.R,G:cloud.G,C:cloud.C,S:cloud.S||[],E:cloud.E||[],settings:cloud.settings})||users.length!==known){
-      tx.set(ref,{W:JSON.stringify(m.W),R:JSON.stringify(m.R),G:JSON.stringify(m.G),C:JSON.stringify(m.C),S:JSON.stringify(m.S),E:JSON.stringify(m.E),settings:m.settings,users:JSON.stringify(users),ts:new Date().toISOString(),v:3,...(d.bb?{bb:d.bb}:{})});
+    if(JSON.stringify(m)!==JSON.stringify({W:cloud.W,R:cloud.R,G:cloud.G,C:cloud.C,S:cloud.S||[],E:cloud.E||[],settings:cloud.settings})||d.users!==undefined){   // alte Namensliste nicht mehr mitschreiben
+      tx.set(ref,{W:JSON.stringify(m.W),R:JSON.stringify(m.R),G:JSON.stringify(m.G),C:JSON.stringify(m.C),S:JSON.stringify(m.S),E:JSON.stringify(m.E),settings:m.settings,ts:new Date().toISOString(),v:3,...(d.bb?{bb:d.bb}:{})});
       wrote=true;
     }
     return m;
   });
-  bbStore(bb);shareSync(user,merged);crSync(user,merged);
+  bbStore(bb);crSync(user,merged);
   // Während des Uploads kann schon wieder etwas eingetragen worden sein → behalten
   const now=_readLocal(user),res=_mergeState(snap,now,merged);res.C=ownC(user,res.C);
   const changed=JSON.stringify(res)!==JSON.stringify(now);
@@ -2956,8 +3119,8 @@ async function _syncUser(user){
     for(const k in _SYNC_KEYS)saveLS(_SYNC_KEYS[k]+':'+user,res[k]);
     localStorage.setItem('nf4:settings:'+user,res.settings);
   }
-  localStorage.setItem('nf4:users',JSON.stringify(USERS));
   try{localStorage.setItem('nf4:base:'+user,JSON.stringify(merged));}catch(e){localStorage.removeItem('nf4:base:'+user);}
+  _synced=true;pubAll();
   if(user===ACTIVE_USER){
     if(changed){
       rSync();
@@ -2966,10 +3129,15 @@ async function _syncUser(user){
   }
   return wrote;
 }
+// Fehlt die Kopie noch, bleiben bekannte Trainings stehen, Privates verschwindet
+function grpCopy(user){
+  for(const g of GRP){const m=g.m.find(x=>x.n===user),d=m&&GD[g.id]&&GD[g.id].p[m.id];if(d)return{exists:true,data:()=>d};}
+  const o=_readLocal(user);return{exists:true,data:()=>shareCopy(o)};
+}
 async function _pullReadOnly(user,ref){
   let doc,lim='';
   try{doc=await ref.get();}
-  catch(e){if(e.code!=='permission-denied')throw e;lim='t';doc=await _db.collection('fitnessTracker').doc(user+'_t').get();}   // kein Best Buddy: nur Trainings
+  catch(e){if(e.code!=='permission-denied')throw e;lim='t';doc=grpCopy(user);}   // kein Best Buddy: nur die Kopie aus der gemeinsamen Gruppe
   const turn=(localStorage.getItem('nf4:lvl:'+user)||'')!==lim;localStorage.setItem('nf4:lvl:'+user,lim);
   if(!doc.exists&&!lim)return false;
   const d=doc.exists?doc.data():{},o={};
@@ -3007,9 +3175,9 @@ async function pullFromCloud(user){
 // Eigene Daten, dann die der anderen Person (nur lesen, für die Challenge), dann Schritte
 async function pullEverything(){
   let ok=await pullFromCloud(MY_USER);if(ok)ebikeMig();
-  for(const u of USERS)if(u!==MY_USER)ok=await pullFromCloud(u)&&ok;
+  await pullGroups();await pullMeta();
+  for(const u of [...PEOPLE])if(u!==MY_USER)ok=await pullFromCloud(u)&&ok;
   if(ok){pullSteps();pullCR();}
-  await pullMeta();
   return ok;
 }
 function loadFirebaseSDK(cb){
@@ -3054,11 +3222,13 @@ async function _onAuth(u){
   }
   const first=MY_USER!==name;
   MY_USER=name;localStorage.setItem('nf4:me',name);_fbReady=true;_showLogin(false);_loginMsg('');
-  if(_invCode){_invCode=null;history.replaceState(null,'',location.pathname);showToast('Du bist schon angemeldet');}
-  await pullMembers();
-  if(first){ACTIVE_USER=name;localStorage.setItem('nf4:activeUser',name);loadData();rAll();}
+  let later=_invCode;try{later=later||sessionStorage.getItem('nf4:inv');sessionStorage.removeItem('nf4:inv');}catch(e){}
+  if(_invCode){_invCode=null;history.replaceState(null,'',location.pathname);}
+  MY_UID=u.uid;calcPeople();if(first){OWN=null;GD={};_synced=false;ACTIVE_USER=name;localStorage.setItem('nf4:activeUser',name);loadData();rAll();}
+  try{await migGroups();}catch(e){console.error('Umstellung auf Gruppen:',e);}
+
   const ok=await pullEverything();if(!ok)showToast('Keine Verbindung. Einträge bleiben auf dem Gerät gespeichert');
-  if(!maybeTour()&&ok&&first)_askSetup();
+  const tour=maybeTour();if(later&&/^[a-f0-9]{48}$/.test(later))askJoin(later);else if(!tour&&ok&&first)_askSetup();
   _checkAppVersion();
 }
 async function doLogin(ev){
@@ -3081,7 +3251,7 @@ async function doLogout(){
   try{await syncUser(MY_USER);}catch(e){showToast('Erst nach erfolgreichem Sync möglich, sonst gehen Einträge verloren');return;}
   if(_syncTimer){clearTimeout(_syncTimer);_syncTimer=null;}
   await firebase.auth().signOut();
-  Object.keys(localStorage).filter(k=>/^nf4:(fw|fr|fg|fs|fe|cs|bb|lvl|tc|c|settings|base|backup|localTs):/.test(k)||k==='nf4:me'||k==='nf4:activeUser'||k==='nf4:meta').forEach(k=>localStorage.removeItem(k));
+  Object.keys(localStorage).filter(k=>/^nf4:(fw|fr|fg|fs|fe|cs|bb|lvl|tc|c|settings|base|backup|localTs):/.test(k)||k==='nf4:me'||['nf4:activeUser','nf4:meta','nf4:grp','nf4:gid','nf4:mem','nf4:users','nf4:lite'].includes(k)).forEach(k=>localStorage.removeItem(k));
   location.reload();
 }
 
@@ -3122,7 +3292,7 @@ function restoreBackup(i){
 }
 
 // ═══ Start ═══════════════════════════════════════════════════
-document.getElementById('tabbar').innerHTML=[['ub','home','Heute'],['wt','scale','Gewicht'],['tr','run','Training'],['an','chart','Analyse'],['du','cup','Duell']].map(([t,i,l])=>`<button class="mob-tab-btn" id="mbt-${t}" onclick="nav('${t}')">${icon(i)}${l}</button>`).join('');
+document.getElementById('tabbar').innerHTML=[['ub','home','Heute'],['wt','scale','Gewicht'],['tr','run','Training'],['an','chart','Analyse'],['du','cup','Duell'],['pf','ppl','Profil']].map(([t,i,l])=>`<button class="mob-tab-btn" id="mbt-${t}" onclick="nav('${t}')">${icon(i)}${l}</button>`).join('');
 [document.querySelector('main'),document.getElementById('msheet-inner')].forEach(r=>new MutationObserver(()=>addInfo(r)).observe(r,{childList:true,subtree:true}));
 document.getElementById('logo-login').innerHTML=logoSvg(64)+`<b>${APP_NAME}</b>`;
 applyTheme();loadData();nav('ub');
