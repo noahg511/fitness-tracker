@@ -294,6 +294,8 @@ section.grow .wins{flex:1;align-content:space-evenly}section.grow .wins .pic,sec
 :root{--rnd:-apple-system,BlinkMacSystemFont,system-ui,'Inter',sans-serif}
 .ph h1{font-weight:800;letter-spacing:-.04em}.sn{font-size:21px;font-weight:800;letter-spacing:-.025em}.h2,.mt{font-weight:800;letter-spacing:-.035em}.big{font-weight:800;letter-spacing:-.045em}.rgl b{font-weight:800;letter-spacing:-.035em}.rgl small{letter-spacing:-.01em}.stp1 input{font-weight:800;letter-spacing:-.04em}
 .sbtn,.sv,.tr-w{background:var(--text)!important;color:var(--bg)!important}.sbtn{min-height:48px;font-size:16px}.hpl{background:var(--text);color:var(--bg);box-shadow:none}.mob-tab-btn.on{color:var(--text)!important}
+.sw{flex:none;width:51px;height:31px;border:none;border-radius:99px;background:var(--track);position:relative;padding:0;transition:background .2s;touch-action:manipulation}.sw::before{content:'';position:absolute;inset:-8px}.sw::after{content:'';position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .2s}.sw[aria-checked=true]{background:#34C759}.sw[aria-checked=true]::after{transform:translateX(20px)}
+.rqs{margin-bottom:16px}.okc{display:inline-grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#34C759;color:#fff}.okc svg{width:38px;height:38px;stroke-width:2.6}#login-screen .sec-card{text-align:left}
 </style>
 </head>
 <body>
@@ -336,7 +338,7 @@ section.grow .wins{flex:1;align-content:space-evenly}section.grow .wins .pic,sec
 <script>
 // ═══ State ═══════════════════════════════════════════════════
 let W=[],R=[],G=[],C=[],ST=[],EV=[];   // Gewicht, Kardio, Gym, Kalorien-Phasen, Schritte, Auszeiten und Körpermaße
-const APP_VERSION='37';
+const APP_VERSION='38';
 let curTab='ub',trTab='run';
 let fY='all',fC='all',fD=0,gfY='all',gfC='all',wfP='';
 const CH={};
@@ -468,7 +470,7 @@ const PANES={ub:()=>rUb(),wt:()=>rWt(),run:()=>rRun(),gym:()=>rGym(),st:()=>rSt(
 const VL=['wt','run','gym','st'];
 function nav(t){
   document.body.classList.toggle('lite',lite());if(lite()&&!LT.includes(t))t='wt';
-  if(t==='vl')t=trTab;if(!PANES[t])t='ub';
+  if(t==='vl')t=trTab;if(!PANES[t])t='ub';if(PK[t]&&!sees(ACTIVE_USER).includes(PK[t]))t=VL.find(x=>sees(ACTIVE_USER).includes(PK[x]))||'ub';
   const tr=VL.includes(t)&&!lite();if(tr)trTab=t;
   curTab=t;
   Object.keys(PANES).forEach(x=>document.getElementById('p-'+x).classList.toggle('on',x===t));
@@ -476,7 +478,7 @@ function nav(t){
   ['ub','vl','wt','pf'].forEach(x=>{const b=document.getElementById('mbt-'+x);b.classList.toggle('on',x===on);if(x===on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   window.scrollTo(0,0);PANES[t]();
 }
-function rAll(){if(lite()!==document.body.classList.contains('lite'))return nav(lite()?'wt':'ub');PANES[curTab]();}
+function rAll(){if(PK[curTab]&&!canEdit()&&!sees(ACTIVE_USER).includes(PK[curTab]))return nav('vl');if(lite()!==document.body.classList.contains('lite'))return nav(lite()?'wt':'ub');PANES[curTab]();}
 // Neu zeichnen nach einem Sync, ohne eine laufende Eingabe zu stören
 function rSync(){const a=document.activeElement;if(window._qDirty||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('.pane')))return;rAll();}
 
@@ -571,22 +573,18 @@ const AUTH_UIDS={AtAsviMQFYYyWVjZXVX5ZNMrdHE3:'Noah',XJE4MbMZPDZBMpMLJBiCTcBaQwW
 const NAME_RE=/^[A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]{1,19}$/;
 var MY_USER=localStorage.getItem('nf4:me');if(!NAME_RE.test(MY_USER||''))MY_USER=null;
 // ═══ GRUPPEN: nur wer in derselben Gruppe ist, sieht sich ═════
-// GRP: meine Gruppen. PEOPLE: ich und alle aus meinen Gruppen. USERS: nur die Personen der Gruppe, die im Duell gewählt ist
-const okGrp=g=>!!g&&/^[\w-]{6,80}$/.test(g.id)&&typeof g.n==='string'&&g.n.length<=24&&/^\w{6,128}$/.test(g.o)&&Array.isArray(g.m)&&g.m.every(x=>x&&/^\w{6,128}$/.test(x.id)&&NAME_RE.test(x.n));
-var GRP=[];try{GRP=(JSON.parse(localStorage.getItem('nf4:grp'))||[]).filter(okGrp);}catch(e){GRP=[];}
-var GID=localStorage.getItem('nf4:gid')||'',PEOPLE=[],USERS=[];
-function calcPeople(){
-  const rk=n=>{const i=FIRST2.indexOf(n);return i<0?9:i;},set=(t,l)=>t.splice(0,t.length,...[...new Set(l)].sort((a,b)=>rk(a)-rk(b))),me=MY_USER||'Noah';
-  const g=GRP.find(x=>x.id===GID)||GRP.find(x=>x.m.length>1)||GRP[0];GID=g?g.id:'';
-  set(PEOPLE,[me,...GRP.flatMap(x=>x.m.map(y=>y.n))]);set(USERS,g?[me,...g.m.map(y=>y.n)]:[me]);
-}
+// FL: mit wem ich verbunden bin. PEOPLE: ich und alle Verbundenen
+const okFr=f=>!!f&&/^\w{6,300}$/.test(f.id)&&/^\w{6,128}$/.test(f.u)&&NAME_RE.test(f.n);
+var FL=[];try{FL=(JSON.parse(localStorage.getItem('nf4:fl'))||[]).filter(okFr);}catch(e){FL=[];}
+var PEOPLE=[];
+function calcPeople(){const me=MY_USER||'Noah';PEOPLE.splice(0,PEOPLE.length,...[...new Set([me,...FL.map(f=>f.n)])].sort((a,b)=>FIRST2.includes(b)-FIRST2.includes(a)||(FIRST2.includes(a)?FIRST2.indexOf(a)-FIRST2.indexOf(b):0)));}
 calcPeople();
 // Feste Nummer je Person, damit die Farbe in jeder Gruppe gleich bleibt
-const pIdx=u=>{const i=FIRST2.indexOf(u);if(i>=0)return i;const p=PEOPLE.filter(x=>!FIRST2.includes(x));if(typeof WG!=='undefined')WG.forEach(g=>g.m.forEach(x=>{if(!FIRST2.includes(x.n)&&!p.includes(x.n))p.push(x.n);}));return 2+Math.max(0,p.indexOf(u))%4;};
+const pIdx=u=>{const i=FIRST2.indexOf(u);if(i>=0)return i;const p=PEOPLE.filter(x=>!FIRST2.includes(x));return 2+Math.max(0,p.indexOf(u))%4;};
 var ACTIVE_USER=localStorage.getItem('nf4:activeUser');if(!PEOPLE.includes(ACTIVE_USER))ACTIVE_USER=PEOPLE.includes(MY_USER)?MY_USER:PEOPLE[0];
 
-// Eingeschränkter Zugang „Nur Gewicht“: members/<uid>.w. Endet, sobald die Person in einer Gruppe ist
-const LT=['wt','pf'],lite=()=>localStorage.getItem('nf4:lite')==='1'&&!GRP.length,setLite=b=>{if(b)localStorage.setItem('nf4:lite','1');else localStorage.removeItem('nf4:lite');};
+// Zugang „Nur Gewicht“: members/<uid>.w. Wer will, schaltet im Profil die ganze App ein
+const LT=['wt','pf'],lite=()=>localStorage.getItem('nf4:lite')==='1'&&localStorage.getItem('nf4:full')!=='1',setLite=b=>{if(b)localStorage.setItem('nf4:lite','1');else localStorage.removeItem('nf4:lite');};
 // Jeder ändert nur die eigenen Daten, die anderen sind reine Ansicht
 function canEdit(){return !!MY_USER&&ACTIVE_USER===MY_USER;}
 function _roStop(){
@@ -1049,10 +1047,12 @@ function ringCard(){
   const wk=TW(),S=getSettings(),t=ISO(),full=S.runGoal+S.gymGoal,tg=weekTarget({R,G,S,E:EV},wk),k=full&&tg/full<=.5?tg/full:1,sum=f=>R.filter(x=>f(x)&&gw(x.date)===wk).reduce((q,x)=>q+x.dist,0),o=[];
   const km=sum(x=>!isCyc(x.cat)),gy=G.filter(x=>gw(x.date)===wk).length,cy=sum(x=>isRad(x.cat)),sl=ST.filter(x=>x.date<=t).pop(),up=v=>tg?Math.max(1,Math.ceil(v*k)):0;
   const add=(c,l,v,g,u,go,p)=>o.push({c,l,v,g,u,go,p:g?p:0});
-  add('run','Laufen',num(km,km%1?1:0),up(S.runKmGoal||0),'km','run',km/(up(S.runKmGoal||0)||1));
-  add('gym','Gym',String(gy),up(S.gymGoal||0),'mal','gym',gy/(up(S.gymGoal||0)||1));
+  const has=k=>sees(ACTIVE_USER).includes(k);
+  if(has('r'))add('run','Laufen',num(km,km%1?1:0),up(S.runKmGoal||0),'km','run',km/(up(S.runKmGoal||0)||1));
+  if(has('g'))add('gym','Gym',String(gy),up(S.gymGoal||0),'mal','gym',gy/(up(S.gymGoal||0)||1));
   if(S.cycKmGoal>0)add('cal','Rad',num(cy,cy%1?1:0),up(S.cycKmGoal),'km','run',cy/(up(S.cycKmGoal)||1));
   if(sl)add('st',sl.date===t?'Schritte':`Schritte ${relDate(sl.date).toLowerCase()}`,int(sl.steps),S.stepGoal||0,'','st',sl.steps/(S.stepGoal||1));
+  if(!o.length)return'';
   return`<section class="card rgc"><div class="rgw" role="img" aria-label="Ringe: ${o.map(q=>`${q.l} ${Math.round(q.p*100)} Prozent`).join(', ')}">${ringSvg(150,o.length>3?14:17,o.map(q=>[q.p,`var(--c-${q.c})`]))}</div><div class="rgl">${o.map(q=>`<button type="button" class="k-${q.c}" onclick="nav('${q.go}')"><span>${q.l}</span><b>${q.v}<small>${q.g?`/${int(q.g)}`:''}${q.u?' '+q.u:''}</small></b></button>`).join('')}${tg?'':'<p class="sub">Diese Woche Auszeit</p>'}</div></section>`;
 }
 const qVal=()=>parseFloat(document.getElementById('qw').value.replace(',','.'));
@@ -1086,7 +1086,7 @@ function tiles(){
 function rUb(){window._qDirty=false;
   const last=[...R.map(x=>['run',x]),...G.map(x=>['gym',x])].sort((a,b)=>b[1].date.localeCompare(a[1].date))[0],y=storyYear(),yr=y&&yearHas(y)&&MY_USER,qc=quickCard(),gy=raceY(),g=ygOf(ACTIVE_USER,gy);
   const rows=(MY_USER?foRow(`${canEdit()?'Dein':poss(ACTIVE_USER)} ${gy}`,g?g.km?raceTxt(raceP(ACTIVE_USER)):'Jahresziele':canEdit()?'Setz dir Ziele und lauf los':'Noch keine Ziele','openYear()','goal','var(--c-run)'):'')+(yr?foRow(`Jahresrückblick ${y}`,'Deine Highlights zum Durchtippen',`openStory('${y}')`,'star','#FF9F0A'):'');
-  document.getElementById('p-ub').innerHTML=head('Heute','',new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+`<span id="sync-mini">${syncMini()}</span>`)+frStrip()+`<div class="today"><div class="cols"><div>${ringCard()}${last?`<div class="sec-card">${actRow(...last)}</div>`:''}</div><div>${qc}${rows?`<div class="sec-card">${rows}</div>`:''}</div></div></div>`;
+  document.getElementById('p-ub').innerHTML=head('Heute','',new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+`<span id="sync-mini">${syncMini()}</span>`)+rqRows()+frStrip()+`<div class="today"><div class="cols"><div>${ringCard()}${last?`<div class="sec-card">${actRow(...last)}</div>`:''}</div><div>${qc}${rows?`<div class="sec-card">${rows}</div>`:''}</div></div></div>`;
   balance('ub');
 }
 // ═══ FREUNDE: Kreise, die sich mit dem eigenen Wochenziel füllen ═
@@ -1095,18 +1095,18 @@ const ringSvg=(px,w,a)=>{const id='rg'+(++_rg)+'_';return`<svg class="rng" width
 const wkOf=u=>{const d=userData(u),n=wkSess(d,TW()).length,g=weekTarget(d,TW());return{d,n,g,p:g?Math.min(1,n/g):0};};
 const avRing=(u,px)=>`<span class="avr" style="width:${px}px;height:${px}px">${ringSvg(px,px>70?6:5,[[wkOf(u).p,UCOL[u]]])}${ava(u,px-(px>70?20:16))}</span>`;
 function frStrip(){
-  if(!MY_USER||PEOPLE.length<2)return'';
-  return`<div class="frs">${[MY_USER,...others(MY_USER)].map(u=>{const w=wkOf(u);return`<button type="button" onclick="openFriend('${u}')" aria-label="${u===MY_USER?'Du':esc(u)}, ${w.g?`${w.n} von ${w.g} Einheiten`:'Auszeit'}">${avRing(u,66)}${u===MY_USER?'Du':esc(u)}</button>`;}).join('')}</div>`;
+  const o=MY_USER?others(MY_USER).filter(trn):[];if(!o.length)return'';
+  return`<div class="frs">${[MY_USER,...o].map(u=>{const w=wkOf(u);return`<button type="button" onclick="openFriend('${u}')" aria-label="${u===MY_USER?'Du':esc(u)}, ${w.g?`${w.n} von ${w.g} Einheiten`:'Auszeit'}">${avRing(u,66)}${u===MY_USER?'Du':esc(u)}</button>`;}).join('')}</div>`;
 }
 function openFriend(u){
   if(!PEOPLE.includes(u))return;
-  const me=u===MY_USER,w=wkOf(u),t=ISO(),m=wkStart(TW()),ses=wkSess(w.d,TW()),km=w.d.R.filter(x=>gw(x.date)===TW()&&!isCyc(x.cat)).reduce((q,x)=>q+x.dist,0),y=raceY(),us=me?[me&&u]:[MY_USER,u],off=!w.g;
+  const me=u===MY_USER,w=wkOf(u),t=ISO(),m=wkStart(TW()),ses=wkSess(w.d,TW()),km=w.d.R.filter(x=>gw(x.date)===TW()&&!isCyc(x.cat)).reduce((q,x)=>q+x.dist,0),y=raceY(),us=me||!sees(u).includes('r')?[MY_USER]:[MY_USER,u],off=!w.g;
   const days=WDS.map((l,i)=>{const d=addD(m,i),a=w.d.R.some(x=>x.date===d),b=w.d.G.some(x=>x.date===d);return`<div class="${d===t?'t':''}">${l}<i style="${a&&b?'background:linear-gradient(135deg,var(--c-run) 50%,var(--c-gym) 50%)':a?'background:var(--c-run)':b?'background:var(--c-gym)':''}" title="${[a?'Kardio':'',b?'Gym':''].filter(Boolean).join(', ')}"></i></div>`;}).join('');
   foSheet(`<div class="fr-h"><div><p class="sub">Diese Woche</p><div class="mt" style="margin:0">${me?'Du':esc(u)}</div></div>${avRing(u,76)}</div>
   <section class="card"><div class="h2" style="margin:0">${off?'Auszeit':`${w.n} von ${w.g} <small>${w.g===1?'Einheit':'Einheiten'}</small>`}</div>${km?`<p class="sub">${num(km)} km gelaufen</p>`:''}<div class="fr-w">${days}</div><div class="leg" style="margin-top:12px"><span><i style="background:var(--c-run)"></i>Kardio</span><span><i style="background:var(--c-gym)"></i>Gym</span></div></section>
   ${me?'':`<div class="sn">Anfeuern</div><section class="card">${emoRow('poke','',u)}<button class="lbtn" style="margin-top:12px;background:var(--soft)" onclick="openCheerMsg('poke','','${u}')">Nachricht schreiben</button></section>`}
-  <div class="sn">${me?'Deine Strecke':'Euer Rennen'}</div>${raceBox(us)}
-  ${me?'':`<div class="sec-card">${foRow('Alle Daten ansehen',localStorage.getItem('nf4:lvl:'+u)==='t'?'Läufe und Gym':'Gewicht, Läufe, Gym und Schritte',`closeModal();switchUser('${u}');nav('vl')`)}</div>`}`,()=>drawRaceBox(us));
+  ${me||us[1]?`<div class="sn">${me?'Deine Strecke':'Euer Rennen'}</div>${raceBox(us)}`:''}
+  ${me?'':`<div class="sec-card">${foRow('Alle Daten ansehen',shTxt(sees(u))==='Alles'?'Laufen, Gym, Gewicht, Schritte':shTxt(sees(u)),`closeModal();switchUser('${u}');nav('vl')`)}${foRow(`Was ${esc(u)} von dir sieht`,shTxt(mine(u)),`openShare('${u}')`)}</div>`}`,()=>drawRaceBox(us));
 }
 // ═══ STRECKE: Das Laufziel fürs Jahr bestimmt, wo man ankommt ═══
 // Jede Person startet in Friedrichshafen. 100 % des eigenen Ziels heißt: am eigenen Zielort
@@ -1135,7 +1135,7 @@ function drawRaceBox(us){
 }
 // ═══ DEIN JAHR: Ringe für die Ziele, darunter die Strecke ═══════
 function yrGoals(u){
-  const y=raceY(),t=ISO(),a=y+'-01-01',on=t>=a,g=ygOf(u,y)||{},d=userData(u),S=getSettings(),own=u===ACTIVE_USER&&!isLim(),o=[],sum=(l,f)=>l.filter(x=>x.date>=a&&x.date<=t).reduce((q,x)=>q+f(x),0);
+  const y=raceY(),t=ISO(),a=y+'-01-01',on=t>=a,g=ygOf(u,y)||{},d=userData(u),S=getSettings(),own=u===ACTIVE_USER,o=[],sum=(l,f)=>l.filter(x=>x.date>=a&&x.date<=t).reduce((q,x)=>q+f(x),0);
   if(g.km){const v=sum(d.R.filter(x=>!isCyc(x.cat)),x=>x.dist);o.push({c:'run',l:'Laufen',v:`${int(v)} von ${int(g.km)} km`,p:v/g.km});}
   if(g.gym){const v=sum(d.G,()=>1);o.push({c:'gym',l:'Gym',v:`${v} von ${int(g.gym)}`,p:v/g.gym});}
   if(g.rad){const v=sum(d.R.filter(x=>isCyc(x.cat)),x=>x.dist);o.push({c:'cal',l:'Rad',v:`${int(v)} von ${int(g.rad)} km`,p:v/g.rad});}
@@ -1144,7 +1144,7 @@ function yrGoals(u){
   return{y,on,g,o};
 }
 function openYear(){
-  const u=ACTIVE_USER,me=canEdit(),{y,on,g,o}=yrGoals(u),d={u,R,G},x=raceP(u),Tm=Object.keys(YG).filter(k=>YG[k].d&&g[k]),us=me&&u===MY_USER?PEOPLE:[u],days=dayDiff(y+'-01-01',y+1+'-01-01'),gone=on?dayDiff(y+'-01-01',ISO())+1:0,df=Math.round(x.km-x.g*gone/days),rest=Math.max(0,x.g-x.km);
+  const u=ACTIVE_USER,me=canEdit(),{y,on,g,o}=yrGoals(u),d={u,R,G},x=raceP(u),Tm=Object.keys(YG).filter(k=>YG[k].d&&g[k]),us=me&&u===MY_USER?PEOPLE.filter(q=>sees(q).includes('r')):[u],days=dayDiff(y+'-01-01',y+1+'-01-01'),gone=on?dayDiff(y+'-01-01',ISO())+1:0,df=Math.round(x.km-x.g*gone/days),rest=Math.max(0,x.g-x.km);
   const plan=!x.g?'':!on?`Das sind ${num(x.g/days*7)} km pro Woche.`:rest<=0?'Ziel erreicht, stark!':`Noch ${num(rest,0)} km, ${num(rest/Math.max(1,(days-gone)/7))} pro Woche. ${Math.abs(df)<1?'Genau im Plan.':`${num(Math.abs(df),0)} km ${df>0?'vor':'hinter'} dem Plan.`}`;
   foSheet(`<div class="fr-h"><div class="mt" style="margin:0">${me?'Dein':poss(u)} ${y}</div>${me&&Object.keys(g).length?'<button class="tbtn" onclick="openGoals()">Ändern</button>':''}</div>
   ${o.length&&Object.keys(g).length?`<section class="card yrr">${ringSvg(136,o.length>4?10:12,o.map(q=>[q.p,`var(--c-${q.c})`]))}<div>${o.map(q=>`<div class="k-${q.c}"><span>${q.l}</span><b>${q.v}</b></div>`).join('')}</div></section>`:''}
@@ -1164,7 +1164,7 @@ function openWts(){foSheet(`<div class="mt">Alle Einträge</div><div class="sec-
 function rWt(){
   const el=document.getElementById('p-wt'),q=lite()?quickCard():'';if(q)window._qDirty=false;
   if(!wfP)wfP=lite()?'90':'yr';const hd=lite()?head('Gewicht',''):trHead();
-  if(!W.length){el.innerHTML=hd+(q?`<div class="narrow">${q}<div style="height:12px"></div>${wgCards()}</div>`:isLim()?limBox():empty('Noch keine Messung','Trag dein Gewicht auf der Startseite ein.'));return;}
+  if(!W.length){el.innerHTML=hd+(q?`<div class="narrow">${q}<div style="height:12px"></div>${wgCards()}</div>`:empty('Noch keine Messung','Trag dein Gewicht auf der Startseite ein.'));return;}
   const S=effS(getSettings()),lW=W[W.length-1],t=ISO(),goal=S.goalWeight,start=S.startWeight??W[0].weight;
   const roll=weightSeries(),cur=roll[roll.length-1],end=lW.date;
   const avgAt=d=>mean(W.filter(x=>x.date>addD(d,-7)&&x.date<=d).map(x=>x.weight)),a0=avgAt(end),a28=avgAt(addD(end,-28));
@@ -1196,7 +1196,7 @@ function setWP(v){wfP=v;keepY();}
 
 // ═══ TRAINING ════════════════════════════════════════════════
 const vSeg=(a,on,f)=>`<div class="seg vsg">${a.map(([k,l])=>`<button class="${k===on?'on':''}" aria-pressed="${k===on}" onclick="${f}('${k}')">${l}</button>`).join('')}</div>`;
-const trHead=()=>head('Verlauf','')+(lite()?'':`<div class="seg" role="tablist">${[['wt','Gewicht'],['run','Laufen'],['gym','Gym'],['st','Schritte']].map(([k,l])=>`<button role="tab" aria-selected="${curTab===k}" class="${curTab===k?'on':''}" onclick="nav('${k}')">${l}</button>`).join('')}</div>`);
+const trHead=()=>head('Verlauf','')+(lite()?'':`<div class="seg" role="tablist">${[['wt','Gewicht'],['run','Laufen'],['gym','Gym'],['st','Schritte']].filter(([k])=>sees(ACTIVE_USER).includes(PK[k])).map(([k,l])=>`<button role="tab" aria-selected="${curTab===k}" class="${curTab===k?'on':''}" onclick="nav('${k}')">${l}</button>`).join('')}</div>`);
 const keepY=()=>{const y=scrollY;PANES[curTab]();scrollTo(0,y);};
 // Eine Zeile mit Wert rechts, antippbar oder nicht
 const kv=(l,v,f)=>f?`<button class="row row-tap" onclick="${f}"><span class="gr">${l}</span><span class="sub">${v}</span>${icon('chv','chv')}</button>`:`<div class="row"><span class="gr">${l}</span><span class="sub">${v}</span></div>`;
@@ -1302,7 +1302,7 @@ let sfP='yr',_stM='';
 function setSP(v){sfP=v;keepY();}
 function rSt(){
   const el=document.getElementById('p-st');
-  if(!ST.length){el.innerHTML=trHead()+(isLim()?limBox():empty('Noch keine Schritte',canEdit()?'Dein iPhone kann sie jeden Tag automatisch schicken.':'Hier ist noch nichts eingerichtet.'))+(canEdit()?'<button class="sbtn" onclick="openStepsModal()">Einrichten</button>':'');return;}
+  if(!ST.length){el.innerHTML=trHead()+empty('Noch keine Schritte',canEdit()?'Dein iPhone kann sie jeden Tag automatisch schicken.':'Hier ist noch nichts eingerichtet.')+(canEdit()?'<button class="sbtn" onclick="openStepsModal()">Einrichten</button>':'');return;}
   const t=ISO(),goal=getSettings().stepGoal,mon=wkStart(TW()),l=ST[ST.length-1],rng=(a,b)=>ST.filter(x=>x.date>=a&&x.date<=b).map(x=>x.steps);
   const w1=mean(rng(mon,t)),w0=mean(rng(addD(mon,-7),addD(mon,-1))),l30=ST.filter(x=>x.date>addD(t,-31)&&x.date<t),hit=l30.filter(x=>x.steps>=goal).length;
   const best=ST.reduce((a,b)=>b.steps>a.steps?b:a),a30=mean(l30.map(x=>x.steps));
@@ -1336,7 +1336,7 @@ const ava=(u,n)=>okPhoto(META.ph[u])?`<img class="pic" src="${META.ph[u]}" alt="
 const okDate=s=>/^\d{4}-\d\d-\d\d$/.test(s);
 function okChall(c){return c&&typeof c==='object'&&/^\w+$/.test(c.id)&&Object.keys(DM).includes(c.m)&&okDate(c.from)&&okDate(c.to)&&typeof c.n==='string'&&typeof c.goal==='number'&&c.goal>0;}
 function setMeta(d){
-  const o={g:GID,ch:{},ph:{},cq:{},gl:{},pl:{}};PEOPLE.forEach(u=>{if(d['plan_'+u])o.pl[u]=parsePlan(d['plan_'+u]);if(d['goals_'+u])o.gl[u]=parseGoals(d['goals_'+u]);if(d['cheers_'+u])o.cq[u]=parseCheers(d['cheers_'+u]);});
+  const o={ch:{},ph:{},cq:{},gl:{},pl:{}};PEOPLE.forEach(u=>{if(d['plan_'+u])o.pl[u]=parsePlan(d['plan_'+u]);if(d['goals_'+u])o.gl[u]=parseGoals(d['goals_'+u]);if(d['cheers_'+u])o.cq[u]=parseCheers(d['cheers_'+u]);});
   Object.keys(d).forEach(k=>{
     if(k.startsWith('ch_')&&d[k]){try{const c=JSON.parse(d[k]);if(okChall(c)&&'ch_'+c.id===k)o.ch[c.id]=c;}catch(e){}}
     if(k.startsWith('photo_')&&PEOPLE.includes(k.slice(6))&&okPhoto(d[k]))o.ph[k.slice(6)]=d[k];
@@ -1344,60 +1344,24 @@ function setMeta(d){
   if(JSON.stringify(o)===JSON.stringify(META))return;
   META=o;saveLS('nf4:meta',META);rSync();if(MY_USER)crSync(MY_USER,_readLocal(MY_USER));
 }
-// ── Cloud: eigenes Fach <Name>_m (nur für mich) und je Gruppe eine Kopie groups/<id>/p/<konto>, die nur diese Gruppe lesen kann
-let OWN=null,GD={},_synced=false;var MY_UID=null;
+// ── Cloud: eigenes Fach <Name>_m, nur für mich. Was Freunde sehen, steht in friends/ ──
+let OWN=null,_synced=false;var MY_UID=null;
 const OWNK=['photo','goals','plan','cheers'],SRV={source:'server'};
 const metaRef=()=>_db.collection('fitnessTracker').doc(MY_USER+'_m'),gRef=id=>_db.collection('groups').doc(id);
 function buildMeta(){
   const f={},put=(u,x)=>OWNK.forEach(k=>{if(typeof x[k]==='string'&&x[k])f[k+'_'+u]=x[k];});
   if(OWN)put(MY_USER,OWN);
   PEOPLE.forEach(u=>{
-    if(u===MY_USER&&OWN)return;
-    const a=u===MY_USER?[]:GRP.flatMap(g=>{const m=g.m.find(x=>x.n===u),d=m&&GD[g.id]&&GD[g.id].p[m.id];return d?[d]:[];});
-    if(!a.length){if(META.ph[u])f['photo_'+u]=META.ph[u];if((META.gl||{})[u])f['goals_'+u]=JSON.stringify(META.gl[u]);if((META.pl||{})[u])f['plan_'+u]=JSON.stringify(META.pl[u]);if(META.cq[u])f['cheers_'+u]=JSON.stringify(META.cq[u]);return;}
-    put(u,a[0]);const c=new Map();a.forEach(d=>parseCheers(d.cheers||'[]').forEach(x=>c.set(x.id,x)));f['cheers_'+u]=JSON.stringify([...c.values()].sort((x,y)=>x.at-y.at));
+    if(u===MY_USER&&OWN)return;const d=FD[u];if(d)return put(u,d);
+    if(META.ph[u])f['photo_'+u]=META.ph[u];if((META.gl||{})[u])f['goals_'+u]=JSON.stringify(META.gl[u]);if(META.cq[u])f['cheers_'+u]=JSON.stringify(META.cq[u]);
   });
-  if(GD[GID]){for(const k in GD[GID].c)if(k.startsWith('ch_'))f[k]=GD[GID].c[k];}
-  else if(META.g===GID)Object.values(META.ch).forEach(c=>f['ch_'+c.id]=JSON.stringify(c));
   setMeta(f);
-}
-async function pullMeta(){
-  if(!_db||!MY_USER||!MY_UID)return;
-  try{
-    const d=await metaRef().get(SRV);
-    if(d.exists)OWN=d.data();
-    else{   // erster Start mit Gruppen: eigenes Bild, Ziele, Plan und Grüße aus dem alten gemeinsamen Fach übernehmen
-      const a=await _db.collection('fitnessTracker').doc('appMeta').get(SRV),x=a.exists?a.data():{},o={v:1};
-      OWNK.forEach(k=>{const v=x[k+'_'+MY_USER];if(typeof v==='string'&&v)o[k]=v;});
-      await metaRef().set(o,{merge:true});OWN=(await metaRef().get(SRV)).data();
-    }
-    const n={};
-    await Promise.all(GRP.map(async g=>{try{
-      const [p,c]=await Promise.all([gRef(g.id).collection('p').get(SRV),gRef(g.id).collection('c').doc('ch').get(SRV)]);
-      n[g.id]={p:Object.fromEntries(p.docs.map(q=>[q.id,q.data()])),c:c.exists?c.data():{}};
-    }catch(e){if(GD[g.id])n[g.id]=GD[g.id];}}));
-    GD=n;buildMeta();await pubAll();checkCheers();
-  }catch(e){}
-}
-// Was eine Gruppe von mir bekommt: Trainings, Ziele, Plan, Bild und nur Grüße an Leute aus genau dieser Gruppe
-function pubOf(g){
-  const nm=g.m.map(x=>x.n),o={v:1,...shareCopy(_readLocal(MY_USER))};['photo','goals','plan'].forEach(k=>o[k]=OWN[k]||'');
-  o.cheers=JSON.stringify(parseCheers(OWN.cheers||'[]').filter(c=>nm.includes(chTo(MY_USER,c))));return o;
-}
-async function pubAll(){
-  if(!OWN||!_synced||!_db||!MY_UID)return;const uid=MY_UID;
-  for(const g of [...GRP]){
-    if(!GD[g.id])continue;const o=pubOf(g),c=GD[g.id].p[uid];if(c&&Object.keys(o).every(k=>c[k]===o[k]))continue;
-    try{await gRef(g.id).collection('p').doc(uid).set(o);if(GD[g.id])GD[g.id].p[uid]=o;}catch(e){}
-  }
 }
 async function saveMeta(o){
   if(!_db||!_fbReady||!navigator.onLine){showToast('Dafür brauchst du gerade Internet');return false;}
-  const own={},ch={};for(const k in o){if(k.startsWith('ch_'))ch[k]=o[k];else own[k.split('_')[0]]=o[k];}
+  const own={};for(const k in o)own[k.split('_')[0]]=o[k];
   try{
-    if(!OWN)await pullMeta();if(!OWN)throw Error('offline');
-    const a=[];if(Object.keys(own).length)a.push(metaRef().set(own,{merge:true}));
-    if(Object.keys(ch).length){if(!GID){showToast('Dafür brauchst du eine Gruppe');return false;}a.push(gRef(GID).collection('c').doc('ch').set(ch,{merge:true}));}
+    if(!OWN)await pullMeta();if(!OWN)throw Error('offline');const a=[setOwn(own)];
     await Promise.race([Promise.all(a),new Promise((_,r)=>setTimeout(()=>r(Error('timeout')),12000))]);
     await pullMeta();return true;
   }catch(e){showToast('Hat nicht geklappt. Versuch es gleich noch mal');return false;}
@@ -1578,13 +1542,8 @@ const DM={
   days:{n:'Trainingstage',f:(d,a,b)=>new Set([...d.R,...d.G].filter(x=>x.date>=a&&x.date<=b).map(x=>x.date)).size,u:v=>pl(v,'Trainingstag','Trainingstage')},
   sess:{n:'Alle Einheiten',f:(d,a,b)=>[...d.R,...d.G].filter(x=>x.date>=a&&x.date<=b).length,u:v=>pl(v,'Einheit','Einheiten')}
 };
-const mEnd=m=>addD(addD(m+'-28',7).slice(0,7)+'-01',-1),mShift=(m,n)=>{const i=+m.slice(0,4)*12+ +m.slice(5)-1+n;return Math.floor(i/12)+'-'+String(i%12+1).padStart(2,'0');};
 const _ML=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],mLong=m=>_ML[+m.slice(5)-1]+' '+m.slice(0,4);
-const duD=()=>USERS.map(u=>({u,...userData(u)}));
-// ── Gemeinsame Meilensteine: wachsen von selbst mit, dazu eigene Ziele ──
-const chRes=(c,D)=>{const a=c.rep?ISO().slice(0,7)+'-01':c.from,b=c.rep?mEnd(a.slice(0,7)):c.to,v=D.map(d=>chWho(c).includes(d.u)?DM[c.m].f(d,a,b):0),s=r1(v.reduce((x,y)=>x+y,0));return{a,b,v,s,ok:s>=c.goal};};
-// Wer macht mit? Ohne Angabe alle
-const chWho=c=>{const w=Array.isArray(c.w)?USERS.filter(u=>c.w.includes(u)):[];return w.length?w:USERS;};
+const duD=()=>PEOPLE.filter(trn).map(u=>({u,...userData(u)}));
 const grp=(id,o,v,fn='')=>`<div class="chips" id="${id}">${o.map(([k,l])=>`<button type="button" class="cbtn${k===v?' on':''}" data-v="${k}" aria-pressed="${k===v}" onclick="setGrp('${id}','${k}');${fn}">${l}</button>`).join('')}</div>`;
 const setGrp=(id,v)=>document.querySelectorAll('#'+id+' button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);}),getGrp=id=>document.querySelector('#'+id+' .on')?.dataset.v;
 
@@ -1754,196 +1713,226 @@ function openCR(){
   <button class="cxl" onclick="closeModal()">Schließen</button>`;
 }
 // ═══ EINLADUNGEN: Link senden, Name und Passwort wählen, fertig ═══
-// Cloud: invites/<code> (einmal benutzbar, 14 Tage gültig), names/<Name> (jeder Name nur einmal), members/<uid> (Name zum Konto)
+// Cloud: invites/<code> (persönlicher Link, einmal benutzbar, 14 Tage gültig, fr = Konto der einladenden Person), names/<Name> (jeder Name nur einmal), members/<uid> (Name zum Konto)
 const INV_DAYS=14;
 // Name → interne Anmeldeadresse. Niemand braucht eine echte Mailadresse
 const mailOf=n=>n.trim().toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9-]/g,'')+'@fitness.example';
 const capName=s=>{s=s.trim().replace(/\s+/g,'');return s.charAt(0).toUpperCase()+s.slice(1);};
-const gOther=g=>g.m.map(x=>x.n).filter(n=>n!==MY_USER),gLabel=g=>g.n||(gOther(g).length?gOther(g).join(', '):'Neue Gruppe');
 const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
-async function pullGroups(){
-  if(!_db||!MY_UID)return false;
-  const f2=g=>g.m.length===2&&g.m.every(x=>FIRST2.includes(x.n))?1:0;   // Noah und Lelia zuerst
-  let l;try{   // nur vom Server: offline käme sonst eine leere Liste zurück
-    const q=await _db.collection('groups').where('members','array-contains',MY_UID).get(SRV);
-    l=q.docs.map(d=>{const x=d.data(),nm=x.names||{};return{id:d.id,...(x.w===true?{w:1}:{}),n:x.name||'',o:x.owner,at:x.at&&x.at.seconds||0,m:x.members.map(u=>({id:u,n:nm[u]})).filter(y=>NAME_RE.test(y.n||''))};}).filter(okGrp).sort((a,b)=>f2(b)-f2(a)||a.at-b.at||a.id.localeCompare(b.id));
-  }catch(e){return false;}
-  const wg=l.filter(g=>g.w);l=l.filter(g=>!g.w);if(JSON.stringify(wg)!==JSON.stringify(WG)){WG=wg;saveLS('nf4:wg',wg);if(curTab==='wt')rSync();}
-  const ids=a=>new Set(a.flatMap(g=>g.m.map(x=>x.id))),now=ids(l),had=GRP.length,lost=[...ids(GRP)].filter(x=>!now.has(x)&&x!==MY_UID),ch=JSON.stringify(l)!==JSON.stringify(GRP);
-  if(lost.length&&bbList().some(x=>lost.includes(x))){const b=bbList().filter(x=>!lost.includes(x));try{await _db.collection('fitnessTracker').doc(MY_USER).set({bb:b},{merge:true});bbStore(b);}catch(e){return false;}}   // keine gemeinsame Gruppe mehr: auch kein Best Buddy
-  if(ch){GRP=l;saveLS('nf4:grp',l);calcPeople();}
-  if(l.length||had)forget();
-  if(ch){if(!PEOPLE.includes(ACTIVE_USER)){ACTIVE_USER=MY_USER;localStorage.setItem('nf4:activeUser',MY_USER);loadData();}buildMeta();rAll();}
-  return true;
+// ═══ FREUNDE: Verbindungen zu zweit, jeder stellt für jede Person einzeln ein, was sie sieht ═
+// friends/<konto_konto> gehört genau zwei Personen, darin p/<konto> = was diese Person der anderen zeigt. Was aus ist, wird dort nicht gespeichert.
+// Meine Einstellungen liegen nur in meinem Fach <Name>_m: sh_<Name> gilt, rq_<Name> gilt ab der Verbindung, iv_<Code> für verschickte Links, bl_<Konto> blockiert
+const AR=[['r','run','#FA114F','Laufen und Rad','Laufen'],['g','gym','#5CC40A','Gym','Gym'],['w','scale','#5E5CE6','Gewicht','Gewicht'],['s','foot','#00B4D8','Schritte','Schritte']],PK={wt:'w',run:'r',gym:'g',st:'s'};
+const shOk=s=>AR.map(a=>a[0]).filter(k=>typeof s==='string'&&s.includes(k)).join(''),shTxt=s=>s==='rgws'?'Alles':AR.filter(a=>s.includes(a[0])).map(a=>a[4]).join(', ')||'Nichts';
+let FP={},FE={},RQ=[],_flOk=false,_ownN=0,_rqAsk=localStorage.getItem('nf4:rqs')||'';   // FP: Inhalte je Verbindung, FE: beendete, RQ: offene Anfragen an mich
+const sees=u=>u===MY_USER?'rgws':shOk(localStorage.getItem('nf4:sh:'+u)),trn=u=>/[rg]/.test(sees(u)),frOf=n=>FL.find(f=>f.n===n),mine=n=>shOk(OWN&&OWN['sh_'+n]);
+const pidOf=u=>[MY_UID,u].sort().join('_'),fRef=id=>_db.collection('friends').doc(id),rqRef=n=>_db.collection('requests').doc(n).collection('in');
+const ts_=()=>firebase.firestore.FieldValue.serverTimestamp(),conn=(u,n,x)=>({m:[MY_UID,u].sort(),names:{[MY_UID]:MY_USER,[u]:n},at:ts_(),...x});
+const net=()=>!!(_db&&_fbReady&&MY_UID&&navigator.onLine)||(showToast('Dafür brauchst du gerade Internet'),false),oops=()=>showToast('Hat nicht geklappt. Versuch es gleich noch mal');
+async function setOwn(o){_ownN++;await metaRef().set(o,{merge:true});OWN={...OWN||{v:1},...o};_ownN++;}
+// Was eine Person von mir bekommt: nur die eingeschalteten Bereiche. Notizen, Körpermaße und der Grund einer Auszeit gehen nie mit
+function shareOf(m,sh){
+  const has=k=>sh.includes(k),J=JSON.stringify,o={},t=has('r')||has('g');let s={};try{s=JSON.parse(m.settings)||{};}catch(e){}
+  if(has('r'))o.R=J(m.R.map(x=>({id:x.id,date:x.date,dist:x.dist,dMin:x.dMin,pace:x.pace,hr:x.hr??null,cat:x.cat,note:''})));
+  if(has('g'))o.G=J(m.G.map(x=>({id:x.id,date:x.date,cat:x.cat,note:''})));
+  if(has('w'))o.W=J(m.W.map(x=>({id:x.id,date:x.date,weight:x.weight,note:''})));
+  if(has('s'))o.S=J(m.S.map(x=>({date:x.date,steps:x.steps})));
+  if(t)o.E=J(brks(m).map(b=>({id:b.id,t:'brk',k:'rest',n:'',from:b.from,to:b.to,free:b.free})));
+  const q={};[['r','runGoal'],['g','gymGoal'],['r','runKmGoal'],['r','cycKmGoal'],['s','stepGoal']].forEach(([k,n])=>{if(has(k)){if(typeof s[n]==='number')q[n]=s[n];}else q[n]=0;});o.settings=J(q);
+  return o;
 }
-// Daten von Leuten, mit denen ich keine Gruppe mehr teile, von diesem Gerät entfernen
-function forget(){Object.keys(localStorage).forEach(k=>{const m=/^nf4:(?:fw|fr|fg|fs|fe|c|cs|tc|settings|base|backup|localTs|lvl):(.+)$/.exec(k);if(m&&m[1]!==MY_USER&&!PEOPLE.includes(m[1]))localStorage.removeItem(k);});localStorage.removeItem('nf4:mem');localStorage.removeItem('nf4:users');}
-// ═══ GEWICHTSGRUPPE: alle sehen gegenseitig nur Datum und Gewicht, nichts sonst ═
-// groups/<id>.w = true. p/<konto> = {v,W:[[Datum,kg]]} oder {v,off:true}. Erst nach eigener Zustimmung wird etwas geteilt
-var WG=[],WD={};try{WG=(JSON.parse(localStorage.getItem('nf4:wg'))||[]).filter(okGrp);WD=JSON.parse(localStorage.getItem('nf4:wd'))||{};}catch(e){WG=[];WD={};}
-let _wOk='',_wAsked='';
-const gBy=id=>GRP.find(g=>g.id===id)||WG.find(g=>g.id===id);
-const wList=(g,uid)=>{const d=(WD[g]||{})[uid];if(!d||d.off)return null;let a=[];try{a=JSON.parse(d.W||'[]');}catch(e){}return(Array.isArray(a)?a:[]).filter(x=>Array.isArray(x)&&/^\d{4}-\d\d-\d\d$/.test(x[0])&&x[1]>=30&&x[1]<=300).map(x=>({date:x[0],weight:+x[1]})).sort(byDate);};
-const wMine=()=>JSON.stringify((_readLocal(MY_USER).W||[]).map(x=>[x.date,x.weight]));
-const wOpen=g=>!((WD[g.id]||{})[MY_UID]);   // noch nicht entschieden
-const wSet=async(id,o)=>{await gRef(id).collection('p').doc(MY_UID).set(o);(WD[id]=WD[id]||{})[MY_UID]=o;saveLS('nf4:wd',WD);};
-async function pullW(){
-  if(!_db||!MY_UID)return;const n={},old=JSON.stringify(WD);
-  await Promise.all(WG.map(async g=>{try{const q=await gRef(g.id).collection('p').get(SRV);n[g.id]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));}catch(e){if(WD[g.id])n[g.id]=WD[g.id];}}));
-  WD=n;if(JSON.stringify(n)!==old)saveLS('nf4:wd',n);await pubW();
-  if(JSON.stringify(WD)!==old&&curTab==='wt')rSync();
-  const g=WG.find(g=>wOpen(g)&&WD[g.id]&&g.id!==_wAsked);
-  if(g&&!document.getElementById('moverlay').classList.contains('open')&&!document.getElementById('tour').classList.contains('open')){_wAsked=g.id;askW(g.id);}
+const goalsOf=(s,sh)=>{const g=parseGoals(s||'{}'),o={};for(const y in g){const q=Object.fromEntries(Object.entries(g[y]).filter(([k])=>sh.includes(k==='gym'?'g':'r')));if(Object.keys(q).length)o[y]=q;}return JSON.stringify(o);};
+function pubOf(f,own){
+  const sh=shOk(own['sh_'+f.n]),o={v:1,sh,...shareOf(_readLocal(MY_USER),sh)};
+  if(/[rg]/.test(sh))o.goals=goalsOf(own.goals,sh);
+  if(own.photo&&!(f.g&&!/[rgs]/.test(sh)))o.photo=own.photo;   // in den alten Gewichtsgruppen gab es keine Bilder, das bleibt so
+  o.cheers=JSON.stringify(parseCheers(own.cheers||'[]').filter(c=>chTo(MY_USER,c)===f.n));return o;
 }
-async function pubW(){
-  if(!_synced||!_db||!MY_UID)return;
-  for(const g of [...WG]){
-    if(!WD[g.id])continue;const c=WD[g.id][MY_UID];
-    try{
-      if(!c){if(g.id===_wOk)await wSet(g.id,{v:1,W:wMine()});else if(g.o===MY_UID)await wSet(g.id,{v:1,off:true});}
-      else if(!c.off){const w=wMine();if(c.W!==w)await wSet(g.id,{v:1,W:w});}
-    }catch(e){}
+const same=(a,b)=>!!a&&!!b&&[...new Set([...Object.keys(a),...Object.keys(b)])].every(k=>a[k]===b[k]);
+// Schreiben immer mit den frisch gelesenen eigenen Einstellungen, damit ein zweites Gerät nie etwas wieder einschaltet
+async function pub(f,ch){
+  _ownN++;const p=fRef(f.id).collection('p').doc(MY_UID),r=await _db.runTransaction(async tx=>{const d=await tx.get(metaRef()),own={...(d.exists?d.data():{v:1}),...ch||{}},o=pubOf(f,own);if(ch)tx.set(metaRef(),ch,{merge:true});tx.set(p,o);return{own,o};});
+  OWN=r.own;_ownN++;(FP[f.id]=FP[f.id]||{})[MY_UID]=r.o;
+}
+async function pubAll(){
+  if(!OWN||!_synced||!_flOk||!_db||!MY_UID)return;
+  for(const f of [...FL])if(!same(FP[f.id]&&FP[f.id][MY_UID],pubOf(f,OWN)))try{await pub(f);}catch(e){}
+}
+async function pullOwn(){const n=_ownN,d=await metaRef().get(SRV);if(n!==_ownN)return;if(d.exists)OWN=d.data();else await setOwn({v:1});if(OWN.full)localStorage.setItem('nf4:full','1');else localStorage.removeItem('nf4:full');}
+async function pullMeta(){if(!_db||!MY_USER||!MY_UID)return;try{await pullOwn();buildMeta();await pubAll();checkCheers();}catch(e){}}
+async function listFr(){
+  const q=await _db.collection('friends').where('m','array-contains',MY_UID).get(SRV),l=[],e={};
+  q.docs.forEach(d=>{const x=d.data(),u=x.m.find(y=>y!==MY_UID),f={id:d.id,u,n:(x.names||{})[u],at:x.at&&x.at.seconds||0,...(x.g?{g:x.g}:{}),...(x.inv?{inv:x.inv}:{})};if(!okFr(f))return;if(x.end)e[f.id]=f;else l.push(f);});
+  FE=e;return l.sort((a,b)=>FIRST2.includes(b.n)-FIRST2.includes(a.n)||a.at-b.at||a.id.localeCompare(b.id));
+}
+let _frRun=null;const pullFr=()=>_frRun=_frRun||_pullFr().finally(()=>{_frRun=null;});
+async function _pullFr(){
+  if(!_db||!MY_UID||!_synced)return false;const uid=MY_UID;
+  try{
+    await pullOwn();let l=await listFr();const old=await oldGroups();
+    if(await moveGroups(old,l))l=await listFr();
+    // Neue Verbindung: die beim Anfragen oder Einladen gewählte Auswahl gilt ab jetzt. Beendete vergessen
+    const o={};l.forEach(f=>{const k='sh_'+f.n,iv=f.inv&&'iv_'+f.inv.slice(0,12);if(OWN[k]==null){const v=iv&&OWN[iv]!=null?OWN[iv]:OWN['rq_'+f.n];if(v!=null)o[k]=shOk(v);}if(OWN['rq_'+f.n]!=null)o['rq_'+f.n]=null;if(iv&&OWN[iv]!=null)o[iv]=null;});
+    Object.values(FE).forEach(f=>{if(OWN['sh_'+f.n]!=null)o['sh_'+f.n]=null;});if(Object.keys(o).length)await setOwn(o);
+    const P={},D={};await Promise.all(l.map(async f=>{P[f.id]=Object.fromEntries((await fRef(f.id).collection('p').get(SRV)).docs.map(d=>[d.id,d.data()]));D[f.n]=P[f.id][f.u]||await oldCopy(f,old);}));
+    if(uid!==MY_UID)return false;
+    const ch=JSON.stringify(l)!==JSON.stringify(FL);FP=P;_flOk=true;if(ch){FL=l;saveLS('nf4:fl',l);calcPeople();}
+    forget();if(!PEOPLE.includes(ACTIVE_USER)){ACTIVE_USER=MY_USER;localStorage.setItem('nf4:activeUser',MY_USER);loadData();}
+    let c=ch;l.forEach(f=>{if(storeFr(f.n,D[f.n]||{}))c=true;});
+    FD=D;buildMeta();if(c){if(!canEdit())loadData();rSync();}
+    await pubAll();await leaveGroups(old,l);await pullRq();checkCheers();return true;
+  }catch(e){console.error('Freunde:',e);return false;}
+}
+let FD={};
+function storeFr(n,d){
+  const sh=shOk(d.sh),old=JSON.stringify(_readLocal(n))+sees(n),pj=(k,x)=>{if(k&&!sh.includes(k)||!d[x])return[];try{const a=JSON.parse(d[x]);return Array.isArray(a)?a:[];}catch(e){return[];}};
+  const o={W:pj('w','W'),R:pj('r','R'),G:pj('g','G'),S:pj('s','S'),E:/[rg]/.test(sh)?pj('','E'):[],C:[]};
+  for(const k in _SYNC_KEYS)saveLS(_SYNC_KEYS[k]+':'+n,o[k]);localStorage.setItem('nf4:settings:'+n,d.settings||'{}');localStorage.setItem('nf4:sh:'+n,sh);
+  if(n===ACTIVE_USER){W=o.W;R=o.R;G=o.G;C=[];ST=o.S;EV=o.E;}
+  return JSON.stringify(_readLocal(n))+sh!==old;
+}
+// Daten von Leuten, mit denen ich nicht mehr verbunden bin, von diesem Gerät entfernen
+function forget(){Object.keys(localStorage).forEach(k=>{const m=/^nf4:(?:fw|fr|fg|fs|fe|c|cs|tc|settings|base|backup|localTs|lvl|sh):(.+)$/.exec(k);if(m&&m[1]!==MY_USER&&!PEOPLE.includes(m[1]))localStorage.removeItem(k);});['mem','users','grp','gid','wg','wd'].forEach(k=>localStorage.removeItem('nf4:'+k));}
+// ── Umstellung von Gruppen auf Verbindungen, einmal je Person und jederzeit wiederholbar. Niemand sieht danach mehr als vorher ──
+const oldGroups=async()=>Promise.all((await _db.collection('groups').where('members','array-contains',MY_UID).get(SRV)).docs.map(async d=>({id:d.id,...d.data(),p:Object.fromEntries((await gRef(d.id).collection('p').get(SRV)).docs.map(q=>[q.id,q.data()]))})));
+async function moveGroups(gs,l){
+  const want={},o={},have=new Set([...l,...Object.values(FE)].map(f=>f.id));let made=false;
+  gs.forEach(g=>g.members.forEach(u=>{const n=g.names[u];if(u===MY_UID||!NAME_RE.test(n||''))return;const p=g.p[MY_UID],w=want[n]=want[n]||{u,g:g.id,s:''};w.s+=g.w?_jc!==null&&_jg===g.id?_jc:p&&!p.off?'w':'':bbList().includes(u)?'rgws':_jc!==null&&_jg===g.id?_jc:'rg';}));
+  for(const n in want)if(OWN['sh_'+n]===undefined)o['sh_'+n]=shOk(want[n].s);
+  if(gs.some(g=>!g.w)&&localStorage.getItem('nf4:lite')==='1'&&OWN.full===undefined){o.full=1;localStorage.setItem('nf4:full','1');}
+  if(Object.keys(o).length)await setOwn(o);
+  for(const n in want){const x=want[n];if(have.has(pidOf(x.u)))continue;try{await fRef(pidOf(x.u)).set(conn(x.u,n,{g:x.g}));}catch(e){if(e.code!=='permission-denied')throw e;}made=true;}   // abgelehnt: die andere Person war schneller
+  return made;
+}
+// Hat die andere Person noch nicht umgestellt: weiter das zeigen, was sie bisher geteilt hat
+async function oldCopy(f,gs){
+  if(!f.g)return null;const a=gs.filter(g=>g.members.includes(f.u)&&g.p[f.u]),w=a.find(g=>g.w&&!g.p[f.u].off),n=a.find(g=>!g.w);let o=n?{...n.p[f.u],sh:'rg'}:{sh:''};
+  try{const d=await _db.collection('fitnessTracker').doc(f.n).get(SRV);if(d.exists){const x=d.data(),m={settings:x.settings||'{}'};for(const k in _SYNC_KEYS)m[k]=x[k]?JSON.parse(x[k]):[];return{...o,...shareOf(m,'rgws'),sh:'rgws'};}}catch(e){if(e.code!=='permission-denied')throw e;}
+  if(w){const l=JSON.parse(w.p[f.u].W||'[]').map(([d,k],i)=>({id:'w'+i,date:d,weight:k,note:''}));o={...o,W:JSON.stringify(l),sh:shOk(o.sh+'w')};}
+  return o;
+}
+// Erst wenn alle neuen Kopien stehen: alte Kopien und den alten Vollzugriff entfernen. Leere alte Gruppen löscht, wer sie angelegt hat
+async function leaveGroups(gs,l){
+  if(!_synced||l.some(f=>!(FP[f.id]&&FP[f.id][MY_UID])))return;const F=firebase.firestore.FieldValue,ids=new Set([...l,...Object.values(FE)].map(f=>f.id));
+  if(gs.some(g=>g.members.some(u=>u!==MY_UID&&!ids.has(pidOf(u)))))return;
+  if(bbList().length){await _db.collection('fitnessTracker').doc(MY_USER).set({bb:[]},{merge:true});bbStore([]);}
+  for(const g of gs){
+    if(g.p[MY_UID]){await gRef(g.id).collection('p').doc(MY_UID).delete();delete g.p[MY_UID];}
+    if(g.owner!==MY_UID||g.members.some(u=>u!==MY_UID&&(g.p[u]||!FE[pidOf(u)]&&!(FP[pidOf(u)]||{})[u])))continue;
+    const c=await gRef(g.id).collection('c').doc('ch').get(SRV);if(c.exists)await setOwn({['alt_'+g.id]:JSON.stringify(c.data())});   // alte gemeinsame Ziele im eigenen Fach aufheben
+    if(g.members.length>1)await gRef(g.id).update({members:[MY_UID],names:{[MY_UID]:MY_USER}});
+    const w=_db.batch();if(c.exists)w.delete(gRef(g.id).collection('c').doc('ch'));w.delete(gRef(g.id));await w.commit();
   }
 }
-function askW(id){
-  const g=gBy(id);if(!g)return;const o=g.m.find(x=>x.id===g.o)?.n||'';
-  openSheet().innerHTML=`<div class="mt">${esc(gLabel(g))}</div><p style="margin-bottom:12px">${esc(o)} hat euch in eine Gewichtsgruppe eingeladen: <b>${esc(g.m.map(x=>x.n).join(', '))}</b>.</p><p style="margin-bottom:12px">Wenn du mitmachst, sehen alle in der Gruppe <b>jedes Gewicht, das du eingetragen hast, mit Datum</b>. Notizen, Ziele und Körpermaße bleiben privat. Du kannst das jederzeit wieder ausschalten.</p><button class="sbtn" onclick="wShare('${id}',true)">Mitmachen</button><button class="cxl" onclick="wShare('${id}',false)">Mein Gewicht nicht zeigen</button>`;
+// ── Anfragen ──
+async function pullRq(){
+  const l=[],del=[],q=await rqRef(MY_USER).get(SRV);
+  q.docs.forEach(d=>{const x=d.data(),r={u:d.id,n:x.from};if(!NAME_RE.test(r.n||'')||!/^\w{6,128}$/.test(r.u)||frOf(r.n)||OWN['bl_'+r.u]||x.at&&Date.now()-x.at.seconds*1000>30*864e5)del.push(r.u);else l.push(r);});
+  for(const u of del)try{await rqRef(MY_USER).doc(u).delete();}catch(e){}
+  const ch=JSON.stringify(l)!==JSON.stringify(RQ);RQ=l;if(ch)rSync();
+  const r=l.find(x=>!_rqAsk.includes(x.u));if(l.length<1&&_rqAsk){_rqAsk='';localStorage.removeItem('nf4:rqs');}
+  if(r&&!document.querySelector('#moverlay.open,#tour.open,#cheer.open,#story.open')){_rqAsk+=r.u+' ';localStorage.setItem('nf4:rqs',_rqAsk);openRq(r.u);}
 }
-async function wShare(id,on){
-  if(!_db||!_fbReady||!navigator.onLine)return showToast('Dafür brauchst du gerade Internet');
-  try{await wSet(id,on?{v:1,W:wMine()}:{v:1,off:true});closeModal();if(PANES[curTab])rAll();showToast(on?'Die Gruppe sieht jetzt dein Gewicht':'Dein Gewicht bleibt privat');}catch(e){showToast('Hat nicht geklappt. Versuch es gleich noch mal');}
+const swBtn=(k,on,lab,fn)=>`<button type="button" role="switch" class="sw" data-k="${k}" aria-checked="${!!on}" aria-label="${lab}" onclick="${fn||"this.setAttribute('aria-checked',this.getAttribute('aria-checked')!=='true')"}"></button>`;
+const arL=()=>lite()?AR.filter(a=>a[0]==='w'):AR,sq_=a=>`<span class="sq" style="background:${a[2]}">${icon(a[1])}</span>`;
+const swBox=(id,sh,L,fn)=>`<div class="sec-card" id="${id}">${(L||arL()).map(a=>`<div class="row">${sq_(a)}<span class="gr">${a[3]}</span>${swBtn(a[0],sh.includes(a[0]),a[3],fn&&fn(a[0]))}</div>`).join('')}</div>`;
+const swGet=id=>shOk([...document.querySelectorAll('#'+id+' [aria-checked=true]')].map(b=>b.dataset.k).join('')),shDef=()=>lite()?'':'rg';
+const rqRows=()=>canEdit()&&RQ.length?`<div class="sec-card rqs">${RQ.map(r=>`<button class="row row-tap" onclick="openRq('${r.u}')">${ava(r.n,40)}<span class="gr"><b>${esc(r.n)}</b><span class="sub" style="display:block">möchte sich verbinden</span></span>${icon('chv','chv')}</button>`).join('')}</div>`:'';
+function openRq(u){
+  const r=RQ.find(x=>x.u===u);if(!r)return closeModal();
+  foSheet(`<div style="text-align:center;padding:26px 0 6px">${ava(r.n,84)}<div class="mt" style="margin:14px 0 4px">${esc(r.n)} möchte sich verbinden</div><p class="sub" style="font-size:15px">Was soll ${esc(r.n)} von dir sehen?</p></div><div style="height:12px"></div>${swBox('rqS',shDef())}<p class="sub gto">Du kannst das jederzeit ändern. Was du von ${esc(r.n)} siehst, entscheidet ${esc(r.n)}.</p><button class="sbtn" id="rqB" onclick="ansRq('${u}',1)">Verbinden</button><button class="cxl" onclick="ansRq('${u}',0)">Ablehnen</button><button class="cxl" style="color:var(--red);margin-top:0" onclick="ansRq('${u}',-1)">Ablehnen und blockieren</button>`);
 }
+async function ansRq(u,a){
+  const r=RQ.find(x=>x.u===u);if(!r||!net())return;const sh=a>0?swGet('rqS'):'',b=document.getElementById('rqB');b.disabled=true;
+  try{
+    if(a>0){await setOwn({['rq_'+r.n]:sh});const w=_db.batch();w.set(fRef(pidOf(u)),conn(u,r.n));w.delete(rqRef(MY_USER).doc(u));await w.commit();}
+    else{if(a<0)await setOwn({['bl_'+u]:r.n});await rqRef(MY_USER).doc(u).delete();}
+    RQ=RQ.filter(x=>x.u!==u);if(a>0)await freshFr();closeModal();rAll();showToast(a>0?`Du und ${r.n} seid verbunden`:a<0?r.n+' ist blockiert':'Abgelehnt. '+r.n+' erfährt das nicht');
+  }catch(e){b.disabled=false;oops();}
+}
+const freshFr=async()=>{if(_frRun)await _frRun;return pullFr();};
+function openAddFr(){
+  if(!net())return;
+  foSheet(`<div class="mt">Freund hinzufügen</div><label class="fl" for="afN">Name in Pulsar</label><input type="text" id="afN" maxlength="20" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="genau so, wie er im Profil steht"><p class="gsh" style="margin-top:20px">Das sieht die Person von dir</p>${swBox('afS',shDef())}<button class="sbtn" id="afB" onclick="sendRq()">Anfrage senden</button><button class="lbtn" style="margin-top:10px" onclick="mkLink()">Lieber einen Link senden</button><p class="sub gto" style="margin-top:12px">Der Link ist für alle, die noch kein Pulsar haben. Niemand kann sehen, wer Pulsar sonst noch nutzt.</p>`);
+}
+async function sendRq(){
+  const n=capName(document.getElementById('afN').value),sh=swGet('afS'),b=document.getElementById('afB');
+  if(!NAME_RE.test(n))return showToast('Bitte nur den Vornamen eintragen');if(n===MY_USER)return showToast('Das bist du selbst');if(frOf(n))return openShare(n);
+  const r=RQ.find(x=>x.n===n);if(r)return openRq(r.u);if(!net())return;b.disabled=true;
+  try{await setOwn({['rq_'+n]:sh});await rqRef(n).doc(MY_UID).set({from:MY_USER,at:ts_()});}catch(e){b.disabled=false;return oops();}
+  foSheet(`<div style="text-align:center;padding:40px 0 10px"><span class="okc">${icon('check')}</span><div class="mt" style="margin:16px 0 6px">Anfrage ist raus</div><p class="sub" style="font-size:15px">Wenn es ${esc(n)} bei Pulsar gibt, kommt sie an. Ihr seid verbunden, sobald sie angenommen wird.</p></div><button class="sbtn" onclick="openFriends()">Fertig</button>`);
+}
+async function mkLink(w){
+  if(!net())return;const el=document.getElementById('afS');if(el)window._ls=swGet('afS');
+  if(MY_USER==='Noah'&&w===undefined)return foSheet(`<div class="mt">Was bekommt die Person?</div><div class="sec-card">${foRow('Die ganze App','Laufen, Gym, Gewicht und Schritte','mkLink(false)')}${foRow('Nur die Gewichtsseite','Lässt sich später im Profil erweitern','mkLink(true)')}</div>`);
+  const code=rnd(24),sh=shOk(window._ls||'');
+  try{await setOwn({['iv_'+code.slice(0,12)]:sh});await _db.collection('invites').doc(code).set({by:MY_USER,at:ts_(),used:false,fr:MY_UID,...(w?{w:true}:{})});}catch(e){return oops();}
+  const url=location.origin+location.pathname+'?invite='+code;window._inv={url,txt:`${MY_USER} lädt dich zu Pulsar ein. Link öffnen, Namen und Passwort wählen, fertig:`};
+  foSheet(`<div class="mt">Dein Link</div><p style="margin-bottom:10px">Schick ihn an <b>eine</b> Person. Er funktioniert einmal und ist ${INV_DAYS} Tage gültig.</p><code class="cp" id="cpI">${esc(url)}</code><button class="sbtn" onclick="shareInv()">Link senden</button><button class="tbtn" onclick="copyTxt('cpI')">Link kopieren</button><p class="sub" style="margin-top:12px">Die Person sieht dann von dir: ${shTxt(sh)}. Von deinen anderen Freunden erfährt sie nichts.</p>`);
+}
+function openFriends(){
+  const o=OWN||{},pend=Object.keys(o).filter(k=>k.startsWith('rq_')&&o[k]!=null&&!frOf(k.slice(3))).map(k=>k.slice(3)).filter(n=>NAME_RE.test(n)),bl=Object.keys(o).filter(k=>k.startsWith('bl_')&&o[k]&&NAME_RE.test(o[k]));
+  foSheet(`<div class="mt">Freunde</div>${rqRows()?`<p class="gsh">Anfragen</p>${rqRows()}`:''}
+  ${FL.length?`<p class="gsh">Das sehen sie von dir</p><div class="sec-card">${FL.map(f=>`<button class="row row-tap" onclick="openShare('${f.n}')">${ava(f.n,40)}<span class="gr"><b>${esc(f.n)}</b><span class="sub" style="display:block">${shTxt(mine(f.n))}</span></span>${icon('chv','chv')}</button>`).join('')}</div>`:'<p class="sub" style="margin:0 2px 16px">Noch niemand dabei. Schick eine Anfrage oder einen Link.</p>'}
+  <button class="sbtn" onclick="openAddFr()">Freund hinzufügen</button>
+  ${pend.length?`<p class="gsh" style="margin-top:22px">Von dir angefragt</p><div class="sec-card">${pend.map(n=>`<div class="row"><span class="gr">${esc(n)}</span><span class="sub">noch offen</span></div>`).join('')}</div>`:''}
+  ${bl.length?`<p class="gsh" style="margin-top:22px">Blockiert</p><div class="sec-card">${bl.map(k=>`<div class="row"><span class="gr">${esc(o[k])}</span><button class="tbtn" style="padding:0" onclick="unBl('${k}')">Aufheben</button></div>`).join('')}</div>`:''}
+  <p class="sub gto" style="margin-top:14px">Deine Freunde sehen nicht, mit wem du sonst verbunden bist.</p>`);
+}
+const unBl=async k=>{if(!net())return;try{await setOwn({[k]:null});openFriends();}catch(e){oops();}};
+function openShare(n){
+  const f=frOf(n);if(!f)return openFriends();const s=sees(n);
+  foSheet(`<div class="fr-h" style="justify-content:flex-start;gap:14px">${ava(n,52)}<div class="mt" style="margin:0">${esc(n)}</div></div><p class="gsh" style="margin-top:0">${esc(n)} sieht von dir</p>${swBox('shS',mine(n),0,k=>`setShare('${n}','${k}',this)`)}
+  <p class="gsh">Du siehst von ${esc(n)}</p><div class="sec-card">${arL().map(a=>`<div class="row">${sq_(a)}<span class="gr">${a[3]}</span><span class="sub">${s.includes(a[0])?'geteilt':'nicht geteilt'}</span></div>`).join('')}</div>
+  <p class="sub gto">Notizen und Körpermaße sieht niemand.</p><div class="sec-card"><button class="row row-tap" style="justify-content:center;color:var(--red)" onclick="endFr('${n}')">Verbindung beenden</button></div>`);
+}
+let _shQ=Promise.resolve(),_jc=null,_jg='';
+function setShare(n,k,b){
+  if(!net())return;const on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);
+  _shQ=_shQ.then(async()=>{const f=frOf(n);if(!f||!_synced)throw 0;await pub(f,{['sh_'+n]:shOk(mine(n).replace(k,'')+(on?k:''))});}).catch(()=>{b.setAttribute('aria-checked',!on);showToast('Nicht gespeichert. Bitte nochmal versuchen');});
+  return _shQ;
+}
+async function endFr(n){
+  const f=frOf(n);if(!f||!net()||!confirm(`Verbindung mit ${n} beenden? Ihr seht dann nichts mehr voneinander. Deine eigenen Daten bleiben.`))return;
+  try{const p=fRef(f.id).collection('p'),w=_db.batch();w.delete(p.doc(MY_UID));w.delete(p.doc(f.u));w.update(fRef(f.id),{end:true});await w.commit();await freshFr();openFriends();rAll();showToast('Verbindung beendet');}catch(e){oops();}
+}
+// ── Gewicht der Freunde, die es mir zeigen ──
 const wDiff=a=>{const l=a[a.length-1],b=a.filter(x=>x.date<=addD(l.date,-25)&&x.date>=addD(l.date,-45)).pop();return b?`${sgn(l.weight-b.weight,1)} kg in ${dayDiff(b.date,l.date)} Tagen`:a.length>1?`${sgn(l.weight-a[0].weight,1)} kg seit ${fd(a[0].date)}`:'erste Messung';};
+const wOf=n=>_readLocal(n).W.filter(x=>x&&okDate(x.date)&&x.weight>=30&&x.weight<=300).sort(byDate);
 function wgCards(){
-  if(!canEdit()||!MY_UID&&!WG.length)return'';
-  return WG.map(g=>{const me=(WD[g.id]||{})[MY_UID],on=me&&!me.off;
-    return`<section class="card k-kg"><div class="hd"><span class="ct">${esc(gLabel(g))}</span><button class="tbtn" style="padding:0" onclick="openGroup('${g.id}')">Verwalten</button></div><div style="margin:8px -14px 0">${g.m.filter(x=>x.id!==MY_UID).map(x=>{const a=wList(g.id,x.id),l=a&&a[a.length-1];
-      return`<button class="msr" style="width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;color:inherit;font:inherit;font-size:16px;min-height:62px" ${l?`onclick="openW('${g.id}','${x.id}')"`:'disabled'}>${ava(x.n,38)}<b>${esc(x.n)}<span class="sub" style="display:block;font-weight:400">${l?wDiff(a):a?'noch nichts eingetragen':'zeigt gerade kein Gewicht'}</span></b>${l?`<span style="text-align:right"><b>${num(l.weight)} kg</b><span class="sub" style="display:block">${relDate(l.date)}</span></span>`:''}</button>`;}).join('')||'<p class="sub" style="padding:10px 14px">Noch niemand dabei.</p>'}</div>
-    <p class="sub" style="margin-top:10px">${on?'Die Gruppe sieht dein Gewicht.':'Die Gruppe sieht dein Gewicht nicht.'} <button class="tbtn" style="padding:0;min-height:32px" onclick="${on?`wShare('${g.id}',false)`:`askW('${g.id}')`}">${on?'Ausschalten':'Zeigen'}</button></p></section>`;}).join('');
+  if(!canEdit()||!MY_USER)return'';const L=lite(),l=FL.filter(f=>L||sees(f.n).includes('w'));if(!l.length)return L?rqRows()+`<div class="sec-card">${foRow('Freund hinzufügen','Zeigt euch gegenseitig euer Gewicht, wenn ihr wollt','openAddFr()','ppl','var(--blue)')}</div>`:'';
+  return(L?rqRows():'')+`<section class="card k-kg"><div class="hd"><span class="ct">Freunde</span><button class="tbtn" style="padding:0" onclick="openFriends()">Verwalten</button></div><div style="margin:8px -14px 0">${l.map(f=>{const w=sees(f.n).includes('w'),a=w?wOf(f.n):[],x=a[a.length-1];
+    return`<button class="msr" style="width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;color:inherit;font:inherit;font-size:16px;min-height:62px" ${x?`onclick="openW('${f.n}')"`:'disabled'}>${ava(f.n,38)}<b>${esc(f.n)}<span class="sub" style="display:block;font-weight:400">${x?wDiff(a):w?'noch nichts eingetragen':'zeigt gerade kein Gewicht'}</span></b>${x?`<span style="text-align:right"><b>${num(x.weight)} kg</b><span class="sub" style="display:block">${relDate(x.date)}</span></span>`:''}</button>`;}).join('')}</div></section>`;
 }
-function openW(id,uid){
-  const g=gBy(id),p=g&&g.m.find(x=>x.id===uid),a=p&&wList(id,uid);if(!a||!a.length)return;const l=a[a.length-1];
-  openSheet().innerHTML=`<div class="mt">${esc(p.n)}</div><div class="big">${num(l.weight)} <small>kg</small></div><p class="sub" style="margin-top:4px">${relDate(l.date)}, ${wDiff(a)}</p>${a.length>1?'<div class="cw" style="height:220px;margin-top:12px"><canvas id="wgC" role="img" aria-label="Gewichtsverlauf"></canvas></div>':''}
+function openW(n){
+  const a=frOf(n)?wOf(n):[],l=a[a.length-1];if(!l)return;
+  openSheet().innerHTML=`<div class="mt">${esc(n)}</div><div class="big">${num(l.weight)} <small>kg</small></div><p class="sub" style="margin-top:4px">${relDate(l.date)}, ${wDiff(a)}</p>${a.length>1?'<div class="cw" style="height:220px;margin-top:12px"><canvas id="wgC" role="img" aria-label="Gewichtsverlauf"></canvas></div>':''}
   <div class="sec-card" style="margin-top:14px">${a.slice(-10).reverse().map(x=>`<div class="row"><b class="gr">${num(x.weight)} kg</b><span class="sub">${fd(x.date)}</span></div>`).join('')}</div><button class="cxl" onclick="closeModal()">Schließen</button>`;
   dc('wgC');const cv=document.getElementById('wgC');if(!cv||!needChart())return;const ax={color:tc(),font:{size:11}},T=d=>Date.parse(d+'T12:00:00Z'),day=v=>new Date(v).toISOString().slice(0,10);
   CH.wgC=new Chart(cv,{type:'line',data:{datasets:[{data:a.slice(-180).map(x=>({x:T(x.date),y:x.weight})),borderColor:cssv('--c-kg'),borderWidth:2.5,pointRadius:a.length<15?3:0,pointBackgroundColor:cssv('--c-kg'),tension:.25}]},options:chOpt({plugins:{legend:{display:false},tooltip:{displayColors:false,callbacks:{title:i=>i.length?fd(day(i[0].parsed.x)):'',label:c=>num(c.parsed.y)+' kg'}}},scales:{x:{type:'linear',min:T(a.slice(-180)[0].date),max:T(l.date),ticks:{...ax,maxTicksLimit:4,maxRotation:0,callback:v=>fd(day(v)).slice(0,6)},grid:{display:false}},y:{ticks:{...ax,maxTicksLimit:5,callback:v=>num(v)},grid:{color:gc()}}}})});
 }
-// Neue Gewichtsgruppe: Noah wählt aus, wer schon ein Konto hat. Alle anderen kommen per Link dazu
-let _wM=[];
-async function openNewW(){
-  if(!_db||!_fbReady||!MY_UID)return showToast('Dafür brauchst du gerade Internet');
-  try{_wM=(await _db.collection('members').get(SRV)).docs.map(d=>({id:d.id,n:d.data().name,w:d.data().w===true})).filter(x=>NAME_RE.test(x.n||'')&&x.id!==MY_UID).sort((a,b)=>b.w-a.w||a.n.localeCompare(b.n));}catch(e){return showToast('Hat nicht geklappt. Versuch es gleich noch mal');}
-  openSheet().innerHTML=`<div class="mt">Gewichtsgruppe</div><p class="sub" style="margin-bottom:12px">Alle in der Gruppe sehen gegenseitig nur ihr Gewicht. Jede Person wird vorher gefragt.</p><label class="fl" for="wN">Name der Gruppe</label><input type="text" id="wN" maxlength="24" placeholder="z. B. Schäfchengruppe" autocomplete="off">
-  ${_wM.length?`<p class="sub" style="margin:16px 2px 6px">Wer ist dabei?</p><div class="sec-card">${_wM.map((x,i)=>`<label class="msr" style="min-height:52px">${ava(x.n,34)}<b>${esc(x.n)}</b><input type="checkbox" class="wM" value="${i}" ${x.w?'checked':''} style="width:22px;height:22px;min-height:0"></label>`).join('')}</div>`:''}
-  <button class="sbtn" id="wB" onclick="newW()">Gruppe anlegen</button><button class="cxl" onclick="openInvite()">Zurück</button>`;
-}
-async function newW(){
-  const n=document.getElementById('wN').value.trim(),b=document.getElementById('wB');if(!n)return showToast('Gib der Gruppe einen Namen');b.disabled=true;
-  const m=[...document.querySelectorAll('.wM:checked')].map(x=>_wM[+x.value]),id=rnd(12);
-  try{await gRef(id).set({name:n,owner:MY_UID,members:[MY_UID,...m.map(x=>x.id)],names:Object.fromEntries([[MY_UID,MY_USER],...m.map(x=>[x.id,x.n])]),at:firebase.firestore.FieldValue.serverTimestamp(),w:true});}
-  catch(e){b.disabled=false;return showToast('Hat nicht geklappt. Versuch es gleich noch mal');}
-  await pullGroups();await pullW();showToast('Gruppe angelegt');openGroup(id);
-}
+
 async function memberOf(uid){
   try{const d=await _db.collection('members').doc(uid).get();if(!d.exists)return null;const n=d.data().name;if(!NAME_RE.test(n)||FIRST2.includes(n))return null;setLite(d.data().w===true);return n;}catch(e){return null;}
 }
-// Einmalige Umstellung, nur in Noahs App: jede bisherige Person bekommt eine eigene Gruppe mit Noah.
-// Reihenfolge: sichern, kopieren, prüfen, erst dann das alte gemeinsame Fach leeren
-async function migGroups(){
-  if(MY_USER!=='Noah')return;
-  const fT=_db.collection('fitnessTracker'),ar=fT.doc('appMeta'),a=await ar.get(SRV);if(!a.exists||a.data().grp)return;
-  const d=a.data(),ts=()=>firebase.firestore.FieldValue.serverTimestamp(),mine=async()=>(await _db.collection('groups').where('members','array-contains',MY_UID).get(SRV)).docs.map(x=>({id:x.id,...x.data()}));
-  const alt=fT.doc('appMeta_alt');if(!(await alt.get(SRV)).exists)await alt.set(d);
-  const lel=Object.keys(AUTH_UIDS).find(k=>AUTH_UIDS[k]==='Lelia'),ppl=[{id:lel,n:'Lelia'},...(await _db.collection('members').get(SRV)).docs.map(x=>({id:x.id,n:x.data().name})).filter(x=>NAME_RE.test(x.n))];
-  const have=await mine();
-  for(const p of ppl){
-    const o={v:1};OWNK.forEach(k=>{const v=d[k+'_'+p.n];if(typeof v==='string'&&v)o[k]=v;});
-    try{await fT.doc(p.n+'_m').set(o);}catch(e){if(e.code!=='permission-denied')throw e;}   // gibt es schon: die Person hat selbst übernommen
-    if(!have.some(g=>g.members.includes(p.id)))await gRef('mit_'+p.id).set({name:'',owner:MY_UID,members:[MY_UID,p.id],names:{[MY_UID]:MY_USER,[p.id]:p.n},at:ts()});
-  }
-  const own={v:1};OWNK.forEach(k=>{const v=d[k+'_Noah'];if(typeof v==='string'&&v)own[k]=v;});if(!(await metaRef().get(SRV)).exists)await metaRef().set(own);
-  const now=await mine(),lg=now.find(g=>g.members.includes(lel)),ch=Object.fromEntries(Object.entries(d).filter(([k,v])=>k.startsWith('ch_')&&v));
-  if(Object.keys(ch).length){const r=gRef(lg.id).collection('c').doc('ch');await r.set(ch,{merge:true});const b=(await r.get(SRV)).data();if(Object.keys(ch).some(k=>!b[k]))throw Error('Ziele fehlen');}
-  if(ppl.some(p=>!now.some(g=>g.members.includes(p.id)))||!(await alt.get(SRV)).exists)throw Error('Gruppen unvollständig');
-  await ar.set({version:d.version||APP_VERSION,updatedAt:new Date().toISOString(),grp:1});
-}
-
-// ── Einladen: erst die Gruppe, dann der Link ──
-function openInvite(){
-  if(!_db||!_fbReady||!MY_UID)return showToast('Einladen geht nur mit Internetverbindung');
-  const own=[...GRP,...WG].filter(g=>g.o===MY_UID);
-  openSheet().innerHTML=`<div class="mt">In welche Gruppe?</div><p class="sub" style="margin-bottom:12px">In einer Gruppe sehen sich alle gegenseitig. Andere Gruppen bleiben unsichtbar.</p>
-  ${own.length?`<div class="sec-card" style="margin-bottom:16px">${own.map(g=>`<button class="row row-tap" onclick="invite('${g.id}')"><span class="ic">${icon('ppl')}</span><span class="gr">${esc(gLabel(g))}<span class="sub" style="display:block">${gOther(g).length?'Du, '+gOther(g).join(', '):'Noch niemand dabei'}</span></span>${icon('chv','chv')}</button>`).join('')}</div>`:''}
-  <label class="fl" for="gN">Neue Gruppe</label><input type="text" id="gN" maxlength="24" placeholder="Name, z. B. Sportcrew" autocomplete="off"><button class="sbtn" id="gB" onclick="newGroup()">Gruppe anlegen und einladen</button>${MY_USER==='Noah'?`<p class="sub" style="margin:22px 2px 6px">Nur Gewicht</p><div class="sec-card"><button class="row row-tap" onclick="inviteW()"><span class="ic">${icon('scale')}</span><span class="gr">Eine Person allein<span class="sub" style="display:block">Die Person bekommt nur die Gewichtsseite. In der App sieht niemand ihre Daten, und sie sieht niemanden</span></span>${icon('chv','chv')}</button><button class="row row-tap" onclick="openNewW()"><span class="ic">${icon('ppl')}</span><span class="gr">Neue Gewichtsgruppe<span class="sub" style="display:block">Alle sehen gegenseitig nur ihr Gewicht, sonst nichts</span></span>${icon('chv','chv')}</button></div>`:''}<button class="cxl" onclick="closeModal()">Abbrechen</button>`;
-}
-// Einladung nur für die Gewichtsseite: keine Gruppe, jede Person sieht nur sich selbst
-async function inviteW(){
-  if(!_db)return showToast('Einladen geht nur mit Internetverbindung');const code=rnd(24);
-  try{await _db.collection('invites').doc(code).set({by:MY_USER,at:firebase.firestore.FieldValue.serverTimestamp(),used:false,w:true});}
-  catch(e){return showToast('Hat nicht geklappt. Versuch es gleich noch mal');}
-  const url=location.origin+location.pathname+'?invite='+code;
-  openSheet().innerHTML=`<div class="mt">Einladung „Nur Gewicht“</div><p style="margin-bottom:10px">Schick diesen Link an <b>eine</b> Person. Er funktioniert einmal und ist ${INV_DAYS} Tage gültig.</p><code class="cp" id="cpI">${esc(url)}</code>
-  <button class="sbtn" onclick="shareInv()">Link senden</button><button class="tbtn" onclick="copyTxt('cpI')">Link kopieren</button><button class="lbtn" style="margin-top:12px" onclick="inviteW()">Nächsten Link „Nur Gewicht“</button>
-  <p class="sub" style="margin-top:12px">Die Person sieht nur ihre eigene Gewichtsseite. Ihre Daten sieht sonst niemand in der App, auch du nicht. Lädst du sie später in eine Gruppe ein, bekommt sie die ganze App.</p><button class="cxl" onclick="closeModal()">Fertig</button>`;
-  window._inv={url,txt:`${MY_USER} lädt dich zu Pulsar ein, einem einfachen Gewichtstracker. Link öffnen, Namen und Passwort wählen, fertig:`};
-}
-async function newGroup(){
-  const n=document.getElementById('gN').value.trim(),b=document.getElementById('gB');if(!n)return showToast('Gib der Gruppe einen Namen');b.disabled=true;
-  const id=rnd(12);
-  try{await gRef(id).set({name:n,owner:MY_UID,members:[MY_UID],names:{[MY_UID]:MY_USER},at:firebase.firestore.FieldValue.serverTimestamp()});}
-  catch(e){b.disabled=false;return showToast('Hat nicht geklappt. Versuch es gleich noch mal');}
-  await pullGroups();pullMeta();await invite(id);
-}
-async function invite(gid){
-  const g=gBy(gid);if(!g||!_db)return showToast('Einladen geht nur mit Internetverbindung');
-  const code=rnd(24);
-  try{await _db.collection('invites').doc(code).set({by:MY_USER,at:firebase.firestore.FieldValue.serverTimestamp(),used:false,gid,gn:g.n,...(g.w?{w:true}:{})});}
-  catch(e){return showToast('Hat nicht geklappt. Versuch es gleich noch mal');}
-  const url=location.origin+location.pathname+'?invite='+code,txt=`${MY_USER} lädt dich zu Pulsar ein. Link öffnen, Namen und Passwort wählen, fertig:`;
-  openSheet().innerHTML=`<div class="mt">Einladung für „${esc(gLabel(g))}“</div><p style="margin-bottom:10px">Schick diesen Link an <b>eine</b> Person. Er funktioniert einmal und ist ${INV_DAYS} Tage gültig.</p><code class="cp" id="cpI">${esc(url)}</code>
-  <button class="sbtn" onclick="shareInv()">Link senden</button><button class="tbtn" onclick="copyTxt('cpI')">Link kopieren</button><button class="lbtn" style="margin-top:12px" onclick="invite('${gid}')">Nächsten Link für diese Gruppe</button>
-  <p class="sub" style="margin-top:12px">${g.w?'Wer beitritt, sieht nur das Gewicht der anderen aus dieser Gruppe und zeigt seins. Neue Leute bekommen nur die Gewichtsseite.':'Wer beitritt, sieht nur Leute aus dieser Gruppe: Trainings, Jahresziele, Wochenplan und Profilbild. Gewicht und Schritte sieht nur, wer Best Buddy ist.'}</p><button class="cxl" onclick="closeModal()">Fertig</button>`;
-  window._inv={url,txt};
-}
-// Wer schon ein Konto hat, tritt über denselben Link nur der Gruppe bei
+// Wer schon ein Konto hat, verbindet sich über denselben Link. Links mit gid stammen noch aus Version 37
 async function askJoin(code){
   let d=null;try{const x=await _db.collection('invites').doc(code).get();d=x.exists?x.data():null;}catch(e){}
-  if(d&&d.w&&!d.gid)return showToast('Dieser Link ist für neue Konten, du hast schon eins');
-  if(!d||d.used||!d.gid||d.at&&Date.now()-d.at.seconds*1000>INV_DAYS*864e5)return showToast('Dieser Link ist schon benutzt oder abgelaufen');
-  if(gBy(d.gid))return showToast('Du bist schon in dieser Gruppe');
-  openSheet().innerHTML=`<div class="mt">${esc(d.by)} lädt dich ein</div><p style="margin-bottom:12px">${d.gn?`Gruppe <b>„${esc(d.gn)}“</b>. `:''}${d.w?'Alle in der Gruppe sehen dann jedes Gewicht, das du eingetragen hast, mit Datum, und du ihre. Alles andere bleibt privat.':'Alle in der Gruppe sehen dann deine Trainings, Jahresziele, deinen Wochenplan und dein Profilbild, und du ihre.'}</p><button class="sbtn" id="ajB">Beitreten</button><button class="cxl" onclick="closeModal()">Nicht beitreten</button>`;
+  if(d&&d.w&&!d.gid&&!d.fr)return showToast('Dieser Link ist für neue Konten, du hast schon eins');
+  if(!d||d.used||!d.gid&&!d.fr||d.at&&Date.now()-d.at.seconds*1000>INV_DAYS*864e5)return showToast('Dieser Link ist schon benutzt oder abgelaufen');
+  if(d.fr===MY_UID)return showToast('Das ist dein eigener Link');if(d.fr&&frOf(d.by))return showToast(`Du und ${d.by} seid schon verbunden`);
+  const L=d.gid?AR.filter(a=>d.w?a[0]==='w':'rg'.includes(a[0])):0;
+  foSheet(`<div style="text-align:center;padding:26px 0 6px">${ava(d.by,84)}<div class="mt" style="margin:14px 0 4px">${esc(d.by)} lädt dich ein</div><p class="sub" style="font-size:15px">Was ${d.gn?`sollen die Leute aus „${esc(d.gn)}“`:`soll ${esc(d.by)}`} von dir sehen?</p></div><div style="height:12px"></div>${swBox('ajS',shDef(),L)}<p class="sub gto">Du kannst das jederzeit ändern.</p><button class="sbtn" id="ajB">Verbinden</button><button class="cxl" onclick="closeModal()">Nicht verbinden</button>`);
   document.getElementById('ajB').onclick=async e=>{
-    e.target.disabled=true;const w=_db.batch();joinOps(w,code,d.gid,MY_UID,MY_USER);
-    try{await w.commit();if(d.w)_wOk=d.gid;else{GID=d.gid;localStorage.setItem('nf4:gid',GID);}await pullEverything();closeModal();rAll();showToast('Du bist dabei');}catch(x){e.target.disabled=false;showToast('Hat nicht geklappt. Versuch es gleich noch mal');}
+    e.target.disabled=true;const w=_db.batch(),sh=swGet('ajS');
+    try{if(d.gid){_jc=sh;_jg=d.gid;}else await setOwn({['rq_'+d.by]:sh});joinOps(w,code,d,MY_UID,MY_USER);await w.commit();await freshFr();closeModal();rAll();showToast('Ihr seid verbunden');}catch(x){e.target.disabled=false;oops();}
   };
 }
-function joinOps(w,code,gid,uid,n){
+function joinOps(w,code,d,uid,n){
   const F=firebase.firestore.FieldValue;
   w.update(_db.collection('invites').doc(code),{used:true,usedBy:uid,name:n});
-  if(gid)w.update(gRef(gid),{members:F.arrayUnion(uid),['names.'+uid]:n,inv:code});
-}
-// ── Gruppe verwalten ──
-function openGroup(id){
-  const g=gBy(id);if(!g)return lite()?closeModal():openFriends();const own=g.o===MY_UID;
-  openSheet().innerHTML=`<div class="mt">${esc(gLabel(g))}</div>${own?`<label class="fl" for="gR">Name der Gruppe</label><input type="text" id="gR" maxlength="24" value="${esc(g.n)}" placeholder="${esc(gLabel(g))}" autocomplete="off"><button class="tbtn" onclick="renGroup('${id}')">Namen speichern</button>`:''}
-  <div class="sec-card" style="margin-top:10px">${g.m.map(x=>`<div class="msr">${ava(x.n,38)}<b>${x.n}${x.n===MY_USER?' (ich)':''}</b>${own&&x.id!==MY_UID?`<button type="button" style="color:var(--red);font-size:14px" onclick="rmMember('${id}','${x.id}')">Entfernen</button>`:''}</div>`).join('')}</div>
-  ${own?`<button class="sbtn" onclick="invite('${id}')">Jemanden in diese Gruppe einladen</button>${g.m.length===1?`<button class="cxl" style="color:var(--red)" onclick="delGroup('${id}')">Gruppe löschen</button>`:''}`:`<button class="cxl" style="color:var(--red)" onclick="rmMember('${id}','${MY_UID}')">Gruppe verlassen</button>`}<button class="cxl" onclick="${lite()?'closeModal()':'openFriends()'}">${lite()?'Schließen':'Zurück'}</button>`;
-}
-async function grpDo(f,msg,back){
-  if(!_db||!_fbReady||!navigator.onLine)return showToast('Dafür brauchst du gerade Internet');
-  try{await f();await pullGroups();await pullMeta();await pullW();back();showToast(msg);}catch(e){showToast('Hat nicht geklappt. Versuch es gleich noch mal');}
-}
-const renGroup=id=>grpDo(()=>gRef(id).update({name:document.getElementById('gR').value.trim()}),'Gespeichert',()=>openGroup(id));
-function rmMember(id,uid){
-  const g=gBy(id),me=uid===MY_UID,n=g&&g.m.find(x=>x.id===uid)?.n;if(!n)return;
-  if(!confirm(me?'Gruppe verlassen? Ihr seht euch dann nicht mehr. Deine eigenen Daten bleiben.':`${n} aus der Gruppe entfernen? ${n} sieht dann niemanden aus dieser Gruppe mehr, behält aber alle eigenen Daten.`))return;
-  const F=firebase.firestore.FieldValue,w=_db.batch();w.delete(gRef(id).collection('p').doc(uid));w.update(gRef(id),{members:F.arrayRemove(uid),['names.'+uid]:F.delete()});
-  return grpDo(()=>w.commit(),me?'Du bist nicht mehr in der Gruppe':n+' ist nicht mehr in der Gruppe',()=>me?(lite()?(closeModal(),rAll()):openFriends()):openGroup(id));
-}
-function delGroup(id){
-  if(!confirm('Diese leere Gruppe löschen? Gemeinsame Ziele der Gruppe sind dann weg.'))return;
-  const w=_db.batch();w.delete(gRef(id).collection('p').doc(MY_UID));w.delete(gRef(id).collection('c').doc('ch'));w.delete(gRef(id));
-  return grpDo(()=>w.commit(),'Gruppe gelöscht',openFriends);
+  if(d.fr)w.set(fRef([uid,d.fr].sort().join('_')),{m:[uid,d.fr].sort(),names:{[uid]:n,[d.fr]:d.by},at:ts_(),inv:code});
+  else if(d.gid)w.update(gRef(d.gid),{members:F.arrayUnion(uid),['names.'+uid]:n,inv:code});
 }
 function shareInv(){const i=window._inv;if(!i)return;if(navigator.share)navigator.share({title:'Pulsar',text:i.txt,url:i.url}).catch(()=>{});else copyTxt('cpI');}
 
@@ -1960,13 +1949,14 @@ async function showJoin(){
   if(!await waitDb()){document.getElementById('jn-h').textContent='Keine Verbindung. Bitte später nochmal öffnen.';return;}
   let d=null;try{const x=await _db.collection('invites').doc(_invCode).get();d=x.exists?x.data():null;}catch(e){}
   const old=d&&d.at&&Date.now()-d.at.seconds*1000>INV_DAYS*864e5;
-  if(!d||d.used||old||!d.gid&&!d.w){box.innerHTML+=`<p style="margin-bottom:8px">Dieser Link ist schon benutzt oder abgelaufen.</p><p class="sub">Frag ${d?esc(d.by):'die Person, die dich eingeladen hat,'} nach einem neuen Link. Hast du schon ein Konto? Dann <a href="${location.pathname}">hier anmelden</a>.</p>`;document.getElementById('jn-h').remove();return;}
-  window._invBy=d.by;window._invG=d.gid;window._invW=d.w===true;
+  if(!d||d.used||old||!d.gid&&!d.w&&!d.fr){box.innerHTML+=`<p style="margin-bottom:8px">Dieser Link ist schon benutzt oder abgelaufen.</p><p class="sub">Frag ${d?esc(d.by):'die Person, die dich eingeladen hat,'} nach einem neuen Link. Hast du schon ein Konto? Dann <a href="${location.pathname}">hier anmelden</a>.</p>`;document.getElementById('jn-h').remove();return;}
+  window._invD=d;const by=esc(d.by),L=AR.filter(a=>d.w?a[0]==='w':!d.gid||'rg'.includes(a[0]));
   document.getElementById('jn-h').outerHTML=`<p style="font-size:19px;font-weight:700;margin-bottom:4px">${esc(d.by)} lädt dich ein</p><p class="sub" style="margin-bottom:16px">${d.gn?`Gruppe „${esc(d.gn)}“. `:''}Wähl einen Namen und ein Passwort, dann bist du drin.</p>`;
   box.insertAdjacentHTML('beforeend',`<label class="fl" for="jn-n">Name</label><input id="jn-n" type="text" autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="20">
   <label class="fl" for="jn-p">Passwort</label><input id="jn-p" type="password" autocomplete="new-password" minlength="6">
   <div class="jn-tip"><b>Name:</b> bitte deinen Vornamen.<br><b>Passwort:</b> irgendein einfaches, mindestens 6 Zeichen. Bitte <b>nicht</b> eins von deinen echten Passwörtern.</div>
-  <div id="jn-msg" role="alert" style="min-height:20px;font-size:14px;color:var(--red);margin:10px 0 0"></div><button id="jn-b" type="submit" class="sbtn">Los geht’s</button><p class="sub" style="margin-top:14px">${d.w&&d.gid?'Alle in der Gruppe sehen gegenseitig jedes eingetragene Gewicht mit Datum. Ziele, Notizen und Körpermaße bleiben privat.':d.w?'Du bekommst deinen eigenen Gewichtstracker. In der App siehst nur du deine Werte.':'Alle in der Gruppe sehen sich gegenseitig: Trainings, Jahresziele, Wochenplan und Profilbild. Gewicht und Schritte bleiben privat.'}</p>${d.w&&!d.gid?`<a class="tbtn" href="${location.pathname}">Ich habe schon ein Konto</a>`:'<button type="button" class="tbtn" onclick="invKeep()">Ich habe schon ein Konto</button>'}`);
+  ${d.gid||d.fr?`<p class="gsh" style="margin:20px 0 7px">Das ${d.gn?`sehen die Leute aus „${esc(d.gn)}“`:`sieht ${by}`} von dir</p>${swBox('jnS',d.w?'':'rg',L)}<p class="sub" style="margin-top:8px">Du kannst das jederzeit ändern.</p>`:''}
+  <div id="jn-msg" role="alert" style="min-height:20px;font-size:14px;color:var(--red);margin:10px 0 0"></div><button id="jn-b" type="submit" class="sbtn">Los geht’s</button>${d.w?'':'<p class="sub" style="margin-top:14px">Von anderen Leuten bei Pulsar siehst du nichts, und sie nichts von dir.</p>'}${d.w&&!d.gid&&!d.fr?`<a class="tbtn" href="${location.pathname}">Ich habe schon ein Konto</a>`:'<button type="button" class="tbtn" onclick="invKeep()">Ich habe schon ein Konto</button>'}`);
 }
 async function doJoin(ev){
   ev.preventDefault();const m=t=>document.getElementById('jn-msg').textContent=t,N=capName(document.getElementById('jn-n').value),pw=document.getElementById('jn-p').value,b=document.getElementById('jn-b');
@@ -1977,10 +1967,10 @@ async function doJoin(ev){
   try{
     cred=await firebase.auth().createUserWithEmailAndPassword(mailOf(N),pw);
     const uid=cred.user.uid,w=_db.batch();
-    joinOps(w,_invCode,window._invG,uid,N);
+    joinOps(w,_invCode,window._invD,uid,N);
     w.set(_db.collection('names').doc(N),{uid});
-    w.set(_db.collection('members').doc(uid),{name:N,by:window._invBy,at:firebase.firestore.FieldValue.serverTimestamp(),inv:_invCode,...(window._invW?{w:true}:{})});
-    await w.commit();if(window._invW&&window._invG)_wOk=window._invG;
+    w.set(_db.collection('members').doc(uid),{name:N,by:window._invD.by,at:firebase.firestore.FieldValue.serverTimestamp(),inv:_invCode,...(window._invD.w?{w:true}:{})});
+    await w.commit();const d=window._invD,sh=d.gid||d.fr?swGet('jnS'):'';if(d.gid){_jc=sh;_jg=d.gid;}else if(d.fr)try{await _db.collection('fitnessTracker').doc(N+'_m').set({v:1,['rq_'+d.by]:sh},{merge:true});}catch(x){}
   }catch(e){
     const c=e.code||'';if(cred)try{await cred.user.delete();}catch(x){}
     _joining=false;b.disabled=false;
@@ -1996,15 +1986,15 @@ async function doJoin(ev){
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,isStand=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function tourSlides(){
   const n=MY_USER||'',L=lite();let S=[
-    ['👋',`Hi ${esc(n)}!`,'Pulsar ist euer gemeinsamer Fitness-Tracker. In einer Minute zeige ich dir, wo was ist.'],
+    ['👋',`Hi ${esc(n)}!`,'Pulsar ist dein Fitness-Tracker, allein oder mit Freunden. In einer Minute zeige ich dir, wo was ist.'],
     ['🏠','Heute','Oben siehst du dich und deine Freunde. Jeder Kreis füllt sich mit dem eigenen Wochenziel. Tipp auf einen Kreis, um die Woche zu sehen und anzufeuern.'],
     ['➕','Eintragen','Mit dem Plus oben rechts trägst du Läufe, Rad, Gym, Gewicht und Auszeiten ein. Du kannst auch einfach reinsprechen.'],
     ['📈','Verlauf','Gewicht, Laufen, Gym und Schritte, immer gleich aufgebaut. Die farbige Linie ist dieses Jahr, die graue das Vorjahr.'],
     ['🗺️','Deine Strecke','Setz dir Ziele fürs Jahr. Dein Laufziel bestimmt, wie weit du von Friedrichshafen aus kommst, zum Beispiel mit 750 km bis Zagreb.'],
-    ['👤','Profil','Deine Ziele, wer was von dir sieht, Aussehen und deine Daten.'],
+    ['👤','Profil','Deine Ziele und deine Freunde. Für jede Person stellst du einzeln ein, was sie von dir sieht.'],
     ['📲','Als App auf den Home-Bildschirm',isStand()?'Erledigt, du nutzt Pulsar schon als App. ✓':isIOS?'In Safari unten auf <b>Teilen</b> tippen (Quadrat mit Pfeil), dann <b>„Zum Home-Bildschirm“</b> und <b>„Hinzufügen“</b>. Danach Pulsar nur noch über das neue Symbol öffnen und einmal anmelden.':'Im Browser-Menü (⋮) auf <b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b> tippen. Danach Pulsar über das neue Symbol öffnen.'],
   ];
-  if(L)S=[['👋',`Hi ${esc(n)}!`,'Pulsar ist dein Gewichtstracker. '+(WG.length?'Deine Gruppe sieht dein Gewicht nur, wenn du zustimmst.':'In der App siehst nur du deine Werte.')],['⚖️','Gewicht','Oben trägst du dein Gewicht von heute ein. Darunter siehst du deinen Verlauf, dein Tempo und jeden Monat im Vergleich.'],['👤','Profil','Hier stehen dein Zielgewicht, Aussehen hell oder dunkel und deine Daten.'],S[S.length-1]];
+  if(L)S=[['👋',`Hi ${esc(n)}!`,'Pulsar ist dein Gewichtstracker. '+'Freunde sehen dein Gewicht nur, wenn du es einschaltest.'],['⚖️','Gewicht','Oben trägst du dein Gewicht von heute ein. Darunter siehst du deinen Verlauf, dein Tempo und jeden Monat im Vergleich.'],['👤','Profil','Hier stehen dein Zielgewicht, Aussehen hell oder dunkel und deine Daten.'],S[S.length-1]];
   if(isIOS&&!L)S.push(['👣','Schritte aus Apple Health','Deine Schritte kommen jeden Tag von selbst in die App. Das richtest du einmal ein, am besten <b>nachdem</b> Pulsar auf dem Home-Bildschirm ist.',`<button class="tr-x" onclick="tourEnd();connectStepsTour()">Jetzt verbinden</button>`]);
   S.push(['🚀','Los geht’s','Trag als Erstes dein Gewicht ein. Die Einführung findest du jederzeit wieder im Profil.']);
   return S;
@@ -2032,11 +2022,15 @@ function rPf(){
   const th=localStorage.getItem('nf4:theme')||'auto',S=getSettings(),E=effS(S),t=ISO(),me=canEdit(),L=lite(),y=raceY(),n=Object.keys(ygOf(ACTIVE_USER,y)||{}).length,cp=C.find(c=>c.from<=t&&t<=c.to),bk=brkAt({E:EV},t,1);
   const q=(c,i,l,v,f)=>`<button class="row row-tap" onclick="${f}"><span class="sq" style="background:${c}">${icon(i)}</span><span class="gr">${l}</span><span class="sub">${v}</span>${icon('chv','chv')}</button>`,grp_=(l,h)=>h?`<div><p class="gsh">${l}</p><div class="sec-card">${h}</div></div>`:'';
   document.getElementById('p-pf').innerHTML=head('Profil','')+`<div class="cols" data-fix="1"><div>
-  <section class="card pfc">${ava(ACTIVE_USER,68)}<div><div class="h2" style="margin:0">${esc(ACTIVE_USER)}</div>${me?`<label class="tbtn">${META.ph[MY_USER]?'Bild ändern':'Bild hinzufügen'}<input type="file" accept="image/*" style="display:none" onchange="pickPhoto(this)"></label>${META.ph[MY_USER]?'<button class="tbtn" style="color:var(--red);margin-left:18px" onclick="delPhoto()">Entfernen</button>':''}`:`<p class="sub">${isLim()?'Teilt Trainings mit dir':'Teilt alles mit dir'}</p>`}</div></section>
-  ${grp_('Ziele',(L?'':q('var(--c-run)','goal','Jahresziele '+y,n?pl(n,'Ziel','Ziele'):'festlegen','openYear()')+q('#34C759','check','Wochenziele',`${S.runGoal+S.gymGoal} Einheiten`,"openSettingsModal(false,'week')"))+(isLim()?'':q('var(--c-kg)','scale','Gewicht',!(S.phases||[]).length?'kein Ziel':E.goalDir==='maintain'?`${kg0(E.goalWeight)} kg halten`:`Ziel ${kg0(E.goalWeight)} kg`,"openSettingsModal(false,'kg')")+q('var(--c-cal)','flame','Kalorien-Phase',cp?int(cp.kcal)+' kcal':'keine',"openSettingsModal(false,'cal')"))+(L||!me?'':q('var(--c-gr)','cal','Auszeiten',bk?bkName(bk):'keine','openBreaks()')))}
-  </div><div>${me&&!L?grp_('Freunde',q('var(--blue)','ppl','Freunde und Gruppen',others(MY_USER).length||'einladen','openFriends()')):''}
-  ${grp_('App',(L||isLim()?'':q('#00B4D8','foot','Schritte aus Health',ST.length?'zuletzt '+relDate(ST[ST.length-1].date).toLowerCase():'einrichten','openStepsModal()'))+q('#5856D6','sun','Aussehen',{auto:'Automatisch',light:'Hell',dark:'Dunkel'}[th],'openLook()')+q('var(--c-gr)','down','Daten und Backup','','openData()')+q('var(--blue)','info','Hilfe','',L?'openTour()':'openHelp()')+(MY_USER?`<button class="row row-tap" style="justify-content:center;color:var(--red)" onclick="doLogout()">Abmelden</button>`:''))}</div></div>
+  <section class="card pfc">${ava(ACTIVE_USER,68)}<div><div class="h2" style="margin:0">${esc(ACTIVE_USER)}</div>${me?`<label class="tbtn">${META.ph[MY_USER]?'Bild ändern':'Bild hinzufügen'}<input type="file" accept="image/*" style="display:none" onchange="pickPhoto(this)"></label>${META.ph[MY_USER]?'<button class="tbtn" style="color:var(--red);margin-left:18px" onclick="delPhoto()">Entfernen</button>':''}`:`<p class="sub">Zeigt dir: ${shTxt(sees(ACTIVE_USER))}</p>`}</div></section>
+  ${grp_('Ziele',(L?'':q('var(--c-run)','goal','Jahresziele '+y,n?pl(n,'Ziel','Ziele'):'festlegen','openYear()')+q('#34C759','check','Wochenziele',`${S.runGoal+S.gymGoal} Einheiten`,"openSettingsModal(false,'week')"))+(!me?'':q('var(--c-kg)','scale','Gewicht',!(S.phases||[]).length?'kein Ziel':E.goalDir==='maintain'?`${kg0(E.goalWeight)} kg halten`:`Ziel ${kg0(E.goalWeight)} kg`,"openSettingsModal(false,'kg')")+q('var(--c-cal)','flame','Kalorien-Phase',cp?int(cp.kcal)+' kcal':'keine',"openSettingsModal(false,'cal')"))+(L||!me?'':q('var(--c-gr)','cal','Auszeiten',bk?bkName(bk):'keine','openBreaks()')))}
+  </div><div>${me&&MY_USER?grp_('Freunde',q('var(--blue)','ppl','Freunde',RQ.length?pl(RQ.length,'Anfrage','Anfragen'):FL.length||'hinzufügen','openFriends()')):''}
+  ${grp_('App',(L||!me?'':q('#00B4D8','foot','Schritte aus Health',ST.length?'zuletzt '+relDate(ST[ST.length-1].date).toLowerCase():'einrichten','openStepsModal()'))+q('#5856D6','sun','Aussehen',{auto:'Automatisch',light:'Hell',dark:'Dunkel'}[th],'openLook()')+(me&&localStorage.getItem('nf4:lite')==='1'?q('#34C759','plus','Ganze App',L?'aus':'an','setFull()'):'')+q('var(--c-gr)','down','Daten und Backup','','openData()')+q('var(--blue)','info','Hilfe','',L?'openTour()':'openHelp()')+(MY_USER?`<button class="row row-tap" style="justify-content:center;color:var(--red)" onclick="doLogout()">Abmelden</button>`:''))}</div></div>
   <p class="sub" style="text-align:center"><span id="sync-line">${syncTxt()}</span> · ${APP_NAME}</p><button id="sync-retry" class="tbtn" style="display:${_syncStatus==='error'?'block':'none'}" onclick="_manualSync()">Erneut versuchen</button>`;
+}
+async function setFull(){
+  const on=lite();if(!net()||!confirm(on?'Willst du auch Laufen, Gym und Schritte nutzen? Du kannst das jederzeit zurückstellen.':'Nur noch die Gewichtsseite zeigen? Deine anderen Einträge bleiben gespeichert.'))return;
+  try{await setOwn({full:on?1:null});if(on)localStorage.setItem('nf4:full','1');else localStorage.removeItem('nf4:full');nav('pf');rAll();showToast(on?'Du hast jetzt die ganze App':'Nur noch Gewicht');}catch(e){oops();}
 }
 function openLook(){const th=localStorage.getItem('nf4:theme')||'auto';openSheet().innerHTML=`<div class="mt">Aussehen</div><div class="sec-card">${[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v,l])=>`<button class="row row-tap" aria-pressed="${th===v}" onclick="setTheme('${v}');openLook()"><span class="gr">${l}</span>${th===v?`<span style="color:var(--blue)">${icon('check')}</span>`:''}</button>`).join('')}</div><button class="cxl" onclick="closeModal()">Fertig</button>`;}
 
@@ -2057,37 +2051,10 @@ const logoSvg=px=>{
 };
 // Jeden Tag ein anderer, für jede Person ein eigener. Wiederholt sich erst, wenn alle dran waren. Nur wer krank ist, bekommt Genesungs-Sprüche, jede andere Auszeit zählt nicht
 
-// ═══ FREUNDE: Best Buddy sieht alles, alle anderen nur Trainings ═
-// Die Datenbank-Regeln setzen das durch: bb im eigenen Dokument nennt, wer es lesen darf. Alle anderen aus der Gruppe lesen nur die Kopie dort
-const uidOf=u=>GRP.flatMap(g=>g.m).find(x=>x.n===u)?.id||Object.keys(AUTH_UIDS).find(k=>AUTH_UIDS[k]===u);
+// ═══ ALTE FREIGABE bis Version 37: bb im eigenen Dokument nannte, wer alles lesen darf. Wird bei der Umstellung geleert ═
 const bbStore=b=>{if(Array.isArray(b))localStorage.setItem('nf4:bb:'+MY_USER,JSON.stringify(b));else localStorage.removeItem('nf4:bb:'+MY_USER);};
 // Ohne eigene Einstellung bleibt es wie bisher: Noah und Lelia sehen sich ganz, neue Freunde nur Trainings
-const bbList=()=>{try{const a=JSON.parse(localStorage.getItem('nf4:bb:'+MY_USER));if(Array.isArray(a))return a;}catch(e){}return FIRST2.includes(MY_USER)?FIRST2.filter(u=>u!==MY_USER).map(uidOf):[];};
-const isBB=u=>bbList().includes(uidOf(u));
-const isLim=()=>!canEdit()&&localStorage.getItem('nf4:lvl:'+ACTIVE_USER)==='t';
-const limBox=()=>empty('Nur Trainings',`${ACTIVE_USER} teilt Trainings mit dir. Gewicht, Schritte und Körpermaße bleiben privat.`);
-const bbTxt=()=>{const o=others(MY_USER),b=o.filter(isBB);if(!o.length)return'Noch niemand dabei, lade jemanden ein';return b.length?EB+(b.length>1?' Best Buddys: ':' Best Buddy: ')+b.join(', '):EF+' Gewicht und Schritte sieht niemand';};
-const shareCopy=m=>({R:JSON.stringify(m.R.map(x=>({id:x.id,date:x.date,dist:x.dist,dMin:x.dMin,pace:x.pace,hr:x.hr??null,cat:x.cat,note:''}))),G:JSON.stringify(m.G.map(x=>({id:x.id,date:x.date,cat:x.cat,note:''}))),
-  E:JSON.stringify(brks(m).map(b=>({id:b.id,t:'brk',k:'rest',n:'',from:b.from,to:b.to,free:b.free}))),
-  settings:(()=>{let s={};try{s=JSON.parse(m.settings)||{};}catch(e){}const o={};['runGoal','gymGoal','runKmGoal','cycKmGoal'].forEach(k=>{if(typeof s[k]==='number')o[k]=s[k];});return JSON.stringify(o);})()});
-function openFriends(){
-  const O=others(MY_USER);
-  openSheet().innerHTML=`<div class="mt">Freunde und Gruppen</div><button class="sbtn" style="margin:0 0 18px" onclick="openInvite()">Freund einladen</button>
-  ${GRP.length+WG.length?`<p class="sub" style="margin:0 2px 6px">Deine Gruppen</p><div class="sec-card" style="margin-bottom:18px">${[...GRP,...WG].map(g=>`<button class="row row-tap" onclick="openGroup('${g.id}')"><span class="ic">${icon('ppl')}</span><span class="gr">${esc(gLabel(g))}<span class="sub" style="display:block">${gOther(g).length?'Du, '+gOther(g).join(', '):'Noch niemand dabei'}${g.w?' · nur Gewicht':''}</span></span>${icon('chv','chv')}</button>`).join('')}</div>`:''}
-  ${O.length?`<p class="sub" style="margin:0 2px 6px">Wer sieht was von dir?</p><div class="sec-card">${O.map(u=>{const b=isBB(u);return`<div style="padding:14px 16px;border-top:1px solid var(--sep)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">${ava(u,36)}<b>${u}</b></div><div class="seg" style="margin:0" role="group" aria-label="Was ${u} sieht"><button class="${b?'on':''}" aria-pressed="${b}" onclick="setBuddy('${u}',true)">${EB} Best Buddy</button><button class="${b?'':'on'}" aria-pressed="${!b}" onclick="setBuddy('${u}',false)">${EF} Freund</button></div></div>`;}).join('')}</div>`:''}
-  <p class="sub" style="margin:14px 2px 0">Nur Leute aus derselben Gruppe sehen sich. Deine Gruppen wissen nichts voneinander.</p><p class="sub" style="margin:8px 2px 0"><b>${EB} Best Buddy</b> sieht alles, auch Gewicht, Schritte, Körpermaße und Notizen.</p><p class="sub" style="margin:8px 2px 0"><b>${EF} Freund</b> sieht Läufe, Gym, Jahres- und Wochenziele, Profilbild und wann du Auszeit hast, aber nicht warum.</p><p class="sub" style="margin:8px 2px 0">Das gilt nur für deine Daten. Was du von anderen siehst, stellen sie selbst ein.</p><button class="cxl" onclick="closeModal()">Fertig</button>`;
-}
-let _bbBusy=false;
-async function setBuddy(u,on){
-  if(_bbBusy||isBB(u)===on||_roStop())return;
-  if(!_fbReady||!_db)return showToast('Das geht nur mit Internet');
-  if(on&&!confirm(`${u} sieht dann alles von dir, auch Gewicht und Körpermaße. Einverstanden?`))return;
-  _bbBusy=true;const b=bbList().filter(x=>x!==uidOf(u));if(on)b.push(uidOf(u));
-  try{await Promise.race([_db.collection('fitnessTracker').doc(MY_USER).set({bb:b},{merge:true}),new Promise((_,r)=>setTimeout(()=>r(Error('timeout')),12000))]);bbStore(b);openFriends();rAll();showToast(on?EB+' '+u+' ist jetzt Best Buddy':u+' sieht nur noch Trainings');}
-  catch(e){showToast('Nicht gespeichert. Bitte nochmal versuchen');}
-  _bbBusy=false;
-}
-
+const bbList=()=>{try{const a=JSON.parse(localStorage.getItem('nf4:bb:'+MY_USER));if(Array.isArray(a))return a;}catch(e){}return FIRST2.includes(MY_USER)?Object.keys(AUTH_UIDS).filter(k=>AUTH_UIDS[k]!==MY_USER):[];};
 // ═══ AUSZEITEN ═══════════════════════════════════════════════
 // EV: Auszeiten (t:'brk') und Körpermaße (t:'mass'). free:0 heißt, die Tage zählen trotzdem fürs Wochenziel
 const BK={sick:'Krank',holi:'Urlaub',away:'Unterwegs',rest:'Pause'};
@@ -2209,7 +2176,7 @@ function saveMass(id){
 // ═══ ANFEUERN ════════════════════════════════════════════════
 // cheers im eigenen Fach: Liste der letzten Grüße. Jede Gruppe bekommt nur die Grüße an ihre Leute
 const EMO=['🔥','👏','💪','❤️','😂'],EMOL={'🔥':'Feuer','👏':'Applaus','💪':'Stark','❤️':'Herz','😂':'Lachen'},HAND='✋',STUPS='👉';
-const others=u=>PEOPLE.filter(x=>x!==u),mates=()=>USERS.filter(x=>x!==MY_USER);
+const others=u=>PEOPLE.filter(x=>x!==u);
 const okCheer=c=>!!c&&/^\w+$/.test(c.id)&&[...EMO,HAND,STUPS].includes(c.e)&&['run','gym','poke','back'].includes(c.ty)&&typeof c.k==='string'&&Number.isInteger(c.n)&&c.n>0&&c.n<=99&&typeof c.m==='string'&&c.m.length<=100&&Number.isFinite(c.at)&&(c.to===undefined||typeof c.to==='string');
 // Grüße aus Version 15 haben noch keinen Empfänger, damals gab es nur zwei
 const chTo=(from,c)=>c.to||(from===FIRST2[0]?FIRST2[1]:FIRST2[0]);
@@ -2295,7 +2262,7 @@ function storySlides(d){
   if(d.all.length>4){const mx=Math.max(...d.mo);add('var(--c-kg)','Stärkster Monat',_ML[d.best],`mit ${mx} Einheiten.`,`<div class="sl-m">${d.mo.map((v,i)=>`<div><i style="height:calc((100% - 24px)*${Math.max(.02,v/mx).toFixed(3)});${i===d.best?'':'opacity:.4'}"></i>${_MN[i][0]}</div>`).join('')}</div>`);}
   if(d.st.length>20)add('var(--c-st)','Schritte',d.steps>=1e6?num(d.steps/1e6)+' Mio.':int(d.steps),`Im Schnitt ${int(d.steps/d.st.length)} am Tag. Der beste Tag: ${int(d.sb.steps)} Schritte am ${fd(d.sb.date)}.`);
   if(me&&d.dw!==null)add('var(--c-kg)','Gewicht',sgn(d.dw)+' kg',`Von ${num(d.w0)} auf ${num(d.w1)} kg. Diese Seite kommt nicht ins Bild zum Teilen.`);
-  if(MY_USER){const D=duD(),a=d.y+'-01-01',z=d.y+'-12-31',v=D.map(x=>[DM.km.f(x,a,z),DM.sess.f(x,a,z)]);const sm=i=>v.reduce((s,x)=>s+x[i],0),on=USERS.filter((_,i)=>v[i][1]);if(on.length>1)add('var(--c-lelia)','Ihr zusammen',num(sm(0),0)+' km',`gelaufen und ${sm(1)} Einheiten geschafft. Starkes Team!`,`<div class="sl-av">${on.slice(0,6).map(u=>ava(u,on.length>3?52:72)).join('')}</div>`);}
+  if(MY_USER){const D=duD(),a=d.y+'-01-01',z=d.y+'-12-31',v=D.map(x=>[DM.km.f(x,a,z),DM.sess.f(x,a,z)]);const sm=i=>v.reduce((s,x)=>s+x[i],0),on=D.map(x=>x.u).filter((_,i)=>v[i][1]);if(on.length>1)add('var(--c-lelia)','Ihr zusammen',num(sm(0),0)+' km',`gelaufen und ${sm(1)} Einheiten geschafft. Starkes Team!`,`<div class="sl-av">${on.slice(0,6).map(u=>ava(u,on.length>3?52:72)).join('')}</div>`);}
   S.push(`<div class="sl" style="--c:#fff"><canvas id="stC" width="1080" height="1350" role="img" aria-label="Zusammenfassung ${d.y}"></canvas><button class="sl-s" onclick="shareStory()">Bild teilen</button></div>`);
   return S;
 }
@@ -2450,7 +2417,7 @@ function fitCard(){
   _fit=null;const a=aFoot().filter(x=>x.hr&&x.pace&&x.cat!=='Intervall'),z=a.filter(x=>x.cat==='Zone 2'),s=(z.length>3?z:a).map(x=>x.hr).sort((p,q)=>p-q);if(!s.length)return'';
   const m=s[s.length>>1],lo=m-5,hi=m+5,P=a.filter(x=>x.hr>=lo&&x.hr<=hi);if(P.length<6||dayDiff(P[0].date,P[P.length-1].date)<60)return'';
   const A=P.slice(0,3),B=P.slice(-3),p=avgP(A),q=avgP(B),d=q-p;_fit={P};
-  const kg=x=>isLim()?null:mean(W.filter(w=>Math.abs(dayDiff(w.date,x))<=10).map(w=>w.weight)),k0=kg(A[1].date),k1=kg(B[1].date),dk=k0&&k1?k1-k0:null;
+  const kg=x=>mean(W.filter(w=>Math.abs(dayDiff(w.date,x))<=10).map(w=>w.weight)),k0=kg(A[1].date),k1=kg(B[1].date),dk=k0&&k1?k1-k0:null;
   return ansC('run','Fitness',askT('Werde ich fitter?',`Wird ${esc(ACTIVE_USER)} fitter?`),Math.abs(d)<.04?'Gleich schnell bei gleichem Puls':`${ps(Math.abs(d))} pro km ${d<0?'schneller':'langsamer'} bei gleichem Puls`,
     `${P.length} Läufe mit Puls ${lo} bis ${hi}. Weiter oben heißt schneller.`,
     `<div class="an3"><div><span>Erste 3 Läufe</span><b>${ps(p)}</b></div><div><span>Letzte 3 Läufe</span><b>${ps(q)}</b></div>${dk===null?'':`<div><span>Gewicht dabei</span><b>${sgn(dk)} kg</b></div>`}</div><div class="cw" style="height:200px;margin-top:12px"><canvas id="anF" role="img" aria-label="Tempo bei gleichem Puls, erst ${ps(p)}, zuletzt ${ps(q)} pro Kilometer"></canvas></div>`);
@@ -2650,7 +2617,7 @@ async function _syncUser(user){
   if(!_db)throw new Error('Keine Cloud-Verbindung');
   if(!MY_USER)throw new Error('Nicht angemeldet');
   const ref=_db.collection('fitnessTracker').doc(user);
-  if(user!==MY_USER)return _pullReadOnly(user,ref);
+  if(user!==MY_USER)return pullFr();
   const snap=_readLocal(user);
   let base=null;try{base=JSON.parse(localStorage.getItem('nf4:base:'+user)||'null');}catch(e){}
   let wrote=false,bb;
@@ -2676,7 +2643,7 @@ async function _syncUser(user){
     localStorage.setItem('nf4:settings:'+user,res.settings);
   }
   try{localStorage.setItem('nf4:base:'+user,JSON.stringify(merged));}catch(e){localStorage.removeItem('nf4:base:'+user);}
-  _synced=true;pubAll();pubW();
+  _synced=true;pubAll();
   if(user===ACTIVE_USER){
     if(changed){
       rSync();
@@ -2684,29 +2651,6 @@ async function _syncUser(user){
     if(JSON.stringify(res)!==JSON.stringify(merged))fbSync();
   }
   return wrote;
-}
-// Fehlt die Kopie noch, bleiben bekannte Trainings stehen, Privates verschwindet
-function grpCopy(user){
-  for(const g of GRP){const m=g.m.find(x=>x.n===user),d=m&&GD[g.id]&&GD[g.id].p[m.id];if(d)return{exists:true,data:()=>d};}
-  const o=_readLocal(user);return{exists:true,data:()=>shareCopy(o)};
-}
-async function _pullReadOnly(user,ref){
-  let doc,lim='';
-  try{doc=await ref.get();}
-  catch(e){if(e.code!=='permission-denied')throw e;lim='t';doc=grpCopy(user);}   // kein Best Buddy: nur die Kopie aus der gemeinsamen Gruppe
-  const turn=(localStorage.getItem('nf4:lvl:'+user)||'')!==lim;localStorage.setItem('nf4:lvl:'+user,lim);
-  if(!doc.exists&&!lim)return false;
-  const d=doc.exists?doc.data():{},o={};
-  for(const k in _SYNC_KEYS)o[k]=d[k]?JSON.parse(d[k]):[];
-  o.C=ownC(user,o.C);
-  o.settings=d.settings||'{}';
-  const old=_readLocal(user);
-  if(turn||Object.keys(o).some(k=>JSON.stringify(old[k])!==JSON.stringify(o[k]))){
-    for(const k in _SYNC_KEYS)saveLS(_SYNC_KEYS[k]+':'+user,o[k]);
-    localStorage.setItem('nf4:settings:'+user,o.settings);
-    if(user===ACTIVE_USER){loadData();rSync();}else if(curTab==='ub')rSync();
-  }
-  return false;
 }
 async function pushToCloud(user){
   try{await syncUser(user);}catch(e){console.error('Sync error:',e);setSyncDot('error');throw e;}
@@ -2731,8 +2675,7 @@ async function pullFromCloud(user){
 // Eigene Daten, dann die der anderen Person (nur lesen, für die Challenge), dann Schritte
 async function pullEverything(){
   let ok=await pullFromCloud(MY_USER);if(ok)ebikeMig();
-  await pullGroups();await pullMeta();await pullW();
-  for(const u of [...PEOPLE])if(u!==MY_USER)ok=await pullFromCloud(u)&&ok;
+  ok=await pullFr()&&ok;
   if(ok){pullSteps();pullCR();}
   return ok;
 }
@@ -2780,8 +2723,7 @@ async function _onAuth(u){
   MY_USER=name;localStorage.setItem('nf4:me',name);_fbReady=true;_showLogin(false);_loginMsg('');
   let later=_invCode;try{later=later||sessionStorage.getItem('nf4:inv');sessionStorage.removeItem('nf4:inv');}catch(e){}
   if(_invCode){_invCode=null;history.replaceState(null,'',location.pathname);}
-  MY_UID=u.uid;calcPeople();if(first){OWN=null;GD={};_synced=false;ACTIVE_USER=name;localStorage.setItem('nf4:activeUser',name);loadData();rAll();}
-  try{await migGroups();}catch(e){console.error('Umstellung auf Gruppen:',e);}
+  MY_UID=u.uid;calcPeople();if(first){OWN=null;FP={};FD={};RQ=[];_flOk=_synced=false;ACTIVE_USER=name;localStorage.setItem('nf4:activeUser',name);loadData();rAll();}
 
   const ok=await pullEverything();if(!ok)showToast('Keine Verbindung. Einträge bleiben auf dem Gerät gespeichert');
   const tour=maybeTour();if(later&&/^[a-f0-9]{48}$/.test(later))askJoin(later);else if(!tour&&ok&&first)_askSetup();
@@ -2807,7 +2749,7 @@ async function doLogout(){
   try{await syncUser(MY_USER);}catch(e){showToast('Erst nach erfolgreichem Sync möglich, sonst gehen Einträge verloren');return;}
   if(_syncTimer){clearTimeout(_syncTimer);_syncTimer=null;}
   await firebase.auth().signOut();
-  Object.keys(localStorage).filter(k=>/^nf4:(fw|fr|fg|fs|fe|cs|bb|lvl|tc|c|settings|base|backup|localTs):/.test(k)||k==='nf4:me'||['nf4:activeUser','nf4:meta','nf4:grp','nf4:gid','nf4:mem','nf4:users','nf4:lite','nf4:wg','nf4:wd'].includes(k)).forEach(k=>localStorage.removeItem(k));
+  Object.keys(localStorage).filter(k=>/^nf4:(fw|fr|fg|fs|fe|cs|bb|lvl|sh|tc|c|settings|base|backup|localTs):/.test(k)||k==='nf4:me'||['nf4:activeUser','nf4:meta','nf4:grp','nf4:gid','nf4:mem','nf4:users','nf4:lite','nf4:wg','nf4:wd','nf4:fl','nf4:full','nf4:rqs'].includes(k)).forEach(k=>localStorage.removeItem(k));
   location.reload();
 }
 
