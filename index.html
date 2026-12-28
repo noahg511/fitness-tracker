@@ -1702,7 +1702,7 @@ function addInfo(root){
     e.tagName==='SUMMARY'?e.insertBefore(b,e.querySelector('svg')):e.appendChild(b);
   });
 }
-function openHelp(){openSheet().innerHTML=`<div class="mt">Hilfe</div><div class="sec-card">${foRow('Einführung','Alle Bereiche in einer Minute','closeModal();openTour()')}${foRow('Begriffe erklärt','Was die Werte und Diagramme bedeuten','openGlossary()')}${foRow('Was ist neu','Die Neuerungen in Version '+APP_VERSION,'openNews()')}</div><p class="sub" style="margin:12px 2px 0">Tipp auf den Titel einer Karte, dann erklärt sie sich selbst.</p><button class="cxl" onclick="closeModal()">Schließen</button>`;}
+function openHelp(){openSheet().innerHTML=`<div class="mt">Hilfe</div><div class="sec-card">${foRow('Einführung','Alle Bereiche in einer Minute','closeModal();openTour()')}${foRow('Begriffe erklärt','Was die Werte und Diagramme bedeuten','openGlossary()')}${foRow('Was ist neu','Die letzten Neuerungen','openNews()')}</div><p class="sub" style="margin:12px 2px 0">Tipp auf den Titel einer Karte, dann erklärt sie sich selbst.</p><button class="cxl" onclick="closeModal()">Schließen</button>`;}
 function openGlossary(){
   const c=openSheet(),g=[...new Set(Object.values(INFO).map(x=>x.g))];
   c.innerHTML=`<div class="mt">Begriffe erklärt</div>${g.map(n=>`<div class="sn" style="margin:18px 2px 8px">${n}</div><div class="sec-card">${Object.keys(INFO).filter(k=>INFO[k].g===n).map(k=>`<button class="row row-tap" onclick="openInfo('${k}')"><span class="gr">${infTitle(k)}</span>${icon('chv','chv')}</button>`).join('')}</div>`).join('')}<button class="cxl" onclick="closeModal()">Schließen</button>`;
@@ -1983,7 +1983,7 @@ async function showJoin(){
   const box=document.querySelector('#login-screen form');if(!box)return;
   document.getElementById('login-screen').style.display='flex';
   box.setAttribute('onsubmit','doJoin(event)');
-  box.innerHTML=`<div class="logo-l">${logoSvg(92)}<b>${APP_NAME}</b></div><p class="sub" id="jn-h" style="margin-bottom:16px">Einladung wird geladen …</p>`;
+  box.innerHTML=`<div class="logo-l">${logoSvg(92)}<b>Agon</b></div><p class="sub" id="jn-h" style="margin-bottom:16px">Einladung wird geladen …</p>`;
   if(!await waitDb()){document.getElementById('jn-h').textContent='Keine Verbindung. Bitte später nochmal öffnen.';return;}
   let d=null;try{const x=await _db.collection('invites').doc(_invCode).get();d=x.exists?x.data():null;}catch(e){}
   const old=d&&d.at&&Date.now()-d.at.seconds*1000>INV_DAYS*864e5;
@@ -2865,7 +2865,7 @@ const NEWS=[{v:39,t:'Aus Pulsar wird Agon.',s:'Neuer Name, neuer Look. Deine Dat
   ['📊','Viel mehr Diagramme','Monate im Vergleich, deine stärksten Wochentage und dein laufender Monat gegen den letzten.',1],
   ['💬','Dein Spruch des Tages','Ist zurück, ganz oben auf der Startseite.',1],
   ['📲','Neues Symbol auf dem Handy','Dafür die App einmal neu zum Home-Bildschirm hinzufügen und wieder anmelden. Die alte erst löschen, wenn die neue läuft.']]}];
-function openNews(){const n=NEWS[0],L=lite();openSheet().innerHTML=`<div class="nw-h">${logoSvg(84)}<div class="mt">${n.t}</div><p class="sub" style="font-size:15px">${n.s}</p></div>${n.a.filter(x=>!L||!x[3]).map(x=>`<div class="nw"><i aria-hidden="true">${x[0]}</i><div><b>${x[1]}</b><span>${x[2]}</span></div></div>`).join('')}<button class="sbtn" onclick="closeModal()">Alles klar</button><p class="sub" style="text-align:center;margin-top:10px">Version ${APP_VERSION}</p>`;}
+function openNews(){const n=NEWS[0],L=lite();openSheet().innerHTML=`<div class="nw-h">${logoSvg(84)}<div class="mt">${n.t}</div><p class="sub" style="font-size:15px">${n.s}</p></div>${n.a.filter(x=>!L||!x[3]).map(x=>`<div class="nw"><i aria-hidden="true">${x[0]}</i><div><b>${x[1]}</b><span>${x[2]}</span></div></div>`).join('')}<button class="sbtn" onclick="closeModal()">Alles klar</button>`;}
 const newsKey=()=>'nf4:news:'+MY_USER;
 function newsSeen(){const v=Number(APP_VERSION);localStorage.setItem(newsKey(),v);if(_db&&_fbReady&&OWN&&!(OWN.news>=v))setOwn({news:v}).catch(()=>{});}
 function maybeNews(fresh){
@@ -2879,7 +2879,7 @@ function maybeNews(fresh){
 // ═══ Start ═══════════════════════════════════════════════════
 document.getElementById('tabbar').innerHTML=[['ub','home','Heute'],['vl','chart','Verlauf'],['wt','scale','Gewicht'],['pf','user','Profil']].map(([t,i,l])=>`<button class="mob-tab-btn" id="mbt-${t}" onclick="nav('${t}')">${icon(i)}${l}</button>`).join('');
 [document.querySelector('main'),document.getElementById('msheet-inner')].forEach(r=>new MutationObserver(()=>addInfo(r)).observe(r,{childList:true,subtree:true}));
-document.getElementById('logo-login').innerHTML=logoSvg(92)+`<b>${APP_NAME}</b>`;
+document.getElementById('logo-login').innerHTML=logoSvg(92)+`<b>Agon</b>`;
 applyTheme();loadData();nav('ub');intro();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{applyTheme();rSync();});
 if(_invCode&&!MY_USER)showJoin();else if(!MY_USER)_showLogin(true);else maybeTour();
