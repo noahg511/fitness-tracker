@@ -361,8 +361,8 @@ html.ios::before{content:'';position:fixed;top:0;left:0;right:0;height:calc(env(
 <script>
 // ═══ State ═══════════════════════════════════════════════════
 let W=[],R=[],G=[],C=[],ST=[],EV=[];   // Gewicht, Kardio, Gym, Kalorien-Phasen, Schritte, Auszeiten und Körpermaße
-const APP_VERSION='40';
-let curTab='ub',trTab='run';
+const APP_VERSION='41';
+let curTab='ub';
 let fY='all',fC='all',fD=0,gfY='all',gfC='all',wfP='';
 const CH={};
 
@@ -493,8 +493,8 @@ const PANES={ub:()=>rUb(),wt:()=>rWt(),run:()=>rRun(),gym:()=>rGym(),st:()=>rSt(
 const VL=['wt','run','gym','st'];
 function nav(t){
   document.body.classList.toggle('lite',lite());if(lite()&&!LT.includes(t))t='wt';
-  if(t==='vl')t=trTab;if(!PANES[t])t='ub';if(PK[t]&&!sees(ACTIVE_USER).includes(PK[t]))t=VL.find(x=>sees(ACTIVE_USER).includes(PK[x]))||'ub';
-  const tr=VL.includes(t)&&!lite();if(tr)trTab=t;
+  if(t==='vl')t='wt';if(!PANES[t])t='ub';if(PK[t]&&!sees(ACTIVE_USER).includes(PK[t]))t=VL.find(x=>sees(ACTIVE_USER).includes(PK[x]))||'ub';
+  const tr=VL.includes(t)&&!lite();
   curTab=t;
   Object.keys(PANES).forEach(x=>document.getElementById('p-'+x).classList.toggle('on',x===t));
   const on=tr?'vl':t;
@@ -1134,21 +1134,21 @@ function tapGym(k){
 // ═══ FREUNDE: Kreise, die sich mit dem eigenen Wochenziel füllen ═
 let _rg=0;
 const ringSvg=(px,w,a)=>{const id='rg'+(++_rg)+'_';return`<svg class="rng" width="${px}" height="${px}" viewBox="0 0 ${px} ${px}" aria-hidden="true"><defs>${a.map(([,c],i)=>`<linearGradient id="${id}${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}" style="stop-color:color-mix(in srgb,${c} 88%,#fff)"/><stop offset=".75" stop-color="${c}" style="stop-color:${c}"/></linearGradient>`).join('')}</defs>${a.map(([p,c],i)=>{const q=px/2-w/2-i*(w+4),l=2*Math.PI*q,t=(o,d,f)=>`<circle cx="${px/2}" cy="${px/2}" r="${q}" fill="none" stroke="${c}" style="stroke:${f||c}" stroke-width="${w}" ${o}${d}/>`;return t('','','var(--trk)')+(p>0?t(`stroke-linecap="round" transform="rotate(-90 ${px/2} ${px/2})" `,`stroke-dasharray="${(l*Math.min(1,p)).toFixed(1)} ${(l+9).toFixed(1)}"`,`url(#${id}${i})`):'');}).join('')}</svg>`;};
-const wkOf=u=>{const d=userData(u),n=wkSess(d,TW()).length,g=weekTarget(d,TW());return{d,n,g,p:g?Math.min(1,n/g):0};};
+const wkOf=u=>{const d=userData(u);if(!trn(u))return{d,n:0,g:0,p:0};const n=wkSess(d,TW()).length,g=weekTarget(d,TW());return{d,n,g,p:g?Math.min(1,n/g):0};};
 const avRing=(u,px)=>`<span class="avr" style="width:${px}px;height:${px}px">${ringSvg(px,px>70?3.5:3,[[wkOf(u).p,'var(--text)']])}${ava(u,px-(px>70?16:14))}</span>`;
 function frStrip(){
-  const o=MY_USER?others(MY_USER).filter(trn):[];if(!o.length)return'';
-  return`<div class="frs">${[MY_USER,...o].map(u=>{const w=wkOf(u);return`<button type="button" onclick="openFriend('${u}')" aria-label="${u===MY_USER?'Du':esc(u)}, ${w.g?`${w.n} von ${w.g} Einheiten`:'Auszeit'}">${avRing(u,66)}${u===MY_USER?'Du':esc(u)}</button>`;}).join('')}</div>`;
+  const o=MY_USER?others(MY_USER):[];if(!o.length)return'';
+  return`<div class="frs">${[MY_USER,...o].map(u=>{const w=wkOf(u);return`<button type="button" onclick="openFriend('${u}')" aria-label="${u===MY_USER?'Du':esc(u)}, ${!trn(u)?'Freund':w.g?`${w.n} von ${w.g} Einheiten`:'Auszeit'}">${avRing(u,66)}${u===MY_USER?'Du':esc(u)}</button>`;}).join('')}</div>`;
 }
 function openFriend(u){
   if(!PEOPLE.includes(u))return;
-  const me=u===MY_USER,w=wkOf(u),t=ISO(),m=wkStart(TW()),ses=wkSess(w.d,TW()),km=w.d.R.filter(x=>gw(x.date)===TW()&&!isCyc(x.cat)).reduce((q,x)=>q+x.dist,0),y=raceY(),us=me||!sees(u).includes('r')?[MY_USER]:[MY_USER,u],off=!w.g;
+  const me=u===MY_USER,w=wkOf(u),t=ISO(),m=wkStart(TW()),ses=wkSess(w.d,TW()),km=w.d.R.filter(x=>gw(x.date)===TW()&&!isCyc(x.cat)).reduce((q,x)=>q+x.dist,0),y=raceY(),us=me||!sees(u).includes('r')?[MY_USER]:[MY_USER,u],off=!w.g,lw=sees(u).includes('w')?[...(_readLocal(u).W||[])].sort(byDate).pop():null;
   const days=WDS.map((l,i)=>{const d=addD(m,i),a=w.d.R.some(x=>x.date===d),b=w.d.G.some(x=>x.date===d);return`<div class="${d===t?'t':''}">${l}<i style="${a&&b?'background:linear-gradient(135deg,var(--c-run) 50%,var(--c-gym) 50%)':a?'background:var(--c-run)':b?'background:var(--c-gym)':''}" title="${[a?'Kardio':'',b?'Gym':''].filter(Boolean).join(', ')}"></i></div>`;}).join('');
-  foSheet(`<div class="fr-h"><div><p class="sub">Diese Woche</p><div class="mt" style="margin:0">${me?'Du':esc(u)}</div></div>${avRing(u,76)}</div>
-  <section class="card"><div class="h2" style="margin:0">${off?'Auszeit':`${w.n} von ${w.g} <small>${w.g===1?'Einheit':'Einheiten'}</small>`}</div>${km?`<p class="sub">${num(km)} km gelaufen</p>`:''}<div class="fr-w">${days}</div><div class="leg" style="margin-top:12px"><span><i style="background:var(--c-run)"></i>Kardio</span><span><i style="background:var(--c-gym)"></i>Gym</span></div></section>
+  foSheet(`<div class="fr-h"><div>${trn(u)?'<p class="sub">Diese Woche</p>':''}<div class="mt" style="margin:0">${me?'Du':esc(u)}</div></div>${avRing(u,76)}</div>
+  ${trn(u)?`<section class="card"><div class="h2" style="margin:0">${off?'Auszeit':`${w.n} von ${w.g} <small>${w.g===1?'Einheit':'Einheiten'}</small>`}</div>${km?`<p class="sub">${num(km)} km gelaufen</p>`:''}<div class="fr-w">${days}</div><div class="leg" style="margin-top:12px"><span><i style="background:var(--c-run)"></i>Kardio</span><span><i style="background:var(--c-gym)"></i>Gym</span></div></section>`:lw?`<section class="card"><p class="sub">Gewicht</p><div class="h2" style="margin:4px 0 0">${num(lw.weight)} <small>kg</small></div><p class="sub">${relDate(lw.date)}</p></section>`:`<section class="card"><p class="sub">${esc(u)} teilt ${sees(u)?`mit dir: ${shTxt(sees(u))}`:'noch keine Daten mit dir'}.</p></section>`}
   ${me?'':`<div class="sn">Anfeuern</div><section class="card">${emoRow('poke','',u)}<button class="lbtn" style="margin-top:12px;background:var(--soft)" onclick="openCheerMsg('poke','','${u}')">Nachricht schreiben</button></section>`}
   ${me||us[1]?`<div class="sn">${me?'Deine Strecke':'Euer Rennen'}</div>${raceBox(us)}`:''}
-  ${me?'':`<div class="sec-card">${foRow('Alle Daten ansehen',shTxt(sees(u))==='Alles'?'Laufen, Gym, Gewicht, Schritte':shTxt(sees(u)),`closeModal();switchUser('${u}');nav('vl')`)}${foRow(`Was ${esc(u)} von dir sieht`,shTxt(mine(u)),`openShare('${u}')`)}</div>`}`,()=>drawRaceBox(us));
+  ${me?'':`<div class="sec-card">${!sees(u)?'':foRow('Alle Daten ansehen',shTxt(sees(u))==='Alles'?'Laufen, Gym, Gewicht, Schritte':shTxt(sees(u)),`closeModal();switchUser('${u}');nav('vl')`)}${foRow(`Was ${esc(u)} von dir sieht`,shTxt(mine(u)),`openShare('${u}')`)}</div>`}`,()=>drawRaceBox(us));
 }
 // ═══ STRECKE: Das Laufziel fürs Jahr bestimmt, wo man ankommt ═══
 // Jede Person startet in Friedrichshafen. 100 % des eigenen Ziels heißt: am eigenen Zielort
@@ -2883,7 +2883,9 @@ async function intro(again){
 }
 // ═══ NEUE VERSION: jede Person sieht die Neuerungen genau einmal ═══
 // Bei jeder neuen Version hier oben einen Eintrag ergänzen. Gemerkt wird es im eigenen Cloud-Fach, damit es auf dem zweiten Gerät nicht noch mal kommt
-const NEWS=[{v:40,t:'Neu in Agon.',s:'Heute ist aufgeräumt, und Eintragen geht schneller.',a:[
+const NEWS=[{v:41,t:'Neu in Agon.',s:'Alle deine Freunde auf einen Blick.',a:[
+  ['👥','Alle Freunde auf Heute','Oben siehst du jetzt alle, mit denen du verbunden bist.',1],
+  ['⚖️','Entwicklung startet mit Gewicht','Laufen, Gym und Schritte sind einen Tipp daneben.',1]]},{v:40,t:'Neu in Agon.',s:'Heute ist aufgeräumt, und Eintragen geht schneller.',a:[
   ['👆','Training mit einem Tipp','Auf Heute tippst du nur noch auf deinen Split, fertig.',1],
   ['⭕️','Deine Woche auf einen Blick','Der Kreis zeigt jetzt auch, an welchen Tagen du trainiert hast.',1],
   ['📈','Aus Verlauf wird Entwicklung','Die Wochen-Diagramme zeigen jetzt ein ganzes Jahr.',1],
