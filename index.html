@@ -361,7 +361,7 @@ html.ios::before{content:'';position:fixed;top:0;left:0;right:0;height:calc(env(
 <script>
 // ═══ State ═══════════════════════════════════════════════════
 let W=[],R=[],G=[],C=[],ST=[],EV=[];   // Gewicht, Kardio, Gym, Kalorien-Phasen, Schritte, Auszeiten und Körpermaße
-const APP_VERSION='41';
+const APP_VERSION='42';
 let curTab='ub';
 let fY='all',fC='all',fD=0,gfY='all',gfC='all',wfP='';
 const CH={};
@@ -1015,7 +1015,7 @@ const CHALL=[
 function setSteps(list,src){
   const m=new Map(ST.map(x=>[x.date,x]));let n=0;
   list.forEach(x=>{const v=Math.round(Number(x.steps));if(!/^\d{4}-\d\d-\d\d$/.test(x.date)||!(v>0&&v<200000))return;
-    const o=m.get(x.date);if(o&&(src==='auto'?o.steps>=v:o.steps===v))return;m.set(x.date,{id:'st_'+x.date,date:x.date,steps:v});n++;});
+    const o=m.get(x.date);if(o&&(src==='auto'&&!x.neu?o.steps>=v:o.steps===v))return;m.set(x.date,{id:'st_'+x.date,date:x.date,steps:v});n++;});
   if(n){ST=[...m.values()].sort((a,b)=>a.date.localeCompare(b.date));saveST();}
   return n;
 }
@@ -1027,7 +1027,11 @@ async function pullSteps(){
     _stepsDoc=q.docs.length?q.docs[0]:null;if(!_stepsDoc||ACTIVE_USER!==MY_USER)return;
     const d=_stepsDoc.data(),l=[];
     Object.keys(d).forEach(k=>{const m=/^d(\d{4})(\d\d)(\d\d)$/.exec(k);if(m)l.push({date:`${m[1]}-${m[2]}-${m[3]}`,steps:parseFloat(String(d[k]).replace(/[.\s](?=\d{3}\b)/g,'').replace(',','.'))});});
+    // Hat der Kurzbefehl einen Tag neu geschickt, gilt die neue Zahl, auch wenn sie kleiner ist. Sonst gewinnt die höhere
+    const k='nf4:si:'+MY_USER;let old={};try{old=JSON.parse(localStorage.getItem(k))||{};}catch(e){}
+    l.forEach(x=>{x.neu=x.steps>0&&old[x.date]!=null&&old[x.date]!==x.steps;});
     if(setSteps(l,'auto'))rAll();
+    localStorage.setItem(k,JSON.stringify(Object.fromEntries(l.filter(x=>x.steps>0).map(x=>[x.date,x.steps]))));
   }catch(e){_stepsErr=true;}
 }
 async function connectSteps(){
@@ -1046,6 +1050,7 @@ function openStepsModal(){
   ${_stepsDoc?`<p style="margin-bottom:10px">Dein iPhone schickt jeden Tag die Schritte von gestern. Einmal einrichten, dauert 2 Minuten:</p>
   <ol class="st"><li><b>Deine Adresse kopieren.</b> Sie ist dein privater Zugang, nicht weitergeben.<code class="cp" id="cp2">${esc(base)}</code><button class="tbtn" onclick="copyTxt('cp2')">Adresse kopieren</button></li>
   <li><b>Kurzbefehl laden:</b> „Kurzbefehl hinzufügen“ tippen und bei der Frage die Adresse einfügen.<a class="sbtn" style="display:block;text-align:center;text-decoration:none;margin:8px 0 4px" href="${SHORTCUT_URL}" target="_blank" rel="noopener">Kurzbefehl „Pulsar Schritte“ laden</a></li>
+  <li><b>Nur mit Uhr:</b> Sonst zählen iPhone und Uhr doppelt. Im Kurzbefehl auf die drei Punkte, beim Block mit den Health-Messungen „Filter hinzufügen“ und <b>Quelle · ist · dein iPhone</b> wählen. Trägst du die Uhr den ganzen Tag, nimm die Uhr.</li>
   <li><b>Einmal testen:</b> In Kurzbefehle „Pulsar Schritte“ antippen und alles erlauben (Health und Senden). Danach stehen die Schritte von gestern hier.</li>
   <li><b>Automatisch machen:</b> Kurzbefehle → „Automation“ → „+“ → „App“. Eine App wählen, die du <b>einmal morgens</b> öffnest (z.&nbsp;B. Wetter oder Mail), „Geöffnet“ und <b>„Sofort ausführen“</b>, Benachrichtigung aus. Als Aktion „Pulsar Schritte“ wählen.</li></ol>
   <p class="sub">Keine feste Uhrzeit nehmen: Solange das iPhone gesperrt ist, gibt Apple die Health-Daten nicht heraus.</p>`
@@ -2883,7 +2888,9 @@ async function intro(again){
 }
 // ═══ NEUE VERSION: jede Person sieht die Neuerungen genau einmal ═══
 // Bei jeder neuen Version hier oben einen Eintrag ergänzen. Gemerkt wird es im eigenen Cloud-Fach, damit es auf dem zweiten Gerät nicht noch mal kommt
-const NEWS=[{v:41,t:'Neu in Agon.',s:'Alle deine Freunde auf einen Blick.',a:[
+const NEWS=[{v:42,t:'Neu in Agon.',s:'Deine Schritte stimmen jetzt genauer.',a:[
+  ['⌚️','Uhr und iPhone?','Dann zählt der Kurzbefehl doppelt. Unter Profil, Schritte aus Health steht jetzt, wie du das abstellst.'],
+  ['👟','Korrigierte Schritte','Schickt dein iPhone einen Tag neu, übernimmt Agon die neue Zahl.']]},{v:41,t:'Neu in Agon.',s:'Alle deine Freunde auf einen Blick.',a:[
   ['👥','Alle Freunde auf Heute','Oben siehst du jetzt alle, mit denen du verbunden bist.',1],
   ['⚖️','Entwicklung startet mit Gewicht','Laufen, Gym und Schritte sind einen Tipp daneben.',1]]},{v:40,t:'Neu in Agon.',s:'Heute ist aufgeräumt, und Eintragen geht schneller.',a:[
   ['👆','Training mit einem Tipp','Auf Heute tippst du nur noch auf deinen Split, fertig.',1],
